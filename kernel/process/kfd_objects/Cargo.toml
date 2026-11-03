@@ -32,5 +32,8 @@ posix-types.workspace = true
 unittest.workspace = true
 zerocopy.workspace = true
 
+[features]
+epoll-diag = []
+
 [lints]
 workspace = true

@@ -34,16 +34,17 @@ def main():
     interaction = 'file:///pages/interaction.html'
     t_rows = {f'T{i}': {'pass': True, 'text': 'pass'} for i in range(1, 7)}
     v = assess(value(interaction, rows=t_rows, verdict=False), 'id2', interaction, 'page')
-    check('interaction page requires T1-T6 only',
-          v['ok'] and v['rows']['C1'] == 'not_applicable' and v['verdict'] == 'not_applicable', v)
+    check('interaction page mode validates document, not unclicked self-test', v['ok'], v)
     t_bad = dict(t_rows); t_bad['T4'] = {'pass': False, 'text': 'wait'}
     v = assess(value(interaction, rows=t_bad), 'id2', interaction, 'page')
-    check('interaction T failure is a real failure', not v['ok'], v)
+    check('interaction page mode does not fake T pass', v['ok'] and v['rows']['T4']['pass'] is False, v)
+    v = assess(value(interaction, rows=t_bad), 'id2', interaction, 'js')
+    check('interaction JS mode T failure is a real failure', not v['ok'], v)
 
     layout = 'file:///pages/layout.html'
     c_rows = {f'C{i}': {'pass': True, 'text': 'pass'} for i in range(1, 7)}
     v = assess(value(layout, rows=c_rows, verdict=False), 'id3', layout, 'page')
-    check('layout page requires C1-C6 only', v['ok'] and v['rows']['T1'] == 'not_applicable', v)
+    check('layout page validates document', v['ok'], v)
 
     # Browser EXPRESSION returns verdict_pass at the top level, not in rows.
     for mode, url, rows in [('js', interaction, t_rows), ('css', layout, c_rows)]:

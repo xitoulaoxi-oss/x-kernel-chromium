@@ -32,8 +32,8 @@ function Run-Xkwin([string]$name, [string]$scripts, [string]$keys, [string]$laun
         '-Script', $scripts,
         '-StartupReadyColors', '300', '-StartupReadyMax', '3', '-StartupReadyWaitSec', '20', '-StartupReadyPollSec', '5',
         '-CommandTimeoutSec', '400', '-BootTimeoutSec', '420', '-AfterScriptWait', '10', '-OutDir', $dir)
-    $page = if ($name -in @('js', 'input')) { 'interaction.html' } elseif ($name -eq 'css') { 'layout.html' } else { 'index.html' }
-    $mode = if ($name -eq 'windows') { 'page' } elseif ($name -eq 'input') { 'css' } else { $name }
+    $page = if ($name -in @('js')) { 'interaction.html' } elseif ($name -eq 'css' -or $name -eq 'input') { 'layout.html' } else { 'index.html' }
+    $mode = if ($name -eq 'js') { 'js' } elseif ($name -eq 'css') { 'css' } else { 'page' }
     if ($CdpEndpoint) { $args += @('-CdpEndpoint', $CdpEndpoint) } else { $args += '-EnableGuestCdp' }
     $args += @('-PageProbeMode', $mode, '-ExpectedPageUrl', ('file:///usr/share/kiosk/official/' + $page))
     if ($name -eq 'input') { $args += @('-CollectBrowserProcesses', '-ExpectedInputText', 'hello x-kernel') }
@@ -81,7 +81,7 @@ $results += [pscustomobject]@{ check = 'two windows + alt-tab'; pass = $switchOk
 }
 if ($selected -contains 'input') {
 # QMP input traverses the guest input stack; DOM reads only verify its effect.
-$keys = 'check=page;ctrl+end@3;click=230,531@2;type=hello x-kernel@3;check=input;click=228,691@8;expect-url=file:///usr/share/kiosk/official/layout.html;ctrl+end@3;cmd=sh /tmp/xk-process-identity.sh'
+$keys = 'expect-url=file:///usr/share/kiosk/official/interaction.html;check=page;ctrl+end@3;click=230,531@2;type=hello x-kernel@3;check=input;click=228,691@8;expect-url=file:///usr/share/kiosk/official/layout.html;check=page;ctrl+end@3;cmd=sh /tmp/xk-process-identity.sh'
 $r = Run-Xkwin 'input' 'guest\06-fetch-pages.sh;guest\x1-input.sh;guest\x2-xorg.sh;guest\y3-jwm-stock.sh;guest\x7-interaction.sh' $keys '/tmp/xk-x7-interaction.sh' 'guest\process-identity.sh'
 $inputFiles = @(Get-ChildItem -LiteralPath $r.dir -Filter 'step-*-input.json')
 $inputDoc = if ($inputFiles.Count -eq 1) { Get-Content -LiteralPath $inputFiles[0].FullName -Raw -Encoding UTF8 | ConvertFrom-Json } else { $null }

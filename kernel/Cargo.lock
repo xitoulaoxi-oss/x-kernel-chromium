@@ -2433,6 +2433,7 @@ dependencies = [
  "kdriver",
  "kexec",
  "kext4",
+ "kfd_objects",
  "khal",
  "kipi",
  "kirq",

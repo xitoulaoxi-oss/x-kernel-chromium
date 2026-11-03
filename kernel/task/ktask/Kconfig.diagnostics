@@ -9,6 +9,21 @@ config KFEAT_TRACE_RING
       trace-followup diagnostic build enables it and reads the static object
       through QMP. It has no allocation or global lock on the write path.
 
+config KFEAT_EPOLL_DIAG
+    bool "Bounded epoll control/ready diagnostic table"
+    default n
+    help
+      Compile a fixed 2048-record table of epoll ADD/MOD/DEL, ready-queue,
+      wake and consume events into kfd_objects. Production builds keep this off;
+      diagnostic builds only for the X11 wait-chain investigation.
+
+config KFEAT_POLL_DIAG
+    bool "Diagnostic ppoll state table"
+    default n
+    help
+      Record bounded per-thread ppoll arguments for frozen QMP export.
+      Diagnostic builds only; do not enable for competition measurements.
+
 config KFEAT_SNAPSHOT
     bool "Task snapshot support"
     default y if BUILD_TYPE_DEBUG

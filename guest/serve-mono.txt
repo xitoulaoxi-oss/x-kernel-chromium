@@ -1,0 +1,10 @@
+# Optional diagnostic manifest; only use when the mono-clock helper is needed.
+pages/index.html
+pages/interaction.html
+pages/layout.html
+guest/06-fetch-pages.sh
+guest/x1-input.sh
+guest/x2-xorg.sh
+guest/y3-jwm-stock.sh
+guest/x4-win1.sh
+guest/mono-clock

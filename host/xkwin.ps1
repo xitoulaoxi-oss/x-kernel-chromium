@@ -99,6 +99,10 @@ param(
     [string]$TbSize = '',
     [int]$BootTimeoutSec = 240,
     [int]$CommandTimeoutSec = 120,
+    [int]$FreezeOnSilenceSec = 0,
+    [int]$WaitTargetSec = 0,
+    [int]$WaitReadySec = 0,
+    [string]$TargetId = '',
     [int]$AfterScriptWait = 20,
     [string]$SessionStopFile = '',
     [int]$TransferAttempts = 6,
@@ -480,7 +484,7 @@ if ($Vnc) { $argv += @('-vnc', $Vnc) }
 $argv += $ExtraArg
 
 # Keep the exact command line in the evidence directory: it is a deliverable in
-# its own right ("运行命令" is explicitly required by the task book).
+# its own right ("杩愯鍛戒护" is explicitly required by the task book).
 ($argv | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' ' |
     Set-Content -LiteralPath $cmdFile -Encoding ascii
 
@@ -646,8 +650,40 @@ function Invoke-GuestCommand {
     $found = $false
     $detail = $null
     $nextDiagnostic = (Get-Date).AddSeconds($DiagnosticPollSec)
+    $lastConsoleLen = $script:buf.Length
+    $lastConsoleChange = Get-Date
+    $lastW2 = -1
+    $lastW2Change = Get-Date
+    $nextFreezeDebug = Get-Date
     while ((Get-Date) -lt $deadline) {
         Read-Available -QuietMs 400 -MaxMs 1500
+        if ($FreezeOnSilenceSec -gt 0 -and (Get-Date) -ge $nextFreezeDebug) {
+            Add-Content -LiteralPath (Join-Path $OutDir 'freeze-debug.log') -Encoding utf8 -Value (
+                '{0} label={1} len={2} last_change={3:N2}s last_w2={4} w2_age={5:N2}s' -f
+                (Get-Date).ToUniversalTime().ToString('o'), $Label, $script:buf.Length,
+                ((Get-Date) - $lastConsoleChange).TotalSeconds, $lastW2,
+                ((Get-Date) - $lastW2Change).TotalSeconds)
+            $nextFreezeDebug = (Get-Date).AddSeconds(2)
+        }
+        if ($script:buf.Length -ne $lastConsoleLen) {
+            $lastConsoleLen = $script:buf.Length
+            $lastConsoleChange = Get-Date
+        } elseif ($FreezeOnSilenceSec -gt 0 -and ((Get-Date) - $lastConsoleChange).TotalSeconds -ge $FreezeOnSilenceSec) {
+            # Diagnostic-only freeze: send stop on this process's existing QMP
+            # connection, save the trigger, and exit without guest diagnostics.
+            try {
+                $freezeReply = Invoke-Qmp -Command '{"execute":"stop"}' -TimeoutMs 2000
+                Save-Evidence 'freeze-trigger.json' (@{
+                    requested_utc = (Get-Date).ToUniversalTime().ToString('o')
+                    silence_s = [math]::Round(((Get-Date) - $lastConsoleChange).TotalSeconds, 3)
+                    guest_command = $Label; qmp = $freezeReply
+                } | ConvertTo-Json -Depth 4) | Out-Null
+            } catch {
+                Save-Evidence 'freeze-trigger-error.txt' "$_" | Out-Null
+            }
+            Write-Host "`n!! FROZE on console silence (${FreezeOnSilenceSec}s): $Label" -ForegroundColor Red
+            exit 1
+        }
         if ($DiagnosticPollSec -gt 0 -and (Get-Date) -ge $nextDiagnostic) {
             $script:diagnosticTraceSeq++
             $requests = @{
@@ -662,6 +698,28 @@ function Invoke-GuestCommand {
             $nextDiagnostic = (Get-Date).AddSeconds($DiagnosticPollSec)
         }
         $tail = $script:buf.ToString($before, $script:buf.Length - $before)
+        $w2 = [regex]::Matches($tail, 'W2 t=(\d+)')
+        if ($w2.Count -gt 0) {
+            $maxW2 = ($w2 | ForEach-Object { [int]$_.Groups[1].Value } | Measure-Object -Maximum).Maximum
+            if ($maxW2 -gt $lastW2) {
+                $lastW2 = $maxW2
+                $lastW2Change = Get-Date
+            } elseif ($FreezeOnSilenceSec -gt 0 -and $lastW2 -ge 30 -and ((Get-Date) - $lastW2Change).TotalSeconds -ge $FreezeOnSilenceSec) {
+                try {
+                    $freezeReply = Invoke-Qmp -Command '{"execute":"stop"}' -TimeoutMs 2000
+                    Save-Evidence 'freeze-trigger.json' (@{
+                        requested_utc = (Get-Date).ToUniversalTime().ToString('o')
+                        reason = 'x4 W2 progress stalled'; last_W2_t = $lastW2
+                        stalled_s = [math]::Round(((Get-Date) - $lastW2Change).TotalSeconds, 3)
+                        guest_command = $Label; qmp = $freezeReply
+                    } | ConvertTo-Json -Depth 4) | Out-Null
+                } catch {
+                    Save-Evidence 'freeze-trigger-error.txt' "$_" | Out-Null
+                }
+                Write-Host "`n!! FROZE on x4 W2 stall after t=${lastW2}s: $Label" -ForegroundColor Red
+                exit 1
+            }
+        }
         $detail = Get-GuestCommandResultDetail -Transcript $tail -Nonce $nonce
         if ($detail.status -in @('ok', 'malformed', 'conflict')) { $found = $true; break }
         if ($proc.HasExited) { break }
@@ -761,7 +819,7 @@ function Send-QmpKey {
 
 function Read-PageEvidence([string]$Name, [string]$Mode = 'page') {
     $out = Join-Path $OutDir ($Name + '.json')
-    & $py (Join-Path $scriptDir 'page_probe.py') --endpoint $CdpEndpoint --expected-url $ExpectedPageUrl --mode $Mode --expected-text $ExpectedInputText --out $out | Out-Null
+    & $py (Join-Path $scriptDir 'page_probe.py') --endpoint $CdpEndpoint --expected-url $ExpectedPageUrl --mode $Mode --expected-text $ExpectedInputText --out $out --wait-target-sec $WaitTargetSec --wait-ready-sec $WaitReadySec --targets-out (Join-Path $OutDir ($Name + '.targets.json')) $(if ($TargetId) { '--target-id'; $TargetId }) | Out-Null
     if (-not (Test-Path -LiteralPath $out)) { return $null }
     return Get-Content -LiteralPath $out -Raw -Encoding UTF8 | ConvertFrom-Json
 }
@@ -947,7 +1005,8 @@ function Send-GuestScriptFile {
     # exact file this function was handed, and the guest reports its own
     # sha256sum, so "verified" means the same bytes, not the same length.
     if ($uploadServer -and $script:guestHttp) {
-        $sha = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()
+        $hasher = [System.Security.Cryptography.SHA256]::Create()
+        try { $sha = [BitConverter]::ToString($hasher.ComputeHash($raw)).Replace('-', '').ToLowerInvariant() } finally { $hasher.Dispose() }
         Copy-Item -LiteralPath $p -Destination (Join-Path $uploadServer.StageDir $name) -Force
         $url = "$($script:guestHttp)/$name"
         for ($httpTry = 1; $httpTry -le 2; $httpTry++) {
@@ -1277,8 +1336,8 @@ function Send-Heredoc {
     # 2,530-byte one turned `chromium` into `chromiu-disable-features=Vulkan: not
     # found`.  The console's input buffer is the limit, not the line discipline,
     # so the payload is written in small blocks with a short pause between them.
-    $PaceBlock = 12          # lines per block
-    $PaceMs = 60             # pause between blocks
+    $PaceBlock = 1           # pace every line; see 20261103T030302Z transport failure
+    $PaceMs = 120             # pause between blocks
 
     function Wait-HeredocMarker([string]$nonce, [int]$timeout) {
         $deadline = (Get-Date).AddSeconds($timeout)
@@ -1909,6 +1968,10 @@ try {
             if (-not $ExpectedPageUrl) { throw 'Expected page URL must not be empty' }
             continue
         }
+        if ($spec.StartsWith('target-id=')) {
+            $TargetId = $spec.Substring(10)
+            continue
+        }
         if ($spec.StartsWith('check=')) {
             $mode = $spec.Substring(6)
             if ($mode -notin @('page', 'js', 'css', 'input')) { throw 'Unknown semantic check mode' }
@@ -2121,3 +2184,4 @@ try {
 }
 
 exit $script:harnessExitCode
+

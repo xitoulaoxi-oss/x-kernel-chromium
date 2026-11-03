@@ -80,6 +80,15 @@ def main() -> int:
     ap.add_argument('--timeout', type=int, default=320)
     ap.add_argument('--tag', default='CONV')
     ap.add_argument('--page-probe', action='store_true')
+    ap.add_argument('--enable-cdp', action='store_true')
+    ap.add_argument('--expected-url')
+    ap.add_argument('--wait-target-sec', type=int, default=0)
+    ap.add_argument('--wait-ready-sec', type=int, default=0)
+    ap.add_argument('--key')
+    ap.add_argument('--upload')
+    ap.add_argument('--startup-max', type=int, default=3)
+    ap.add_argument('--collect-browser', action='store_true')
+    ap.add_argument('--freeze-on-silence', type=int, default=0)
     ap.add_argument('--keep', action='store_true', default=True)
     ap.add_argument('--no-keep', dest='keep', action='store_false')
     args = ap.parse_args()
@@ -92,9 +101,27 @@ def main() -> int:
            '-AfterScriptWait', '5', '-OutDir', str(d)]
     if args.keep:
         cmd.append('-Keep')
+    if args.upload:
+        cmd += ['-Upload', args.upload]
+    if args.key:
+        cmd += ['-Key', args.key]
     if args.page_probe:
         cmd += ['-EnableGuestCdp', '-PageProbeMode', 'page', '-ExpectedPageUrl',
-                'file:///usr/share/kiosk/official/index.html']
+                args.expected_url or 'file:///usr/share/kiosk/official/index.html']
+    elif args.enable_cdp:
+        cmd.append('-EnableGuestCdp')
+    if args.expected_url and not args.page_probe:
+        cmd += ['-ExpectedPageUrl', args.expected_url]
+    if args.wait_target_sec:
+        cmd += ['-WaitTargetSec', str(args.wait_target_sec)]
+    if args.wait_ready_sec:
+        cmd += ['-WaitReadySec', str(args.wait_ready_sec)]
+    if args.startup_max:
+        cmd += ['-StartupReadyMax', str(args.startup_max)]
+    if args.collect_browser:
+        cmd.append('-CollectBrowserProcesses')
+    if args.freeze_on_silence:
+        cmd += ['-FreezeOnSilenceSec', str(args.freeze_on_silence)]
     out = open(d / 'driver.out.log', 'wb')
     err = open(d / 'driver.err.log', 'wb')
     p = subprocess.Popen(cmd, cwd=ROOT, stdout=out, stderr=err)
