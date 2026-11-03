@@ -1,0 +1,23 @@
+# Files published on this run's HTTP server, for the guest to fetch by basename.
+# Paths resolve against the harness workspace, which is the repository root when
+# you run the harness from there (see docs/verification.md).
+#
+# The committee's three test pages.  They are NOT in the delivered image (it ships
+# only a 3,024 B placeholder), so they are installed into the guest at run time and
+# the guest script reports the byte counts and SHA-256 it verified itself.
+pages/index.html
+pages/interaction.html
+pages/layout.html
+
+guest/chrome-mem.sh
+guest/06-fetch-pages.sh
+guest/x1-input.sh
+guest/x2-xorg.sh
+guest/y3-jwm-stock.sh
+guest/x4-win1.sh
+guest/x4-win1-diag.sh
+guest/y6-evidence.sh
+guest/x5c-win2.sh
+guest/x4-win1-nsip.sh
+
+guest/socket-peer-diag

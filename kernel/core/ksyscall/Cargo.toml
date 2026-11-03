@@ -24,6 +24,7 @@ ebpf = ["dep:posix-bpf", "posix-bpf/ebpf"]
 # kernel.  Off by default: a diagnostic, not a shipping feature.  Enable with
 # `--features ksyscall/syscall-counter`.  See `src/syscall_counter.rs`.
 syscall-counter = []
+poll-diag = []
 
 [dependencies]
 pipefs.workspace = true

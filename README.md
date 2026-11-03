@@ -4,8 +4,9 @@
 
 ## 当前状态
 
-截至 2026-10-30：正式 30 分钟 / 10 次加载、JS/CSS 各六项、Linux CSS 对照已有通过记录；首启空白与客机停顿仍可复现，完整验收尚未通过。项目采用客机整体已用内存最高840MB作为Chromium预算依据；四项五轮性能基线尚未完成，不宣称性能收益或决赛总分。
+截至 2026-10-31：正式 30 分钟 / 10 次加载、JS/CSS 各六项、Linux CSS 对照已有通过记录；首启空白与客机停顿仍可复现，完整验收尚未通过。项目采用客机整体已用内存最高840MB作为Chromium预算依据；四项五轮性能基线尚未完成，不宣称性能收益或决赛总分。
 
+- [本次诊断阶段与已知限制](docs/checkpoint-20261031.md)
 - [验证结果和成功/失败证据](evidence/README.md)
 - [运行与验收说明](tests/USAGE.md)
 - [构建说明](docs/building.md)
@@ -45,3 +46,13 @@ bash build/build-kernel.sh
 实验缓存、浏览器下载、逐帧截图、编译产物及私人工作日志不进入 Git。历史已提交证据仍在 Git 历史中。见 [文档索引](docs/README.md) 与 [发布约定](docs/publish.md)。
 
 许可证：[Apache-2.0](LICENSE)。第三方来源与声明见 [NOTICE](NOTICE) 和 [kernel/LICENSE](kernel/LICENSE)。
+
+
+<!-- post-checkpoint-20261031 -->
+
+[下一阶段任务书](docs/stall_resolution/00_taskbook.md)：阶段分支已保存，先补取证完整性，再定位真实停顿。
+
+
+<!-- acceptance-progress-20261031 -->
+
+[最新阶段验收与评分复核](docs/acceptance-20261031.md)：01–04阶段完成，当前候选正式验收待执行；本轮修复JS/CSS总结果字段误判。

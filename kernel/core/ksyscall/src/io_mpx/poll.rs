@@ -136,6 +136,8 @@ pub(crate) fn sys_ppoll(
     } else {
         Some(sigmask.read_vm()?.into())
     };
+    #[cfg(feature = "poll-diag")]
+    let _poll_diagnostic = crate::poll_diag::record(&poll_fds, timeout);
     let result = do_poll(&mut poll_fds, timeout, sigmask);
     if result.is_ok() {
         fds.write_vm_slice(&poll_fds)?;

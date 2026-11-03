@@ -15,6 +15,11 @@ ignored = ["alloc-engine", "entropy", "fbdevice", "inputdev", "kalloc", "kbpf", 
 [features]
 default = []
 
+# Fixed-capacity diagnostic event ring (default off).
+trace_ring = ["ktask?/trace_ring"]
+poll_diag = ["ksyscall/poll-diag"]
+epoll_diag = ["kfd_objects/epoll-diag"]
+
 # Multicore
 smp = [
     "ipi",
@@ -203,6 +208,7 @@ fbdevice = { workspace = true, optional = true }
 fat = { workspace = true, optional = true }
 kdriver.workspace = true
 kirq = { workspace = true, optional = true }
+kfd_objects = { workspace = true, optional = true }
 kprocess.workspace = true
 kplat-aarch64 = { workspace = true, optional = true, features = [
     "fp-simd",

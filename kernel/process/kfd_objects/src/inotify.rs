@@ -186,7 +186,10 @@ impl Inotify {
         // middle link between "the VFS hook fired" and "read() returned it".
         // Measured state of play when this was added: `inotifyd` runs without error
         // but reports 0 bytes, and the failure could be anywhere along that chain.
-        warn!("inotify queue wd={watch_descriptor} mask={mask:#x} name_len={}", name.len());
+        warn!(
+            "inotify queue wd={watch_descriptor} mask={mask:#x} name_len={}",
+            name.len()
+        );
         self.events.lock().push_back(InotifyEvent {
             watch_descriptor,
             mask,
@@ -546,7 +549,10 @@ mod inotify_tests {
             inotify.add_watch(b"/etc", 0x0000_1000),
             Err(KError::InvalidInput)
         );
-        assert_eq!(inotify.add_watch(b"/etc", 1 << 5), Err(KError::InvalidInput));
+        assert_eq!(
+            inotify.add_watch(b"/etc", 1 << 5),
+            Err(KError::InvalidInput)
+        );
     }
 
     #[def_test]
@@ -581,7 +587,10 @@ mod inotify_tests {
         let mut buf = [0u8; 0];
         let mut pos = 0;
 
-        assert_eq!(file.read_from(&mut buf, &mut pos), Err(KError::InvalidInput));
+        assert_eq!(
+            file.read_from(&mut buf, &mut pos),
+            Err(KError::InvalidInput)
+        );
     }
 
     #[def_test]
