@@ -6,7 +6,7 @@ use alloc::sync::Arc;
 
 use kerrno::{KError, KResult};
 use ksignal::{
-    SigchldChildExitSignalInfo, SignalInfo,
+    SigchldChildExitSignalInfo, SignalInfo, Signo,
     api::{PreparedChildExitSignal as PreparedKsignalChildExitSignal, ProcessSignalManager},
 };
 use ktask::{TaskInner, current};
@@ -15,7 +15,19 @@ use crate::{AsThread, Pid, Process, Thread, Tid, lookup};
 
 fn send_signal_thread_inner(task: &TaskInner, thread: &Thread, sig: SignalInfo) {
     let signal = thread.signal_manager();
+    let is_group_stop = sig.signo() == Signo::SIGSTOP;
     if signal.send_signal(sig) {
+        task.interrupt();
+    }
+    if is_group_stop && signal.process().group_sigstop_requested() {
+        interrupt_group_for_stop(thread.process());
+    }
+}
+
+// Snapshot task references before interrupting: task wakeups must not run under
+// the membership lock. Newly published tasks check the stop on user entry.
+fn interrupt_group_for_stop(proc: &Process) {
+    for task in proc.thread_tasks() {
         task.interrupt();
     }
 }
@@ -97,6 +109,9 @@ pub fn send_to_process_ref(proc: &Arc<Process>, sig: Option<SignalInfo>) -> KRes
             && let Ok(task) = lookup::task(tid)
         {
             task.interrupt();
+        }
+        if signo == Signo::SIGSTOP && signal_manager.group_sigstop_requested() {
+            interrupt_group_for_stop(proc);
         }
     }
 

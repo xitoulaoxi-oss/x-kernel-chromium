@@ -368,10 +368,8 @@ mod tests {
 
         let ancillary = recv_ancillary(&receiver);
         assert_eq!(ancillary.len(), 1);
-        let credentials = ancillary
-            .into_iter()
-            .next()
-            .unwrap()
+        let ancillary_entry = ancillary.into_iter().next().unwrap();
+        let credentials = ancillary_entry
             .as_ref()
             .downcast_ref::<KernelAncillaryData>()
             .unwrap();
@@ -429,9 +427,8 @@ mod tests {
         for pid in [42, 43] {
             let mut ancillary = recv_ancillary(&receiver);
             assert_eq!(ancillary.len(), 1);
-            let credentials = ancillary
-                .pop()
-                .unwrap()
+            let ancillary_entry = ancillary.pop().unwrap();
+            let credentials = ancillary_entry
                 .as_ref()
                 .downcast_ref::<KernelAncillaryData>()
                 .unwrap();

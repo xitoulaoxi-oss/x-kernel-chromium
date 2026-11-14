@@ -29,7 +29,9 @@ def probe(endpoint):
         if response.status!=200:raise RuntimeError('Browser endpoint unavailable')
         version=json.loads(response.read())
     finally:conn.close()
-    ws=WebSocket(endpoint,urllib.parse.urlsplit(version['webSocketDebuggerUrl']).path,5)
+    # 5 s was too short: under pure TCG the browser-side SystemInfo handler
+    # frequently answers after it, which looked like a missing role report.
+    ws=WebSocket(endpoint,urllib.parse.urlsplit(version['webSocketDebuggerUrl']).path,20)
     try:
         ws.send(json.dumps({'id':1,'method':'SystemInfo.getProcessInfo'}).encode())
         while True:
@@ -41,9 +43,18 @@ def probe(endpoint):
     finally:ws.close()
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--endpoint',required=True);ap.add_argument('--out',required=True);args=ap.parse_args()
-    try:result=probe(args.endpoint)
-    except Exception as exc:result={'ok':False,'error':str(exc)}
+    ap=argparse.ArgumentParser();ap.add_argument('--endpoint',required=True);ap.add_argument('--out',required=True)
+    ap.add_argument('--attempts',type=int,default=3,help='role query retries (slow TCG browser)')
+    args=ap.parse_args()
+    result={'ok':False,'error':'not attempted'}
+    for attempt in range(1,max(1,args.attempts)+1):
+        try:
+            result=probe(args.endpoint)
+            if result.get('ok'):break
+        except Exception as exc:
+            result={'ok':False,'error':str(exc)}
+        result['attempt']=attempt
+        if attempt<args.attempts:time.sleep(3)
     result['observed_at_unix']=time.time()
     Path(args.out).write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(result,ensure_ascii=True));return 0 if result.get('ok') else 1

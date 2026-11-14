@@ -19,3 +19,25 @@ guest/x4-win1-diag.sh
 guest/y6-evidence.sh
 guest/x5c-win2.sh
 guest/x4-win1-nsip.sh
+# Peer-identity probe binary (static aarch64).  It must be published here or the
+# guest-side peer diag fails with PEER_DIAG_FETCH_OR_HASH_FAILED.
+guest/socket-peer-diag
+# RSS probe binary (static aarch64, guest/rss-probe.c).  Published so the guest
+# can fetch it under the same XK_HTTP server as the pages and scripts.
+guest/rss-probe
+guest/rss-check.sh
+guest/x6-layout.sh
+guest/x7-interaction.sh
+guest/sigstop-thread-group
+guest/sigstop-blocking
+guest/sigstop-repeat
+guest/sigstop-thread-edge
+guest/sigsegv-probe
+pages/diag-leak.html
+guest/x7-interaction-gpuoff.sh
+guest/f2-tail-gpuoff.sh
+guest/x4-win1-gpuoff.sh
+guest/x7-interaction-gpuoff2.sh
+guest/f2-tail-gpuoff2.sh
+guest/xknewwindow
+guest/f2-tail-gpuoff3.sh

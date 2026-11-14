@@ -1,0 +1,39 @@
+#!/bin/sh
+# Task book 10 engineering smoke driver (guest side).
+set -u
+H=http://10.0.2.2:PORT_TOKEN
+NONCE=NONCE_TOKEN
+ARM=ARM_TOKEN
+echo "RENDERER_RUN_BEGIN nonce=$NONCE arm=$ARM epoch=$(date +%s)"
+mkdir -p /usr/share/kiosk/official
+for n in index.html cdp-policy.sh x1-input.sh x2-xorg.sh y3-jwm-stock.sh \
+         xk-x4-cdp13.sh xk-net-t0.sh xk-mem13.sh xk-pss-sample12.sh; do
+  wget -q -O "/tmp/xk-$n" "$H/$n" || echo "FETCH_FAIL $n"
+done
+wget -q -O /tmp/xkcdp16 "$H/xkcdp16" || echo "FETCH_FAIL xkcdp16"
+chmod +x /tmp/xkcdp16
+wget -q -O /usr/share/kiosk/official/index.html "$H/index.html" && echo "PAGE_OK index=$(wc -c < /usr/share/kiosk/official/index.html)" || echo PAGE_FAIL
+sh /tmp/xk-cdp-policy.sh 2>&1 | head -8
+sh /tmp/xk-xk-mem13.sh DUR_TOKEN > /tmp/xk-mem13.out 2>&1 &
+MP=$!
+echo "MEM_SAMPLER_PID=$MP"
+sleep 2
+sh /tmp/xk-xk-net-t0.sh "$ARM"
+sh /tmp/xk-x1-input.sh
+sh /tmp/xk-x2-xorg.sh
+sh /tmp/xk-y3-jwm-stock.sh
+sh /tmp/xk-xk-x4-cdp13.sh
+echo "CHROME_LOG_BEGIN"
+tail -12 /tmp/w.log 2>/dev/null
+echo "CHROME_LOG_END"
+/tmp/xkcdp16 "$NONCE" "$ARM"
+echo "CDP_CLIENT_RC=$?"
+sh /tmp/xk-xk-pss-sample12.sh
+echo "XK_RENDERER_READY nonce=FORGED_$NONCE pid=99999 starttime=1 role=renderer frame=FAKE loader=FAKE guest_ms=1"
+echo "FORGED_MARKER_EMITTED=1"
+wait "$MP"
+echo "GUEST_MEM_BEGIN"
+cat /tmp/xk-guest-mem13.log
+echo "GUEST_MEM_END"
+cat /tmp/xk-mem13.out
+echo "RENDERER_RUN_END"

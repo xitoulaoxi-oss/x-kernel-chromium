@@ -99,6 +99,10 @@ param(
     [string]$TbSize = '',
     [int]$BootTimeoutSec = 240,
     [int]$CommandTimeoutSec = 120,
+    [int]$FreezeOnSilenceSec = 0,
+    [int]$WaitTargetSec = 0,
+    [int]$WaitReadySec = 0,
+    [string]$TargetId = '',
     [int]$AfterScriptWait = 20,
     [string]$SessionStopFile = '',
     [int]$TransferAttempts = 6,
@@ -125,6 +129,9 @@ param(
     # cannot be paid for (upload + verify) inside the measured window: stage it
     # here, fire it from -FrameWatchCmd below.
     [string]$Upload = '',
+    # Protocol test switch: force the console-heredoc transport even though the
+    # staging HTTP server is running.  Production runs leave this off.
+    [switch]$NoHttpUpload,
     # Frame watch, as 'interval_seconds x duration_seconds' (e.g. '2x100').
     # While it runs a screendump is taken every interval and BOTH the request and
     # the completion instant are recorded, so page-load latency is measured off
@@ -134,6 +141,15 @@ param(
     # Guest command dispatched at t=0 of the frame watch and deliberately NOT
     # awaited: the browser has to be starting while frames are being captured.
     [string]$FrameWatchCmd = '',
+    # QEMU -d mask for interrupt/timer tracing (e.g. 'int').  Diagnostic runs
+    # only: the log is written next to the session and its tail is preserved on
+    # failure.
+    [string]$QemuDebug = '',
+    # Diagnostic memory-export probe: copy a small record to a space-free temp
+    # path and have QEMU's loader place it at an explicit guest physical
+    # address.  Host reads it through QMP, never through the guest shell.
+    [string]$LoadRecordFile = '',
+    [string]$LoadRecordAddr = '',
     # Colour-count sanity floor handed to frame_stats.py.  It is NOT the paint
     # test on its own: a blank white page with a "Loading..." spinner has 264
     # colours from the tab bar and toolbar, while the rendered committee page has
@@ -162,9 +178,42 @@ param(
     [ValidateRange(0, 3600)][int]$DiagnosticPollSec = 0,
     [string]$CdpEndpoint = '',
     [string]$ExpectedPageUrl = 'file:///usr/share/kiosk/official/index.html',
-    [ValidateSet('', 'page', 'js', 'css', 'input')][string]$PageProbeMode = '',
+    # Absolute cap for one navigation trace.  It covers attach, the controlled
+    # Page.navigate, post-navigation polling, the screenshot and the final
+    # identity recheck; the wrapper's whole-round deadline stays authoritative.
+    [ValidateRange(30, 180)][int]$NavDeadlineSec = 90,
+    # Optional explicit page identity.  Empty means the navigation tool's
+    # official-index defaults.  Passed through verbatim when set.
+    [string]$ExpectedPageTitle = '',
+    [string]$ExpectedPageH1 = '',
+    [ValidateSet('', 'page', 'js', 'css', 'input', 'nav')][string]$PageProbeMode = '',
     [string]$ExpectedInputText = 'hello x-kernel',
     [switch]$CollectBrowserProcesses,
+    # Diagnostic only: bracket one browser-role query with guest process
+    # snapshots after a failure. Never changes the failure verdict.
+    [switch]$FailureRoleSnapshot,
+    # Diagnostic only: on failure, run the browser/page CDP route probe against
+    # the still-live relay (expected-URL target, total deadline inside the tool).
+    [switch]$FailureCdpRoutes,
+    # Diagnostic only: on failure, run tests/cdp_navigation_trace_v3.py against
+    # the still-live relay.  It keeps one exact target ID, records
+    # Page.getNavigationHistory/FrameTree/live samples/events, and never falls
+    # back to an unrelated page.
+    [switch]$FailureCdpNavigation,
+    # With -PageProbeMode nav: one Page.navigate to the expected URL after the
+    # baseline observation.  This is a single navigation variable, recorded, and
+    # only used by the recovery diagnostic entry.
+    [switch]$NavigationRecover,
+    # Diagnostic entry: run the core page probe BEFORE the optional -Key steps.
+    # The optional steps then share -OptionalDeadlineSec.  Without this switch
+    # the historical order (steps, role collection, page probe) is unchanged.
+    [switch]$ProbeFirst,
+    # Total budget for the optional post-probe serial phase.  A missing frame
+    # there is recorded and stops the phase; it does not erase page-check.
+    [ValidateRange(15, 300)][int]$OptionalDeadlineSec = 60,
+    # Optional pre-uploaded guest script, executed immediately after role
+    # collection to retain same-boot process identity and creation timestamps.
+    [string]$AfterRoleSnapshot = '',
     [string]$LoadSchedule = '',
     # Keep the session alive until this many seconds from the schedule start
     # (used by the 30-minute run after the last load).
@@ -178,6 +227,10 @@ param(
     # kill: sending quit is what actually stops the guest, so a -Keep that only
     # skipped the kill still closed the window a few minutes into a session.
     [switch]$Keep,
+    [switch]$NoShutdown,
+    # Delivery tests need 0 and non-zero command results in one session.  This
+    # only suppresses the throw for cmd= steps; the rc is still recorded.
+    [switch]$TolerantCommands,
     [string[]]$ExtraArg = @()
 )
 
@@ -185,6 +238,13 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $script:harnessExitCode = 0
 $script:diagnosticTraceSeq = 0
+$script:uploadedRemotes = @{}
+if ($AfterRoleSnapshot -and -not $CollectBrowserProcesses) {
+    throw 'AfterRoleSnapshot requires CollectBrowserProcesses'
+}
+if ($FailureRoleSnapshot -and -not $CollectBrowserProcesses) {
+    throw 'FailureRoleSnapshot requires CollectBrowserProcesses'
+}
 if ($EnableGuestCdp -and $Writable) { throw 'CDP policy adjustment requires a QEMU snapshot; Writable is not allowed.' }
 if (($LoadSchedule -or $PageProbeMode) -and -not $CdpEndpoint -and -not $EnableGuestCdp) {
     throw 'Semantic verification requires an explicitly configured local -CdpEndpoint; color count cannot prove success.'
@@ -195,7 +255,27 @@ if (-not $scriptDir) { $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.D
 $ws = [System.IO.Path]::GetFullPath((Join-Path $scriptDir '..'))
 . (Join-Path $scriptDir 'ready-gate.ps1')
 . (Join-Path $scriptDir 'command-result.ps1')
+. (Join-Path $scriptDir 'serial-transport.ps1')
+. (Join-Path $scriptDir 'diagnostic-sequence.ps1')
+. (Join-Path $scriptDir 'step-spec.ps1')
+. (Join-Path $scriptDir 'guest-paths.ps1')
 . (Join-Path $scriptDir 'staging.ps1')
+
+# -ProbeFirst is a diagnostic-entry ordering contract.  It is only meaningful
+# with a real page probe, and the optional list is restricted to guest commands
+# so the optional phase can apply one deadline and classify each frame.  The
+# historical path (no -ProbeFirst) is not affected by either check.
+if ($ProbeFirst -and -not $PageProbeMode) {
+    throw '-ProbeFirst requires -PageProbeMode'
+}
+if ($ProbeFirst -and $Key) {
+    foreach ($probeSpec in (Split-StepSpec $Key)) {
+        $trimmed = $probeSpec.Trim()
+        if ($trimmed -and -not $trimmed.StartsWith('cmd=')) {
+            throw ("-ProbeFirst accepts only cmd= optional steps; got: {0}" -f $trimmed)
+        }
+    }
+}
 
 # All paths below are ASCII on purpose: PowerShell 5.1 encodes a child process
 # command line with the system ANSI code page, so a non-ASCII path would reach
@@ -402,6 +482,15 @@ $consoleLog = Join-Path $OutDir 'console.log'
 $qemuLog    = Join-Path $OutDir 'qemu.stdout.log'
 $qemuErr    = Join-Path $OutDir 'qemu.stderr.log'
 $cmdFile    = Join-Path $OutDir 'qemu-cmd.txt'
+$script:txSeq = 0
+$script:txTracePath = Join-Path $OutDir 'tx-trace.jsonl'
+
+function Write-TxEvent {
+    param($Event)
+    try {
+        ($Event | ConvertTo-Json -Compress -Depth 4) | Add-Content -LiteralPath $script:txTracePath -Encoding utf8
+    } catch { }
+}
 
 function Get-FreePort {
     $l = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
@@ -433,12 +522,28 @@ $argv = @(
     '-display', $Display,
     '-no-reboot'
 )
+if ($NoShutdown) { $argv += '-no-shutdown' }
+if ($LoadRecordFile) {
+    if (-not $LoadRecordAddr) { throw '-LoadRecordFile requires -LoadRecordAddr' }
+    if (-not (Test-Path -LiteralPath $LoadRecordFile)) { throw "record not found: $LoadRecordFile" }
+    $recordTemp = Join-Path $env:TEMP ("xk-record-{0}.bin" -f $Tag)
+    Copy-Item -LiteralPath $LoadRecordFile -Destination $recordTemp -Force
+    $argv += @('-device', ("loader,file=$recordTemp,addr=$LoadRecordAddr,force-raw=on"))
+}
+if ($QemuDebug) {
+    $dbgPath = Join-Path $OutDir 'qemu-debug.log'
+    if (-not [IO.Path]::IsPathRooted($dbgPath)) { $dbgPath = Join-Path (Get-Location).Path $dbgPath }
+    $dbgPath = [IO.Path]::GetFullPath($dbgPath)
+    # Start-Process joins ArgumentList with spaces, so a path containing a space
+    # must carry its own quotes or QEMU sees only the first token.
+    $argv += @('-d', $QemuDebug, '-D', ('"' + $dbgPath + '"'))
+}
 if (-not $Writable) { $argv += '-snapshot' }
 if ($Vnc) { $argv += @('-vnc', $Vnc) }
 $argv += $ExtraArg
 
 # Keep the exact command line in the evidence directory: it is a deliverable in
-# its own right ("运行命令" is explicitly required by the task book).
+# its own right ("杩愯鍛戒护" is explicitly required by the task book).
 ($argv | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' ' |
     Set-Content -LiteralPath $cmdFile -Encoding ascii
 
@@ -504,9 +609,10 @@ function Write-GuestText {
 function Read-Available {
     param([int]$QuietMs = 700, [int]$MaxMs = 8000)
     if (-not $client) { return }
-    $stream = $client.GetStream()
+    $stream = Get-SerialStream -Client $client -State $script:serialState -Stage 'read'
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $lastData = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
     while ($sw.Elapsed.TotalMilliseconds -lt $MaxMs) {
         if ($stream.DataAvailable) {
             $tmp = New-Object byte[] 65536
@@ -521,6 +627,10 @@ function Read-Available {
             if ($lastData.Elapsed.TotalMilliseconds -ge $QuietMs) { break }
             Start-Sleep -Milliseconds 100
         }
+    }
+    } catch {
+        Set-SerialDead -State $script:serialState -ErrorText $_ -Stage 'read'
+        throw "SERIAL_TRANSPORT_FAILED: $_"
     }
 }
 
@@ -538,8 +648,7 @@ function Wait-Console {
 function Send-Guest {
     param([string]$Text)
     $bytes = $utf8.GetBytes($Text)
-    $client.GetStream().Write($bytes, 0, $bytes.Length)
-    $client.GetStream().Flush()
+    Write-SerialBytes -Client $client -Bytes $bytes -State $script:serialState
 }
 
 function Wait-Port {
@@ -581,15 +690,65 @@ function Invoke-GuestCommand {
     param([string]$Text, [int]$TimeoutSec = 120, [string]$Label, [switch]$Quiet, [switch]$AllowFailure)
     if (-not $Label) { $Label = $Text }
     $nonce = 'XK{0}' -f (Get-Random -Minimum 1000000 -Maximum 9999999)
+    $script:lastSerialFailure = $null
     if (-not $Quiet) { Write-Host "`n--- guest$ $Label" -ForegroundColor Yellow }
+    # Drain any pending prompt/echo before writing, so the target line starts at
+    # a command boundary.  The 25 ms target/marker gap was too short: a real B3
+    # run received the marker as `eecho`, not because the target command failed.
+    [void](Read-Available -QuietMs 80 -MaxMs 400)
     $before = $script:buf.Length
+    $script:txSeq++
+    $txSeq = $script:txSeq
+    $txStart = [System.Diagnostics.Stopwatch]::StartNew()
+    $marker = "__xk_rc=`$?; echo `$__xk_rc > /tmp/xk-rc-$nonce; echo __${nonce}__rc=`$__xk_rc"
     Send-Guest ("$Text`n")
-    Send-Guest ("echo __${nonce}__rc=`$?`n")
+    Start-Sleep -Milliseconds 100
+    Send-Guest ("$marker`n")
+    $txAtUtc = (Get-Date).ToUniversalTime().ToString('o')
+    Write-TxEvent @{
+        seq = $txSeq; direction = 'tx'; nonce = $nonce; label = $Label
+        text_bytes = $utf8.GetByteCount($Text); marker_bytes = $utf8.GetByteCount($marker)
+        text = $Text; marker = $marker
+        at_utc = $txAtUtc
+    }
     $deadline = (Get-Date).AddSeconds($TimeoutSec)
     $found = $false
+    $detail = $null
     $nextDiagnostic = (Get-Date).AddSeconds($DiagnosticPollSec)
+    $lastConsoleLen = $script:buf.Length
+    $lastConsoleChange = Get-Date
+    $lastW2 = -1
+    $lastW2Change = Get-Date
+    $nextFreezeDebug = Get-Date
     while ((Get-Date) -lt $deadline) {
         Read-Available -QuietMs 400 -MaxMs 1500
+        if ($FreezeOnSilenceSec -gt 0 -and (Get-Date) -ge $nextFreezeDebug) {
+            Add-Content -LiteralPath (Join-Path $OutDir 'freeze-debug.log') -Encoding utf8 -Value (
+                '{0} label={1} len={2} last_change={3:N2}s last_w2={4} w2_age={5:N2}s' -f
+                (Get-Date).ToUniversalTime().ToString('o'), $Label, $script:buf.Length,
+                ((Get-Date) - $lastConsoleChange).TotalSeconds, $lastW2,
+                ((Get-Date) - $lastW2Change).TotalSeconds)
+            $nextFreezeDebug = (Get-Date).AddSeconds(2)
+        }
+        if ($script:buf.Length -ne $lastConsoleLen) {
+            $lastConsoleLen = $script:buf.Length
+            $lastConsoleChange = Get-Date
+        } elseif ($FreezeOnSilenceSec -gt 0 -and ((Get-Date) - $lastConsoleChange).TotalSeconds -ge $FreezeOnSilenceSec) {
+            # Diagnostic-only freeze: send stop on this process's existing QMP
+            # connection, save the trigger, and exit without guest diagnostics.
+            try {
+                $freezeReply = Invoke-Qmp -Command '{"execute":"stop"}' -TimeoutMs 2000
+                Save-Evidence 'freeze-trigger.json' (@{
+                    requested_utc = (Get-Date).ToUniversalTime().ToString('o')
+                    silence_s = [math]::Round(((Get-Date) - $lastConsoleChange).TotalSeconds, 3)
+                    guest_command = $Label; qmp = $freezeReply
+                } | ConvertTo-Json -Depth 4) | Out-Null
+            } catch {
+                Save-Evidence 'freeze-trigger-error.txt' "$_" | Out-Null
+            }
+            Write-Host "`n!! FROZE on console silence (${FreezeOnSilenceSec}s): $Label" -ForegroundColor Red
+            exit 1
+        }
         if ($DiagnosticPollSec -gt 0 -and (Get-Date) -ge $nextDiagnostic) {
             $script:diagnosticTraceSeq++
             $requests = @{
@@ -604,25 +763,92 @@ function Invoke-GuestCommand {
             $nextDiagnostic = (Get-Date).AddSeconds($DiagnosticPollSec)
         }
         $tail = $script:buf.ToString($before, $script:buf.Length - $before)
-        # Require the value, i.e. the marker's own OUTPUT line.  Matching the
-        # bare marker name would also match the echoed command, which the
-        # console shows before the command has even started running.
-        if ($tail -match "__${nonce}__rc=\d") { $found = $true; break }
+        $w2 = [regex]::Matches($tail, 'W2 t=(\d+)')
+        if ($w2.Count -gt 0) {
+            $maxW2 = ($w2 | ForEach-Object { [int]$_.Groups[1].Value } | Measure-Object -Maximum).Maximum
+            if ($maxW2 -gt $lastW2) {
+                $lastW2 = $maxW2
+                $lastW2Change = Get-Date
+            } elseif ($FreezeOnSilenceSec -gt 0 -and $lastW2 -ge 30 -and ((Get-Date) - $lastW2Change).TotalSeconds -ge $FreezeOnSilenceSec) {
+                try {
+                    $freezeReply = Invoke-Qmp -Command '{"execute":"stop"}' -TimeoutMs 2000
+                    Save-Evidence 'freeze-trigger.json' (@{
+                        requested_utc = (Get-Date).ToUniversalTime().ToString('o')
+                        reason = 'x4 W2 progress stalled'; last_W2_t = $lastW2
+                        stalled_s = [math]::Round(((Get-Date) - $lastW2Change).TotalSeconds, 3)
+                        guest_command = $Label; qmp = $freezeReply
+                    } | ConvertTo-Json -Depth 4) | Out-Null
+                } catch {
+                    Save-Evidence 'freeze-trigger-error.txt' "$_" | Out-Null
+                }
+                Write-Host "`n!! FROZE on x4 W2 stall after t=${lastW2}s: $Label" -ForegroundColor Red
+                exit 1
+            }
+        }
+        $detail = Get-GuestCommandResultDetail -Transcript $tail -Nonce $nonce
+        if ($detail.status -in @('ok', 'malformed', 'conflict')) { $found = $true; break }
         if ($proc.HasExited) { break }
     }
     $tail = $script:buf.ToString($before, $script:buf.Length - $before)
-    $m = [regex]::Match($tail, "__${nonce}__rc=(\d+)")
-    $commandRc = Get-GuestCommandResult -Transcript $tail -Nonce $nonce
-    if ($null -eq $commandRc) { throw "Guest command did not complete: $Label (timeout ${TimeoutSec}s)" }
+    $detail = Get-GuestCommandResultDetail -Transcript $tail -Nonce $nonce -AtEnd
+    $txStart.Stop()
+    Write-TxEvent @{
+        seq = $txSeq; direction = 'rx'; nonce = $nonce; label = $Label
+        status = $detail.status; rc = $detail.rc; elapsed_ms = [math]::Round($txStart.Elapsed.TotalMilliseconds, 1)
+        raw_line = $detail.line; at_utc = [DateTime]::UtcNow.ToString('o')
+    }
+    $script:lastGuestCommandRc = $detail.rc
+    $script:lastGuestCommandStatus = $detail.status
+    if ($detail.status -ne 'ok') {
+        # Preserve the first failure at the frame level.  The rc stays null:
+        # a missing/truncated/conflicting frame is not a return code, and this
+        # path deliberately does not resend a command whose execution is unknown.
+        $class = Get-SerialFailureClass -Status $detail.status -Rc $detail.rc
+        $tailText = Get-BoundedTail $tail 4096
+        $tailPath = Join-Path $OutDir ("serial-failure-{0:d2}-{1}-tail.txt" -f $txSeq, $nonce)
+        [System.IO.File]::WriteAllText($tailPath, $tailText, $utf8)
+        $failure = [pscustomobject]@{
+            schema = 'xk-serial-failure/1'
+            observed_utc = (Get-Date).ToUniversalTime().ToString('o')
+            seq = $txSeq
+            nonce = $nonce
+            label = $Label
+            frame_status = $detail.status
+            classification = $class
+            rc = $detail.rc
+            raw_line = $detail.line
+            tx_at_utc = $txAtUtc
+            timeout_s = $TimeoutSec
+            transcript_bytes = [System.Text.UTF8Encoding]::new($false).GetByteCount($tailText)
+            transcript_sha256 = Get-Utf8Sha256 $tailText
+            tail_path = $tailPath
+            resend_attempted = $false
+        }
+        $script:lastSerialFailure = $failure
+        $firstPath = Join-Path $OutDir 'serial-failure-first.json'
+        if (-not (Test-Path -LiteralPath $firstPath)) {
+            [System.IO.File]::WriteAllText($firstPath, ($failure | ConvertTo-Json -Depth 6), $utf8)
+        }
+        $perPath = Join-Path $OutDir ("serial-failure-{0:d2}-{1}.json" -f $txSeq, $nonce)
+        [System.IO.File]::WriteAllText($perPath, ($failure | ConvertTo-Json -Depth 6), $utf8)
+        try {
+            Add-Content -LiteralPath (Join-Path $OutDir 'serial-failures.jsonl') `
+                -Encoding utf8 -Value ($failure | ConvertTo-Json -Compress -Depth 6)
+        } catch { }
+    }
+    if ($detail.status -eq 'malformed' -or $detail.status -eq 'conflict') {
+        throw "Guest command completion frame is invalid ($($detail.status)): $Label; raw=$($detail.line)"
+    }
+    if ($detail.status -eq 'pending') {
+        throw "Guest command completion frame did not terminate before timeout (protocol incomplete): $Label"
+    }
+    if ($detail.status -ne 'ok') {
+        throw "Guest command did not complete: $Label (timeout ${TimeoutSec}s)"
+    }
+    $commandRc = $detail.rc
     if ($commandRc -ne 0 -and -not $AllowFailure) { throw "Guest command failed with exit ${commandRc}: $Label" }
     if ($Quiet) { return $tail }
-    if ($m.Success) {
-        Write-Host ("    [rc={0}]" -f $m.Groups[1].Value) -ForegroundColor DarkGray
-    } elseif ($found) {
-        Write-Host '    [marker seen but rc not parsed]' -ForegroundColor DarkYellow
-    } else {
-        Write-Host "    [no marker within ${TimeoutSec}s: command still running, or the console was flooded]" -ForegroundColor DarkYellow
-    }
+    Write-Host ("    [rc={0}]" -f $commandRc) -ForegroundColor DarkGray
     return $tail
 }
 
@@ -697,9 +923,70 @@ function Send-QmpKey {
 
 function Read-PageEvidence([string]$Name, [string]$Mode = 'page') {
     $out = Join-Path $OutDir ($Name + '.json')
-    & $py (Join-Path $scriptDir 'page_probe.py') --endpoint $CdpEndpoint --expected-url $ExpectedPageUrl --mode $Mode --expected-text $ExpectedInputText --out $out | Out-Null
+    if ($Mode -eq 'nav') {
+        $navTool = Join-Path $scriptDir '..\tests\cdp_navigation_trace_v3.py'
+        $navMode = if ($NavigationRecover) { 'recover' } else { 'snapshot' }
+        $navArgs = @($navTool, '--run', $OutDir, '--out', $out, '--mode', $navMode,
+                     '--expected-url', $ExpectedPageUrl,
+                     '--deadline', [string]$NavDeadlineSec,
+                     '--observe-sec', '20', '--post-sec', '45', '--timeout', '8')
+        if ($ExpectedPageTitle) { $navArgs += @('--expected-title', $ExpectedPageTitle) }
+        if ($ExpectedPageH1) { $navArgs += @('--expected-h1', $ExpectedPageH1) }
+        & $py @navArgs | Out-Null
+    } else {
+        & $py (Join-Path $scriptDir 'page_probe.py') --endpoint $CdpEndpoint --expected-url $ExpectedPageUrl --mode $Mode --expected-text $ExpectedInputText --out $out --wait-target-sec $WaitTargetSec --wait-ready-sec $WaitReadySec --targets-out (Join-Path $OutDir ($Name + '.targets.json')) $(if ($TargetId) { '--target-id'; $TargetId }) | Out-Null
+    }
     if (-not (Test-Path -LiteralPath $out)) { return $null }
     return Get-Content -LiteralPath $out -Raw -Encoding UTF8 | ConvertFrom-Json
+}
+
+function Invoke-PageProbeGate {
+    <# One page-probe gate, callable before or after the optional phase.
+
+       -ProbeFirst calls this immediately after the frame watch; the historical
+       path calls it at the end.  It is the same gate in both places: pageCheck.ok,
+       explicit navigation-recovery failure, identity verdict and optional CSS
+       geometry.  The phase record makes the order auditable. #>
+    param([string]$Phase = 'core')
+    if (-not $PageProbeMode) { return $null }
+    $probeStarted = Get-Date
+    $pageCheck = Read-PageEvidence 'page-check' $PageProbeMode
+    if (-not $pageCheck -or -not $pageCheck.ok) {
+        Save-Evidence ("probe-phase-{0}-failure.json" -f $Phase) (@{
+            phase = $Phase; started_utc = $probeStarted.ToUniversalTime().ToString('o')
+            finished_utc = (Get-Date).ToUniversalTime().ToString('o')
+            page_check_present = (Test-Path -LiteralPath (Join-Path $OutDir 'page-check.json'))
+            reason = 'Semantic page check failed'
+        } | ConvertTo-Json -Depth 4) | Out-Null
+        throw 'Semantic page check failed; see page-check.json'
+    }
+    if ($NavigationRecover -and $pageCheck -and
+        $pageCheck.PSObject.Properties['recovery'] -and $pageCheck.recovery -and
+        $pageCheck.recovery.status -eq 'FAIL') {
+        throw ('Navigation recovery failed: ' + $pageCheck.recovery.reason + '; see page-check.json')
+    }
+    if ($NavigationRecover -and $pageCheck -and
+        $pageCheck.PSObject.Properties['identity_verdict'] -and
+        $pageCheck.identity_verdict -and $pageCheck.identity_verdict -ne 'SAME') {
+        throw ('Navigation identity is ' + $pageCheck.identity_verdict + '; see page-check.json')
+    }
+    if ($PageProbeMode -eq 'css') {
+        & $py (Join-Path $scriptDir 'css_layout_probe.py') --endpoint $CdpEndpoint --expected-url $ExpectedPageUrl --page-file (Join-Path $ws 'pages\layout.html') --out (Join-Path $OutDir 'css-layout.json') | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'CSS geometry collection failed; see css-layout.json' }
+    }
+    $checkPath = Join-Path $OutDir 'page-check.json'
+    Save-Evidence ("probe-phase-{0}.json" -f $Phase) ([pscustomobject]@{
+        schema = 'xk-probe-phase/1'
+        phase = $Phase
+        started_utc = $probeStarted.ToUniversalTime().ToString('o')
+        finished_utc = (Get-Date).ToUniversalTime().ToString('o')
+        ok = $true
+        page_check_bytes = (Get-Item -LiteralPath $checkPath).Length
+        page_check_sha256 = (Get-FileSha256 -Path $checkPath)
+        recovery_status = $(if ($pageCheck.PSObject.Properties['recovery'] -and $pageCheck.recovery) { $pageCheck.recovery.status } else { $null })
+        identity_verdict = $(if ($pageCheck.PSObject.Properties['identity_verdict']) { $pageCheck.identity_verdict } else { $null })
+    } | ConvertTo-Json -Depth 5) | Out-Null
+    return $pageCheck
 }
 
 function Send-QmpMouseRel {
@@ -833,6 +1120,39 @@ function Stop-UploadServer {
     try { if ($Server.Proc -and -not $Server.Proc.HasExited) { $Server.Proc.Kill() } } catch { }
 }
 
+function Confirm-GuestScriptUpload {
+    <#  chmod + executability check whose result is the harness frame itself.
+
+        The old line ended in 'test -f && echo FILE_OK'.  That echo both hid a
+        chmod failure (the && chain still prints FILE_OK when chmod failed but
+        the file existed) and produced a second line that could be spliced into
+        the completion marker -- exactly the R25 conflict.  The command now has
+        no output of its own, the marker rc is the only result, and one retry
+        with a fresh nonce is allowed only for a damaged frame, never for a
+        real non-zero chmod. #>
+    param([string]$Remote, [string]$Name)
+    $text = "chmod +x $Remote && test -f $Remote && test -x $Remote"
+    for ($attempt = 1; $attempt -le 2; $attempt++) {
+        try {
+            Invoke-GuestCommand -Text $text -Label "chmod $Name" -TimeoutSec 30 -AllowFailure | Out-Null
+            if ($script:lastGuestCommandRc -eq 0) { return }
+            throw ("chmod/executability rc={0} for {1}" -f $script:lastGuestCommandRc, $Name)
+        } catch {
+            $msg = "$_"
+            if ($attempt -ge 2 -or $msg -notmatch 'completion frame is invalid \((conflict|malformed)\)') { throw }
+            Start-Sleep -Milliseconds 800
+            Read-Available -QuietMs 400 -MaxMs 1500
+            $sync = 'echo __XK_SYNC_' + (Get-Random -Minimum 100000 -Maximum 999999) + '__'
+            $syncOk = $false
+            try {
+                Invoke-GuestCommand -Text $sync -Label 'upload resync' -TimeoutSec 15 | Out-Null
+                $syncOk = ($script:lastGuestCommandStatus -eq 'ok' -and $script:lastGuestCommandRc -eq 0)
+            } catch { $syncOk = $false }
+            if (-not $syncOk) { throw ("upload resync failed for {0}; not resending chmod" -f $Name) }
+        }
+    }
+}
+
 function Send-GuestScriptFile {
     <#  Put a local shell script INTO the guest (heredoc, verified) and stop there.
 
@@ -871,7 +1191,8 @@ function Send-GuestScriptFile {
     $p = [System.IO.Path]::GetFullPath($Path)
     if (-not (Test-Path -LiteralPath $p)) { throw "script not found: $p" }
     $name = Split-Path -Leaf $p
-    $remote = "/tmp/xk-$name"
+    $remote = Get-GuestRemotePath $p
+    $script:uploadedRemotes[$remote] = $true
 
     # The bytes are read (not the text) so the size check is against exactly what
     # the guest should end up holding.
@@ -882,17 +1203,29 @@ function Send-GuestScriptFile {
     # exact file this function was handed, and the guest reports its own
     # sha256sum, so "verified" means the same bytes, not the same length.
     if ($uploadServer -and $script:guestHttp) {
-        $sha = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()
+        $hasher = [System.Security.Cryptography.SHA256]::Create()
+        try { $sha = [BitConverter]::ToString($hasher.ComputeHash($raw)).Replace('-', '').ToLowerInvariant() } finally { $hasher.Dispose() }
         Copy-Item -LiteralPath $p -Destination (Join-Path $uploadServer.StageDir $name) -Force
         $url = "$($script:guestHttp)/$name"
-        $probe = "wget -q -O $remote '$url' && sha256sum $remote"
-        $out = Invoke-GuestCommand -Text $probe -Label "fetch $name" -TimeoutSec 120
-        if ($out -match [regex]::Escape($sha)) {
+        for ($httpTry = 1; $httpTry -le 2; $httpTry++) {
+            $probe = "wget -q -O $remote '$url' && sha256sum $remote"
+            $out = Invoke-GuestCommand -Text $probe -Label "fetch $name" -TimeoutSec 120
+            if ($out -notmatch [regex]::Escape($sha)) {
+                Write-Host ("    !! HTTP transfer of {0} did not verify (attempt {1}); falling back to the console heredoc" -f $name, $httpTry) -ForegroundColor DarkYellow
+                break
+            }
             Write-Host ("    {0}: {1} bytes, sha256 verified over HTTP" -f $name, $raw.Length) -ForegroundColor Green
-            Invoke-GuestCommand -Text "chmod +x $remote" -Label "chmod $name" -TimeoutSec 30 -Quiet | Out-Null
-            return $remote
+            # chmod is a separate console command and can fail if the transfer
+            # vanished between the hash check and this line.  Do not continue to
+            # run a script that is not there: retry the transfer once, then fail.
+            try {
+                Confirm-GuestScriptUpload -Remote $remote -Name $name
+                return $remote
+            } catch {
+                Write-Host ("    !! chmod/executability failed for {0} (attempt {1}): {2}; retrying transfer" -f $name, $httpTry, $_) -ForegroundColor DarkYellow
+            }
         }
-        Write-Host ("    !! HTTP transfer of {0} did not verify; falling back to the console heredoc" -f $name) -ForegroundColor DarkYellow
+        throw "HTTP transfer of $name verified but the file was not usable after chmod; refusing to run it"
     }
     # A single heredoc, sent whole, with the trim joined to it.
     #
@@ -912,7 +1245,7 @@ function Send-GuestScriptFile {
     $ok = Send-Heredoc -Remote $remote -Body $body -TimeoutSec 180 -ExpectedBytes $raw.Length
     if (-not $ok) { Write-Host '    !! no marker after the heredoc; will verify and retry' -ForegroundColor DarkYellow }
 
-    Invoke-GuestCommand -Text "chmod +x $remote; wc -l < $remote" -Label "chmod $name" -TimeoutSec 30 -Quiet | Out-Null
+    Confirm-GuestScriptUpload -Remote $remote -Name $name
 
     # Verify the transfer EXACTLY: the guest must report the host's byte count
     # and the host's POSIX cksum.
@@ -1189,7 +1522,6 @@ function Send-Heredoc {
           [int]$ExpectedBytes = 0, [switch]$Quiet)
     $delim = 'XK_H_EOF_' + ([guid]::NewGuid().ToString('N').Substring(0, 8))
     if ($Body -match "(?m)^$delim$") { throw "payload contains the heredoc delimiter $delim" }
-    $nonce = 'XK{0}' -f (Get-Random -Minimum 1000000 -Maximum 9999999)
     $before = $script:buf.Length
 
     # NOTE: `stty -echo` was tried here to stop the console echoing a whole
@@ -1203,47 +1535,78 @@ function Send-Heredoc {
     # 2,530-byte one turned `chromium` into `chromiu-disable-features=Vulkan: not
     # found`.  The console's input buffer is the limit, not the line discipline,
     # so the payload is written in small blocks with a short pause between them.
-    # The cost is a few seconds per kilobyte, which is irrelevant next to a
-    # silently corrupted script that fails in a way that looks like a bug in it.
-    $PaceBlock = 12          # lines per block
-    $PaceMs = 60             # pause between blocks
+    $PaceBlock = 1           # pace every line; see 20261103T030302Z transport failure
+    $PaceMs = 120             # pause between blocks
+
+    function Wait-HeredocMarker([string]$nonce, [int]$timeout) {
+        $deadline = (Get-Date).AddSeconds($timeout)
+        while ((Get-Date) -lt $deadline) {
+            Read-Available -QuietMs 300 -MaxMs 1200
+            $tail = $script:buf.ToString($before, $script:buf.Length - $before)
+            $d = Get-GuestCommandResultDetail -Transcript $tail -Nonce $nonce
+            if ($d.status -in @('ok', 'malformed', 'conflict')) { return $d }
+            if ($proc.HasExited) { break }
+        }
+        $tail = $script:buf.ToString($before, $script:buf.Length - $before)
+        return (Get-GuestCommandResultDetail -Transcript $tail -Nonce $nonce -AtEnd)
+    }
 
     if ($PSBoundParameters.ContainsKey('PipedBody')) {
         $delim2 = 'XK_H_EOF_' + ([guid]::NewGuid().ToString('N').Substring(0, 8))
         if ($PipedBody -match "(?m)^$delim2$") { throw "payload contains the heredoc delimiter $delim2" }
-        Send-Guest ("cat > $Remote <<'$delim'`n$Body`n$delim`n")
-        Send-Guest ("sh $Remote <<'$delim2'`n$PipedBody`n$delim2`n")
-    } else {
-        # With -ExpectedBytes the trim is sent as part of the SAME command, joined
-        # with `;`, so no second command boundary exists for the heredoc's tail to
-        # bleed across (the failure mode described in the doc comment above).
-        $tail = if ($ExpectedBytes -gt 0) { "head -c $ExpectedBytes $Remote.xtmp > $Remote; rm -f $Remote.xtmp" } else { "" }
-        $target = if ($ExpectedBytes -gt 0) { "$Remote.xtmp" } else { $Remote }
-        Send-Guest ("cat > $target <<'$delim'`n")
-        $bodyLines = $Body -split "`n"
-        for ($li = 0; $li -lt $bodyLines.Count; $li++) {
-            Send-Guest ($bodyLines[$li] + "`n")
-            if ((($li + 1) % $PaceBlock) -eq 0) { Start-Sleep -Milliseconds $PaceMs }
-        }
-        # Drain the echo before the terminator arrives.  Sent back to back, the
-        # last body line, the delimiter and the trim can splice: a batch run
-        # received ".../tmp/xk-c1-p" + the delimiter and a mangled
-        # "head -c 840 ... > /tmp/xk-c1-perferf-harvest.sh.xtmp", i.e. a file of
-        # the right SIZE holding the wrong bytes.
-        Start-Sleep -Milliseconds 150
+        Send-Guest ("cat > $Remote <<'$delim'`n")
+        foreach ($line in ($Body -split "`n")) { Send-Guest ($line + "`n") }
+        Start-Sleep -Milliseconds 250
         Send-Guest ("$delim`n")
-        Start-Sleep -Milliseconds 80
-        if ($tail) { Send-Guest ("$tail`n") }
+        Start-Sleep -Milliseconds 250
+        $n1 = 'XK{0}' -f (Get-Random -Minimum 1000000 -Maximum 9999999)
+        Send-Guest ("echo __${n1}__rc=`$?`n")
+        $d1 = Wait-HeredocMarker $n1 $TimeoutSec
+        if ($d1.status -ne 'ok' -or $d1.rc -ne 0) { return $false }
+
+        Start-Sleep -Milliseconds 100
+        Send-Guest ("sh $Remote <<'$delim2'`n")
+        foreach ($line in ($PipedBody -split "`n")) { Send-Guest ($line + "`n") }
+        Start-Sleep -Milliseconds 250
+        Send-Guest ("$delim2`n")
+        Start-Sleep -Milliseconds 250
+        $n2 = 'XK{0}' -f (Get-Random -Minimum 1000000 -Maximum 9999999)
+        Send-Guest ("echo __${n2}__rc=`$?`n")
+        $d2 = Wait-HeredocMarker $n2 $TimeoutSec
+        return ($d2.status -eq 'ok' -and $d2.rc -eq 0)
     }
-    Send-Guest ("echo __${nonce}__rc=`$?`n")
-    $deadline = (Get-Date).AddSeconds($TimeoutSec)
-    while ((Get-Date) -lt $deadline) {
-        Read-Available -QuietMs 300 -MaxMs 1200
-        $tail = $script:buf.ToString($before, $script:buf.Length - $before)
-        if ($tail -match "__${nonce}__rc=\d") { return $true }
-        if ($proc.HasExited) { break }
+
+    # Separate commands are mandatory here.  The old code sent the delimiter and
+    # the trim line back to back; a real run lost the delimiter's newline and the
+    # trim's first character was consumed by the prompt (`hkylin-x:~# ead -c ...`),
+    # so the file was never created.  Wait for the heredoc's own marker first.
+    $target = if ($ExpectedBytes -gt 0) { "$Remote.xtmp" } else { $Remote }
+    Send-Guest ("cat > $target <<'$delim'`n")
+    $bodyLines = $Body -split "`n"
+    for ($li = 0; $li -lt $bodyLines.Count; $li++) {
+        Send-Guest ($bodyLines[$li] + "`n")
+        if ((($li + 1) % $PaceBlock) -eq 0) { Start-Sleep -Milliseconds $PaceMs }
     }
-    return $false
+    Start-Sleep -Milliseconds 250
+    Send-Guest ("$delim`n")
+    Start-Sleep -Milliseconds 350
+    $ncat = 'XK{0}' -f (Get-Random -Minimum 1000000 -Maximum 9999999)
+    Send-Guest ("echo __${ncat}__rc=`$?`n")
+    $dcat = Wait-HeredocMarker $ncat $TimeoutSec
+    if ($dcat.status -ne 'ok') { return $false }
+    if ($dcat.rc -ne 0) { return $false }
+
+    if ($ExpectedBytes -gt 0) {
+        Start-Sleep -Milliseconds 120
+        $tail = "head -c $ExpectedBytes $Remote.xtmp > $Remote; rm -f $Remote.xtmp"
+        Send-Guest ("$tail`n")
+        Start-Sleep -Milliseconds 25
+        $ntail = 'XK{0}' -f (Get-Random -Minimum 1000000 -Maximum 9999999)
+        Send-Guest ("echo __${ntail}__rc=`$?`n")
+        $dtail = Wait-HeredocMarker $ntail $TimeoutSec
+        return ($dtail.status -eq 'ok' -and $dtail.rc -eq 0)
+    }
+    return $true
 }
 
 function Send-GuestLocalFile {
@@ -1295,7 +1658,8 @@ function Invoke-GuestScript {
     param([string]$Path, $Server, [string]$Argument = '', [int]$TimeoutSec = 600)
     $p = [System.IO.Path]::GetFullPath($Path)
     $name = Split-Path -Leaf $p
-    $remote = "/tmp/xk-$name"
+    $remote = Get-GuestRemotePath $p
+    $script:uploadedRemotes[$remote] = $true
     Write-Host "`n=== upload+run $name ===" -ForegroundColor Cyan
     Send-GuestLocalFile -Local $p -Remote $remote -Server $Server -TimeoutSec 120 | Out-Null
     Invoke-GuestCommand -Text "chmod +x $remote" -Label "chmod $name" -TimeoutSec 30 | Out-Null
@@ -1414,7 +1778,12 @@ function Invoke-FrameWatch {
         if ($waitMs -gt 0) { Start-Sleep -Milliseconds $waitMs }
         if ($sw.Elapsed.TotalSeconds -ge $Duration) { break }
         $n++
+        # Frame timestamps are taken from the SAME Stopwatch base as t0.  The
+        # screenshot helper still records UTC/file times for traceability, but
+        # they are not used as the measurement clock.
+        $reqS = $sw.Elapsed.TotalSeconds
         $shot = Invoke-ScreenDump -Name ('fw-{0:d3}' -f $n) -TimeoutSec 20
+        $doneS = $sw.Elapsed.TotalSeconds
         if ($shot) {
             # CPU seconds are sampled WITH each frame, not just at the end:
             # that turns the capture window into a CPU timeline, so the share
@@ -1424,13 +1793,13 @@ function Invoke-FrameWatch {
             try { $proc.Refresh(); $cpuS = [math]::Round($proc.TotalProcessorTime.TotalSeconds, 3) } catch { }
             $frames.Add([pscustomobject]@{
                 n        = $n
-                t_req_s  = [math]::Round(($shot.t_req - $t0).TotalSeconds, 3)
-                t_done_s = [math]::Round(($shot.t_done - $t0).TotalSeconds, 3)
+                t_req_s  = [math]::Round($reqS, 3)
+                t_done_s = [math]::Round($doneS, 3)
                 cpu_s    = $cpuS
                 png      = (Split-Path -Leaf $shot.png)
             })
             if ($n -le 3 -or ($n % 10) -eq 0) {
-                Write-Host ("    fw {0:d3}  t={1,7:N2}s" -f $n, ($shot.t_done - $t0).TotalSeconds) -ForegroundColor DarkGray
+                Write-Host ("    fw {0:d3}  t={1,7:N2}s" -f $n, $doneS) -ForegroundColor DarkGray
             }
         }
         # The console must keep being drained: the guest's kernel log plus the
@@ -1469,6 +1838,7 @@ function Invoke-FrameWatch {
 
 try {
     $client = Wait-Port -Port $serialPort -TimeoutSec 30 -Proc $proc
+$script:serialState = New-SerialState
     $client.NoDelay = $true
     $qmp = Wait-Port -Port $qmpPort -TimeoutSec 30 -Proc $proc
     Write-Host '  connected to guest console and QMP.' -ForegroundColor Green
@@ -1481,13 +1851,49 @@ try {
     Send-Guest "`n"; Read-Available -QuietMs 400 -MaxMs 1200 | Out-Null
 
     if ($EnableGuestCdp) {
-        Send-GuestScriptInline -Path (Join-Path $ws 'guest/cdp-policy.sh') -TimeoutSec 30 | Out-Null
+        # This step runs while the console is still settling, and a corrupted
+        # completion frame was observed on roughly one boot in eight
+        # ("__XK168__xk_rc=0" style interleaving).  cdp-policy.sh is idempotent
+        # (the sed only rewrites DeveloperToolsAvailability: 2 and the backup is
+        # re-copied), so one bounded retry is safe and keeps a transport hiccup
+        # from being scored as a product failure.
+        for ($policyAttempt = 1; $policyAttempt -le 2; $policyAttempt++) {
+            try {
+                Send-GuestScriptInline -Path (Join-Path $ws 'guest/cdp-policy.sh') -TimeoutSec 30 | Out-Null
+                break
+            } catch {
+                Save-Evidence ("cdp-policy-attempt{0}.txt" -f $policyAttempt) "$_" | Out-Null
+                if ($policyAttempt -ge 2) { throw }
+                Write-Host '  !! cdp-policy frame invalid; retrying once' -ForegroundColor DarkYellow
+                Start-Sleep -Milliseconds 800
+                Read-Available -QuietMs 400 -MaxMs 1200 | Out-Null
+            }
+        }
         # Chrome binds its debug listener to guest loopback. BusyBox nc -lk/-e
         # bridges it to 9223; the host forward is bound only to 127.0.0.1.
+        # (A re-arming supervisor was tried here to survive an aborted probe; on
+        # this busybox the `nc -l -p ... -e` loop refused the very first
+        # connection, so the single -lk listener stays until that is understood.)
         $relay = "printf '#!/bin/sh\nexec nc -w 10 127.0.0.1 9222\n' > /tmp/xk-cdp-forward.sh; chmod +x /tmp/xk-cdp-forward.sh; setsid nc -lk -p 9223 -e /tmp/xk-cdp-forward.sh </dev/null >/tmp/xk-cdp-relay.log 2>&1 &"
         if ($CdpTrace) { $relay = $relay.Replace('exec nc -w 10', 'exec nc -o /tmp/xk-cdp-wire.log -w 10') }
-        Invoke-GuestCommand -Text $relay -TimeoutSec 30 | Out-Null
-        Invoke-GuestCommand -Text "export XK_CDP_ARGS='--remote-debugging-port=9222'; echo CDP_ENABLED" -TimeoutSec 30 | Out-Null
+        # The console framing is fragile for the first few commands after boot
+        # (a truncated/conflicting completion frame was observed here as well as
+        # on cdp-policy.sh).  Both commands below are safe to repeat: the printf
+        # rewrites the same file and a second listener simply fails to bind while
+        # the first one keeps serving.
+        for ($relayAttempt = 1; $relayAttempt -le 2; $relayAttempt++) {
+            try {
+                Invoke-GuestCommand -Text $relay -TimeoutSec 30 | Out-Null
+                Invoke-GuestCommand -Text "export XK_CDP_ARGS='--remote-debugging-port=9222'; echo CDP_ENABLED" -TimeoutSec 30 | Out-Null
+                break
+            } catch {
+                Save-Evidence ("cdp-relay-attempt{0}.txt" -f $relayAttempt) "$_" | Out-Null
+                if ($relayAttempt -ge 2) { throw }
+                Write-Host '  !! cdp relay frame invalid; retrying once' -ForegroundColor DarkYellow
+                Start-Sleep -Milliseconds 800
+                Read-Available -QuietMs 400 -MaxMs 1200 | Out-Null
+            }
+        }
         [System.IO.File]::WriteAllText((Join-Path $OutDir 'cdp-endpoint.txt'), $CdpEndpoint, $utf8)
     }
 
@@ -1530,6 +1936,7 @@ try {
         # Advertise the address to the guest once.  Every later command inherits
         # it through the shell's environment.
         $script:guestHttp = "http://10.0.2.2:$($uploadServer.Port)"
+    if ($NoHttpUpload) { $script:guestHttp = '' }
         Invoke-GuestCommand -Text "export XK_HTTP=$($script:guestHttp); echo XK_HTTP=$($script:guestHttp)" `
             -Label 'export XK_HTTP' -TimeoutSec 40 | Out-Null
     }
@@ -1626,6 +2033,9 @@ try {
                     $action = 'restart'
                 } else {
                     Write-Host ("    startup gate: blank shell (colors={0}); sending Ctrl+R" -f $lastColors) -ForegroundColor Yellow
+                    # A slow boot can leave the JWM focus off the browser window;
+                    # click the page area first so the reload key actually lands.
+                    try { Send-QmpMouseClick -X 400 -Y 300 | Out-Null } catch { }
                     [void](Send-QmpKey -Spec 'ctrl+r')
                     $action = 'reload'
                 }
@@ -1680,7 +2090,12 @@ try {
             while ($sw.Elapsed.TotalSeconds -lt $planned) { Start-Sleep -Milliseconds 100 }
             # Capture the actual trigger time after the pre-navigation probe.
             $sent = [math]::Round($sw.Elapsed.TotalSeconds, 2)
-            [void](Send-QmpKey -Spec 'ctrl+r')
+            # Click the visible reload button instead of sending Ctrl+R: a slow
+            # boot can leave the X keyboard focus off the page, while the mouse
+            # click both focuses the window and reloads it.  Coordinates are the
+            # 1280x800 configuration-C window layout (button at ~97,92).
+            try { Send-QmpMouseClick -X 97 -Y 92 | Out-Null }
+            catch { [void](Send-QmpKey -Spec 'ctrl+r') }
             $done = $null
             $colors = 0
             $ok = $false
@@ -1700,6 +2115,9 @@ try {
                         ($before.navigation_id -ne $probe.navigation_id)
                 }
                 if ($ok) { $done = [math]::Round($sw.Elapsed.TotalSeconds, 2); break }
+                # The reload-button click can miss a stale window layout; give
+                # the keyboard one chance before the 20 s poll window expires.
+                if ($loadPoll -eq 2) { [void](Send-QmpKey -Spec 'ctrl+r') }
             } while ((Get-Date) -lt $deadline)
             $loadRows += [pscustomobject]@{
                 round = $n + 1
@@ -1751,7 +2169,69 @@ try {
         } else {
             throw "bad -FrameWatch spec (want <interval>x<duration>, e.g. 2x100): $FrameWatch"
         }
+        $launchPath = [regex]::Match($FrameWatchCmd, '^\s*sh\s+(/tmp/\S+)')
+        if ($launchPath.Success -and -not $script:uploadedRemotes.ContainsKey($launchPath.Groups[1].Value)) {
+            throw ("-FrameWatchCmd references an unuploaded guest script path: {0}" -f $launchPath.Groups[1].Value)
+        }
         [void](Invoke-FrameWatch -Interval $fwInterval -Duration $fwDuration -LaunchCmd $FrameWatchCmd)
+    }
+
+    # Diagnostic entry ordering.  The core page probe is completed and its JSON
+    # is on disk BEFORE any optional perf/role/serial step is sent.  The optional
+    # phase has its own short total deadline; a missing/truncated/conflicting
+    # frame there stops the phase but leaves page-check/navigation-result intact.
+    $probeFirstDone = $false
+    $diagSequence = $null
+    if ($ProbeFirst -and $PageProbeMode) {
+        $optionalCommands = @()
+        if ($Key) {
+            foreach ($k in (Split-StepSpec $Key)) {
+                $spec = $k.Trim()
+                if (-not $spec) { continue }
+                $text = $spec.Substring(4)
+                $pathMatch = [regex]::Match($text, '^\s*(?:sh|exec\s+sh)\s+(/tmp/\S+)')
+                if ($pathMatch.Success -and -not $script:uploadedRemotes.ContainsKey($pathMatch.Groups[1].Value)) {
+                    throw ("cmd= references an unuploaded guest script path: {0}; upload it with -Upload or use the mapped /tmp/xk-<name>" -f $pathMatch.Groups[1].Value)
+                }
+                $optionalCommands += $text
+            }
+        }
+        # No GetNewClosure() here.  A closure gets its own module scope, so the
+        # $script:lastGuestCommandStatus / Rc / lastSerialFailure values written
+        # by Invoke-GuestCommand in the main script module would read back as
+        # $null (reproduced under both Windows PowerShell 5.1 and pwsh 7).  The
+        # body below only needs functions and script-scope state, so a plain
+        # scriptblock bound to this script is correct.
+        $optionalInvoker = {
+            param($optionalText, $optionalTimeout)
+            try {
+                $optionalTail = Invoke-GuestCommand -Text $optionalText -TimeoutSec $optionalTimeout -AllowFailure -Quiet
+                return [pscustomobject]@{
+                    status = $script:lastGuestCommandStatus
+                    rc = $script:lastGuestCommandRc
+                    raw = $optionalTail
+                }
+            } catch {
+                $failure = $script:lastSerialFailure
+                $failureTail = ''
+                if ($failure -and $failure.PSObject.Properties['tail_path'] -and
+                    (Test-Path -LiteralPath $failure.tail_path)) {
+                    $failureTail = Get-Content -LiteralPath $failure.tail_path -Raw -ErrorAction SilentlyContinue
+                }
+                return [pscustomobject]@{
+                    status = $(if ($failure) { $failure.frame_status } else { 'exception' })
+                    rc = $(if ($failure) { $failure.rc } else { $null })
+                    raw = $(if ($failureTail) { $failureTail } else { "$_" })
+                }
+            }
+        }
+        Write-Host "`n=== core page probe (before optional serial steps) ===" -ForegroundColor Cyan
+        $diagSequence = Invoke-PostBootDiagnosticSequence -CoreProbe { Invoke-PageProbeGate -Phase 'core' } `
+            -OptionalCommands $optionalCommands -InvokeOptionalCommand $optionalInvoker `
+            -OptionalDeadlineSec $OptionalDeadlineSec -OutDir $OutDir
+        $probeFirstDone = $true
+        Write-Host ("    phase order: core probe -> optional serial; optional status={0}, elapsed={1}s" -f `
+            $diagSequence.optional.status, $diagSequence.optional.elapsed_s) -ForegroundColor DarkGray
     }
 
     # Interleaved input/inspection steps, in the order given on the command line.
@@ -1761,22 +2241,47 @@ try {
     # window switch is only observable if a reading is taken BETWEEN the
     # keystroke and the next one, and a single before/after pair cannot show
     # which window became active.
-    foreach ($k in ($Key -split ';')) {
+    $specs = if ($probeFirstDone) { @() } else { Split-StepSpec $Key }
+    foreach ($k in $specs) {
         $spec = $k.Trim()
         if (-not $spec) { continue }
         $wait = 4
         if ($spec -match '@(\d+)$') { $wait = [int]$Matches[1]; $spec = $spec -replace '@\d+$', '' }
+        Assert-StepSpec $spec
         $i++
+        if ($spec -match '^wait=(\d+(\.\d+)?)$') {
+            $seconds = [double]$Matches[1]
+            Write-Host "`n=== wait $seconds s ===" -ForegroundColor Cyan
+            $end = (Get-Date).AddSeconds($seconds)
+            while ((Get-Date) -lt $end) {
+                # Round 23: a bounded completion signal lets the supervisor end a
+                # long tail wait as soon as the core result and the post-load
+                # observation segment are done.  Without -SessionStopFile this is
+                # identical to the historical fixed wait.
+                if ($SessionStopFile -and (Test-Path -LiteralPath $SessionStopFile)) { break }
+                Read-Available -QuietMs 500 -MaxMs 2000
+            }
+            Get-ScreenShot -Name ("{0:d2}-after-wait" -f $i) | Out-Null
+            continue
+        }
         if ($spec.StartsWith('cmd=')) {
             $text = $spec.Substring(4)
+            $pathMatch = [regex]::Match($text, '^\s*(?:sh|exec\s+sh)\s+(/tmp/\S+)')
+            if ($pathMatch.Success -and -not $script:uploadedRemotes.ContainsKey($pathMatch.Groups[1].Value)) {
+                throw ("cmd= references an unuploaded guest script path: {0}; upload it with -Upload or use the mapped /tmp/xk-<name>" -f $pathMatch.Groups[1].Value)
+            }
             Write-Host "`n=== guest cmd: $text ===" -ForegroundColor Cyan
-            Invoke-GuestCommand -Text $text -TimeoutSec $CommandTimeoutSec | Out-Null
+            Invoke-GuestCommand -Text $text -TimeoutSec $CommandTimeoutSec -AllowFailure:$TolerantCommands | Out-Null
             Get-ScreenShot -Name ("{0:d2}-after-step-cmd" -f $i) | Out-Null
             continue
         }
         if ($spec.StartsWith('expect-url=')) {
             $ExpectedPageUrl = $spec.Substring(11)
             if (-not $ExpectedPageUrl) { throw 'Expected page URL must not be empty' }
+            continue
+        }
+        if ($spec.StartsWith('target-id=')) {
+            $TargetId = $spec.Substring(10)
             continue
         }
         if ($spec.StartsWith('check=')) {
@@ -1820,9 +2325,14 @@ try {
         Get-ScreenShot -Name ("{0:d2}-after-cmd" -f $i) | Out-Null
     }
 
-    if ($AfterScriptWait -gt 0) {
-        Write-Host "`n--- reading the console for ${AfterScriptWait}s more (async guest output) ---" -ForegroundColor DarkGray
-        $end = (Get-Date).AddSeconds($AfterScriptWait)
+    $afterWaitSec = $AfterScriptWait
+    if ($probeFirstDone -and $diagSequence) {
+        $remainingOptional = [int][math]::Max(0, $OptionalDeadlineSec - $diagSequence.optional.elapsed_s)
+        $afterWaitSec = [int][Math]::Min($AfterScriptWait, $remainingOptional)
+    }
+    if ($afterWaitSec -gt 0) {
+        Write-Host "`n--- reading the console for ${afterWaitSec}s more (async guest output) ---" -ForegroundColor DarkGray
+        $end = (Get-Date).AddSeconds($afterWaitSec)
         while ((Get-Date) -lt $end) {
             if ($SessionStopFile -and (Test-Path -LiteralPath $SessionStopFile)) { break }
             Read-Available -QuietMs 500 -MaxMs 2000
@@ -1830,16 +2340,66 @@ try {
         Get-ScreenShot -Name 'zz-final' | Out-Null
     }
     if ($CollectBrowserProcesses) {
-        & $py (Join-Path $scriptDir 'browser_probe.py') --endpoint $CdpEndpoint --out (Join-Path $OutDir 'browser-processes.json') | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'Browser process-role collection failed' }
-    }
-    if ($PageProbeMode) {
-        $pageCheck = Read-PageEvidence 'page-check' $PageProbeMode
-        if (-not $pageCheck -or -not $pageCheck.ok) { throw 'Semantic page check failed; see page-check.json' }
-        if ($PageProbeMode -eq 'css') {
-            & $py (Join-Path $scriptDir 'css_layout_probe.py') --endpoint $CdpEndpoint --expected-url $ExpectedPageUrl --page-file (Join-Path $ws 'pages\layout.html') --out (Join-Path $OutDir 'css-layout.json') | Out-Null
-            if ($LASTEXITCODE -ne 0) { throw 'CSS geometry collection failed; see css-layout.json' }
+        $roleStartedUtc = [DateTime]::UtcNow.ToString('o')
+        $roleCollected = $false
+        try {
+            & $py (Join-Path $scriptDir 'browser_probe.py') --endpoint $CdpEndpoint --out (Join-Path $OutDir 'browser-processes.json') | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw 'Browser process-role collection failed' }
+            $roleCollected = $true
+        } catch {
+            if ($probeFirstDone) {
+                Save-Evidence 'optional-role-error.txt' "$_" | Out-Null
+            } else {
+                throw
+            }
         }
+        $roleCompletedUtc = [DateTime]::UtcNow.ToString('o')
+        if ($AfterRoleSnapshot) {
+            if ($AfterRoleSnapshot -notmatch '^/tmp/xk-[A-Za-z0-9._-]+$' -or
+                -not $script:uploadedRemotes.ContainsKey($AfterRoleSnapshot)) {
+                throw 'AfterRoleSnapshot must name a pre-uploaded /tmp/xk-* guest script'
+            }
+            $snapshotAttempted = $false
+            $snapshotStatus = 'NOT_RUN'
+            $snapshotTimeout = $CommandTimeoutSec
+            if ($probeFirstDone -and $diagSequence) {
+                $spent = $diagSequence.optional.elapsed_s + $afterWaitSec
+                $snapshotTimeout = [int][Math]::Max(1, [Math]::Min($CommandTimeoutSec, $OptionalDeadlineSec - $spent))
+                if (($OptionalDeadlineSec - $spent) -gt 0) { $snapshotAttempted = $true }
+            } else {
+                $snapshotAttempted = $true
+            }
+            if ($snapshotAttempted) {
+                try {
+                    Invoke-GuestCommand -Text ('sh ' + $AfterRoleSnapshot) -TimeoutSec $snapshotTimeout | Out-Null
+                    $snapshotStatus = 'OK'
+                } catch {
+                    if ($probeFirstDone) {
+                        Save-Evidence 'optional-role-failure.json' (@{
+                            phase = 'optional-role'; attempted_utc = (Get-Date).ToUniversalTime().ToString('o')
+                            script = $AfterRoleSnapshot; error = "$_"
+                            serial_failure = $script:lastSerialFailure
+                        } | ConvertTo-Json -Depth 6) | Out-Null
+                        $snapshotStatus = 'FAILED'
+                    } else {
+                        throw
+                    }
+                }
+            }
+            $roleOrder = @{
+                role_started_utc = $roleStartedUtc
+                role_completed_utc = $roleCompletedUtc
+                role_collected = $roleCollected
+                snapshot_attempted = $snapshotAttempted
+                snapshot_completed_utc = $(if ($snapshotAttempted) { [DateTime]::UtcNow.ToString('o') } else { $null })
+                snapshot_status = $snapshotStatus
+                snapshot_script = $AfterRoleSnapshot
+            }
+            Save-Evidence 'browser-role-order.json' ($roleOrder | ConvertTo-Json) | Out-Null
+        }
+    }
+    if ($PageProbeMode -and -not $probeFirstDone) {
+        [void](Invoke-PageProbeGate -Phase 'final')
     }
 } catch {
     $script:harnessExitCode = 1
@@ -1850,6 +2410,64 @@ try {
             $diagnosticReply = Invoke-Qmp -Command (@{ execute = $diagnosticName } | ConvertTo-Json -Compress) -TimeoutMs 2000
             Save-Evidence ('failure-' + $diagnosticName + '.json') $diagnosticReply | Out-Null
         } catch { Save-Evidence ('failure-' + $diagnosticName + '.txt') "$_" | Out-Null }
+    }
+    if ($FailureRoleSnapshot -and $script:uploadedRemotes -and
+        $script:uploadedRemotes.ContainsKey('/tmp/xk-startup-process-snapshot.sh') -and $CdpEndpoint -and $py) {
+        try {
+            $failureBefore = Invoke-GuestCommand -Text 'sh /tmp/xk-startup-process-snapshot.sh' -TimeoutSec 30 -AllowFailure
+            Save-Evidence 'failure-process-before.txt' ($failureBefore | Out-String) | Out-Null
+            $roleStart = [DateTime]::UtcNow.ToString('o')
+            & $py (Join-Path $scriptDir 'browser_probe.py') --endpoint $CdpEndpoint --attempts 1 --out (Join-Path $OutDir 'failure-browser-processes.json') | Out-Null
+            $roleEnd = [DateTime]::UtcNow.ToString('o')
+            $failureAfter = Invoke-GuestCommand -Text 'sh /tmp/xk-startup-process-snapshot.sh' -TimeoutSec 30 -AllowFailure
+            Save-Evidence 'failure-process-after.txt' ($failureAfter | Out-String) | Out-Null
+            Save-Evidence 'failure-role-order.json' (@{ role_started_utc = $roleStart; role_completed_utc = $roleEnd; snapshot_completed_utc = [DateTime]::UtcNow.ToString('o') } | ConvertTo-Json) | Out-Null
+        } catch { Save-Evidence 'failure-role-capture-error.txt' "$_" | Out-Null }
+    }
+    if ($FailureCdpRoutes -and $CdpEndpoint -and $py) {
+        try {
+            $cdpStart = [DateTime]::UtcNow.ToString('o')
+            & $py (Join-Path $ws 'tests\cdp_route_diagnostic_v2.py') --run $OutDir |
+                Out-File -Encoding utf8 (Join-Path $OutDir 'failure-cdp-routes.log')
+            Save-Evidence 'failure-cdp-routes-order.json' (@{
+                started_utc = $cdpStart
+                completed_utc = [DateTime]::UtcNow.ToString('o')
+            } | ConvertTo-Json) | Out-Null
+        } catch {
+            Save-Evidence 'failure-cdp-routes-error.txt' "$_" | Out-Null
+        }
+    }
+    if ($FailureCdpNavigation -and $CdpEndpoint -and $py) {
+        try {
+            $navStart = [DateTime]::UtcNow.ToString('o')
+            $navFailureOut = Join-Path $OutDir 'failure-navigation.json'
+            & $py (Join-Path $ws 'tests\cdp_navigation_trace_v3.py') --run $OutDir --out $navFailureOut `
+                --mode snapshot --deadline 60 --observe-sec 4 --timeout 8 |
+                Out-File -Encoding utf8 (Join-Path $OutDir 'failure-cdp-navigation.log')
+            Save-Evidence 'failure-cdp-navigation-order.json' (@{
+                started_utc = $navStart
+                completed_utc = [DateTime]::UtcNow.ToString('o')
+            } | ConvertTo-Json) | Out-Null
+        } catch {
+            Save-Evidence 'failure-cdp-navigation-error.txt' "$_" | Out-Null
+        }
+    }
+    # Interrupt-controller state at the failure instant.  This is read-only and
+    # is what distinguishes "all CPUs idle with IRQs masked" from "timer lost".
+    foreach ($monitorCommand in @('info irq', 'info pic')) {
+        try {
+            $reply = Invoke-Qmp -Command (@{ execute = 'human-monitor-command'; arguments = @{ 'command-line' = $monitorCommand } } | ConvertTo-Json -Compress) -TimeoutMs 3000
+            Save-Evidence ('failure-' + ($monitorCommand -replace ' ', '-') + '.txt') $reply | Out-Null
+        } catch { Save-Evidence ('failure-' + ($monitorCommand -replace ' ', '-') + '-error.txt') "$_" | Out-Null }
+    }
+    if ($QemuDebug) {
+        $dbg = Join-Path $OutDir 'qemu-debug.log'
+        if (Test-Path -LiteralPath $dbg) {
+            try {
+                $lines = Get-Content -LiteralPath $dbg -Tail 300 -ErrorAction Stop
+                Save-Evidence 'failure-qemu-debug-tail.txt' (($lines -join "`n") + "`n") | Out-Null
+            } catch { Save-Evidence 'failure-qemu-debug-tail-error.txt' "$_" | Out-Null }
+        }
     }
     # Preserve the failing snapshot's browser/Xorg logs before QEMU exits.
     # Diagnostic collection is bounded and must not replace the original error.

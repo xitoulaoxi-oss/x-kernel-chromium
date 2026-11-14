@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Task book 01, first A-line VM: verify slice-6 PFN coverage and the new probe.
+
+Starts one QEMU TCG VM with a temporary disk view, stages the probe over the
+run's own HTTP server, drives the serial console, and writes structured results.
+"""
+import datetime
+import hashlib
+import http.server
+import json
+import pathlib
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+import time
+import functools
+
+REPO = pathlib.Path(r"D:\x-kernel-dsh-bridge\submission\for github")
+T01 = pathlib.Path(sys.argv[1])
+OUT = T01 / (sys.argv[2] if len(sys.argv) > 2 else "guest-b1")
+STAGE = OUT / "stage"
+OUT.mkdir(parents=True, exist_ok=True)
+STAGE.mkdir(parents=True, exist_ok=True)
+NOW = datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+BIN = REPO / "artifacts/xk-mapcount-slice-7.bin"
+DISK = pathlib.Path(r"D:\x-kernel-dsh-bridge\delivered\agentos-disk.img")
+QEMU = pathlib.Path(r"C:\Program Files\qemu\qemu-system-aarch64.exe")
+if not QEMU.is_file():
+    QEMU = pathlib.Path(shutil.which("qemu-system-aarch64") or "qemu-system-aarch64")
+
+for src, name in ((REPO / "guest/xkroll7_test", "xkroll7_test"),
+                  (REPO / "guest/rollall-test8.sh", "rollall-test8.sh")):
+    shutil.copy2(src, STAGE / name)
+
+
+def sha(p):
+    return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+SERIAL_PORT, QMP_PORT, HTTP_PORT = free_port(), free_port(), free_port()
+handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(STAGE))
+httpd = http.server.ThreadingHTTPServer(("0.0.0.0", HTTP_PORT), handler)
+threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+cmd = [
+    str(QEMU), "-M", "virt", "-cpu", "cortex-a72", "-m", "4G", "-smp", "4",
+    "-accel", "tcg", "-kernel", str(BIN),
+    "-drive", "id=disk0,if=none,format=raw,file=" + str(DISK),
+    "-device", "virtio-blk-pci,drive=disk0", "-device", "virtio-gpu-pci",
+    "-vga", "none", "-device", "virtio-keyboard-pci", "-device", "virtio-mouse-pci",
+    "-netdev", "user,id=net0", "-device", "virtio-net-pci,netdev=net0",
+    "-serial", f"tcp:127.0.0.1:{SERIAL_PORT},server=on,wait=off",
+    "-qmp", f"tcp:127.0.0.1:{QMP_PORT},server=on,wait=off",
+    "-monitor", "none", "-display", "none", "-no-reboot", "-snapshot",
+]
+(OUT / "qemu-cmd.txt").write_text(" ".join(cmd) + "\n", encoding="utf-8")
+
+console = bytearray()
+proc = None
+sock = None
+try:
+    stdout = (OUT / "qemu.stdout.log").open("wb")
+    stderr = (OUT / "qemu.stderr.log").open("wb")
+    proc = subprocess.Popen(cmd, stdout=stdout, stderr=stderr)
+    (OUT / "qemu-owner.json").write_text(json.dumps(
+        {"pid": proc.pid, "started_utc": NOW, "executable": str(QEMU)}, indent=2) + "\n",
+        encoding="utf-8")
+
+    deadline = time.time() + 90
+    while time.time() < deadline:
+        try:
+            sock = socket.create_connection(("127.0.0.1", SERIAL_PORT), timeout=2)
+            break
+        except OSError:
+            time.sleep(0.5)
+    if sock is None:
+        raise RuntimeError("serial socket never came up")
+    sock.settimeout(0.3)
+
+    def pump(seconds, until=None):
+        end = time.time() + seconds
+        pattern = re.compile(until) if until else None
+        while time.time() < end:
+            try:
+                chunk = sock.recv(8192)
+                if chunk:
+                    console.extend(chunk)
+            except socket.timeout:
+                pass
+            if pattern and pattern.search(console.decode("utf-8", "replace")):
+                return True
+        return False
+
+    ready = pump(180, r"kylin-x:.*[#$]")
+    (OUT / "boot-ready.txt").write_text(("READY\n" if ready else "NO_PROMPT\n"), encoding="utf-8")
+
+    commands = [
+        "cat /proc/self/xk-mapcount | head -1",
+        "cat /proc/self/xk-unmap-events | head -3",
+        "cat /proc/self/xk-count-100000",
+        "cat /proc/self/xk-count-13ffff",
+        "cat /proc/self/xk-count-140000",
+        f"wget -q -O /tmp/xk-xkroll7_test http://10.0.2.2:{HTTP_PORT}/xkroll7_test && sha256sum /tmp/xk-xkroll7_test",
+        "chmod +x /tmp/xk-xkroll7_test && test -x /tmp/xk-xkroll7_test && echo PROBE_EXEC_OK",
+        f"wget -q -O /tmp/xk-rollall-test8.sh http://10.0.2.2:{HTTP_PORT}/rollall-test8.sh && sha256sum /tmp/xk-rollall-test8.sh",
+        "sh /tmp/xk-rollall-test8.sh",
+    ]
+    for c in commands[:-1]:
+        sock.sendall((c + "\n").encode())
+        pump(25, r"kylin-x:.*[#$]")
+    sock.sendall((commands[-1] + "\n").encode())
+    finished = pump(300, r"ALL8_END")
+    (OUT / "driver-finished.txt").write_text(
+        ("ALL8_END\n" if finished else "DRIVER_TIMEOUT\n"), encoding="utf-8")
+finally:
+    if sock:
+        try:
+            sock.close()
+        except OSError:
+            pass
+    if proc:
+        try:
+            proc.terminate()
+            proc.wait(timeout=15)
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+    try:
+        httpd.shutdown()
+    except Exception:
+        pass
+    (OUT / "console.log").write_bytes(bytes(console))
+
+text = console.decode("utf-8", "replace")
+
+
+def find(pattern, default=None):
+    m = re.search(pattern, text)
+    return m.group(1) if m else default
+
+
+tracked = find(r"tracked_frames=(\d+)")
+pfn_1048576 = find(r"pfn=1048576 count=(\d+)")
+pfn_1310719 = find(r"pfn=1310719 count=(\d+)")
+oob = find(r"pfn=1310720 error=(OUT_OF_RANGE) max=(\d+)")
+oob_line = find(r"(pfn=1310720 error=OUT_OF_RANGE max=\d+)")
+checks = re.findall(r"CHK (\S+) (PASS|FAIL)", text)
+fails = [n for n, v in checks if v == "FAIL"]
+
+pfn_doc = {
+    "schema": "xk-20261111-t01-pfn-runtime/1",
+    "generated_utc": NOW,
+    "candidate": "xk-mapcount-slice-7",
+    "vm": "guest-b1",
+    "tracked_frames": int(tracked) if tracked else None,
+    "expected_tracked_frames": 1310720,
+    "pfn_1048576": pfn_1048576,
+    "pfn_1310719": pfn_1310719,
+    "out_of_range_line": oob_line,
+    "verdict": "PFN_COVERAGE_RUNTIME_PASS" if (
+        tracked == "1310720" and pfn_1048576 == "0" and pfn_1310719 == "0" and oob_line
+    ) else "PFN_COVERAGE_INCOMPLETE",
+    "limitation": "This proves the table and procfs boundary at runtime. It does not prove a frame above 4 GiB was actually mapped 0->1->0; that needs a diagnostic allocation path in a later candidate.",
+}
+(OUT / "pfn-runtime.json").write_text(json.dumps(pfn_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+probe_doc = {
+    "schema": "xk-20261111-t01-probe-runtime/1",
+    "generated_utc": NOW,
+    "probe_sha256": sha(REPO / "guest/xkroll7_test"),
+    "driver_sha256": sha(REPO / "guest/rollall-test8.sh"),
+    "boot_ready": (OUT / "boot-ready.txt").read_text(encoding="utf-8").strip(),
+    "driver_end": (OUT / "driver-finished.txt").read_text(encoding="utf-8").strip(),
+    "checks": [{"name": n, "result": v} for n, v in checks],
+    "failed_checks": fails,
+    "installed_events": re.findall(r"RB7_INSTALLED n=(\d+)", text),
+    "child_queries": re.findall(r"RB7_CHILD va=0x[0-9a-f]+ not_mapped=(-?\d+)", text),
+    "sparse_after1": re.findall(r"SP7_AFTER1 hole=(\d+):(\d+) kept=(\d+):(\d+)", text),
+    "sparse_after2": re.findall(r"SP7_AFTER2 hole=(\d+):(\d+) kept=(\d+):(\d+)", text),
+    "shared": re.findall(r"SH7_(TWO|ONE|ZERO) rc=(-?\d+) count=(\d+)", text),
+    "verdict": "PROBE_EXECUTED_REVIEW_REQUIRED",
+}
+(OUT / "probe-runtime.json").write_text(json.dumps(probe_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+(OUT / "round-report.md").write_text(f"""# 任务书 01 · slice-7 A 线 QEMU
+
+- 时间：{NOW}
+- 候选：`xk-mapcount-slice-7.bin` SHA-256 `{sha(BIN)}`
+- 命令：`qemu-cmd.txt`；串口/QMP/HTTP 端口 {SERIAL_PORT}/{QMP_PORT}/{HTTP_PORT}
+- 磁盘视图：`-snapshot`，原镜像未写入
+
+## 结果
+
+- 启动提示符：{(OUT / 'boot-ready.txt').read_text(encoding='utf-8').strip()}
+- 驱动收尾：{(OUT / 'driver-finished.txt').read_text(encoding='utf-8').strip()}
+- `tracked_frames` = {tracked}（期望 1310720）
+- PFN 1048576 = {pfn_1048576}，PFN 1310719 = {pfn_1310719}，PFN 1310720 = {oob_line}
+- PFN 运行时裁决：`{pfn_doc['verdict']}`
+- 探针 CHK 共 {len(checks)} 项，FAIL {len(fails)} 项
+
+## 边界
+
+本场只验证计数表容量与 procfs 边界，以及探针的回滚/稀疏/共享链路。
+**高帧 0→1→0、设备属性谓词、注入身份绑定与原子消费仍未闭合**，`MAPCOUNT_SLICE_PASS` 不声称。
+""", encoding="utf-8")
+
+print(json.dumps({
+    "pfn_verdict": pfn_doc["verdict"],
+    "tracked": tracked,
+    "checks": len(checks),
+    "fails": len(fails),
+    "driver_end": probe_doc["driver_end"],
+    "out": str(OUT),
+}, ensure_ascii=False))

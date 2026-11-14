@@ -24,6 +24,8 @@ extern crate alloc;
 mod arch;
 mod dispatch;
 mod io_mpx;
+#[cfg(feature = "poll-diag")]
+mod poll_diag;
 mod ipc;
 mod notify;
 mod sync;

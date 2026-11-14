@@ -1,0 +1,57 @@
+{
+  "schema": "xk-20261112-local-score-estimate/1",
+  "scope": "local conservative evidence coverage only",
+  "official_score": null,
+  "local_evidence_coverage": {
+    "min": 55,
+    "max": 57,
+    "denominator": 65,
+    "unit": "points of evidence coverage, not adjudicated score"
+  },
+  "breakdown": {
+    "stability": {
+      "estimate": 20,
+      "max": 20,
+      "basis": "F2 14/14, F4 10/10 over 1800 s, 20 unique cold starts, staging boot"
+    },
+    "functionality": {
+      "estimate": 20,
+      "max": 20,
+      "basis": "current-baseline F2 same-session 14/14"
+    },
+    "performance_qualification": {
+      "estimate": 4,
+      "max": 4,
+      "basis": "15 formal valid samples, R55 gate valid, guest peak 1.163 GB < 1.5 GB; onsite confirmation pending"
+    },
+    "optimization_innovation": {
+      "estimate": [
+        3,
+        4
+      ],
+      "max": 11,
+      "basis": "official first-runnable baseline closed, 5% band evidence; 15% band not reached, innovation subjective"
+    },
+    "tools_tests": {
+      "estimate": [
+        8,
+        9
+      ],
+      "max": 10,
+      "basis": "crash/stall/leak diagnostics, one-click staging, PNG, 16 s video, final_acceptance recompute; no crash minidump"
+    }
+  },
+  "excluded": {
+    "onsite_ranking_16": 0,
+    "onsite_defense_10": 0,
+    "merged_upstream_pr_9": "reported separately"
+  },
+  "not_claimed": [
+    "official score",
+    "onsite ranking",
+    "defense score",
+    "15% optimisation band",
+    "bitwise source-to-binary reproducibility"
+  ],
+  "notes": "This is a local evidence estimate, not an official score. It excludes onsite ranking and defense."
+}

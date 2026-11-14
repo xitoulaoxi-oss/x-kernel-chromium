@@ -75,3 +75,41 @@ kernel/target/
 *.zip
 /evidence/perf/
 /evidence/sessions/
+
+
+# Optional generated diagnostic helper and symbol tables
+/guest/mono-clock
+/artifacts/*.symtab
+
+# ---------------------------------------------------------------------------
+# Curated publication (2026-11-14): keep code, kernel and the T22 delivery
+# core; keep working logs, task books and re-creatable evidence local.
+# ---------------------------------------------------------------------------
+*.log
+*.stdout.txt
+
+/.workbuddy/
+/artifacts/
+/evidence/
+
+/submission/local-finals-t20/
+/submission/local-finals-t22/measure/
+/submission/local-finals-t22/evidence/
+/submission/local-finals-t22/media/
+/submission/local-finals-t22/diagnostics/
+
+/docs/20261111/
+/docs/FINALS_LOCAL_TASKBOOK.md
+/docs/acceptance-20261031.md
+/docs/acceptance_execution/
+/docs/checkpoint-20261031.md
+/docs/convergence/
+/docs/finals_local/
+/docs/finals_local_next/
+/docs/finals_local_v42/
+/docs/finals_score_next/
+/docs/next_iteration/
+/docs/next_phase/
+/docs/stall_resolution/
+/docs/trace_followup/
+

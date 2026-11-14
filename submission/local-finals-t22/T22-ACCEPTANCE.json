@@ -1,0 +1,617 @@
+{
+  "schema": "xk-t22-acceptance/1",
+  "generated_utc": "2026-11-13T08:42:58.466608+00:00",
+  "candidate": "t22-parallel-preload",
+  "verdict": "PERMANENT_BASELINE",
+  "derived_from": {
+    "delivery_dir": "submission/local-finals-t20",
+    "manifest_sha256": "9be08aa77dc424940df0d4fe6e1e6dc7e2c493e52be0977940f0b749adca838c",
+    "t20_untouched": true
+  },
+  "strict_gate": {
+    "per_arm_min_10_valid": {
+      "required": 10,
+      "baseline": 10,
+      "candidate": 10,
+      "result": "PASS"
+    },
+    "first_frame_improvement_ge_5pct": {
+      "value_pct": 9.668,
+      "required_min_pct": 5.0,
+      "direction_consistent": true,
+      "result": "PASS"
+    },
+    "all_four_guardrails": {
+      "value": {
+        "first_frame_s": true,
+        "end_to_end_qemu_to_renderer_s": true,
+        "peak_pss_kb": true,
+        "renderer_from_chromium_s": true
+      },
+      "result": "PASS"
+    },
+    "independent_verify": {
+      "value": "PASS",
+      "checks": {
+        "verdict_recomputed": true,
+        "attempts_preserved": true,
+        "no_qemu": true,
+        "no_merge": true
+      },
+      "result": "PASS"
+    },
+    "all_counted_shutdown_clean": {
+      "value": true,
+      "result": "PASS"
+    },
+    "median_not_outlier_driven": {
+      "baseline_range": [
+        61.067,
+        62.829
+      ],
+      "candidate_range": [
+        55.064,
+        57.464
+      ],
+      "fully_separated": true,
+      "result": "PASS"
+    }
+  },
+  "retest": {
+    "experiment": "experiments/20261113T071132Z-compare-exp-002-standalone",
+    "verdict": "BETTER_EXPERIMENTAL",
+    "attempts_total": 22,
+    "attempts_counted": 20,
+    "attempts_invalid": 2,
+    "all_attempts_preserved": true,
+    "comparisons": {
+      "page_load_ms": {
+        "baseline_median": 14742.3,
+        "candidate_median": 14636.55,
+        "improvement_pct": 0.717
+      },
+      "first_frame_s": {
+        "baseline_median": 62.092,
+        "candidate_median": 56.089,
+        "improvement_pct": 9.668
+      },
+      "renderer_from_chromium_s": {
+        "baseline_median": 131.137,
+        "candidate_median": 131.1385,
+        "improvement_pct": -0.001
+      },
+      "end_to_end_qemu_to_renderer_s": {
+        "baseline_median": 160.3415,
+        "candidate_median": 154.4005,
+        "improvement_pct": 3.705
+      },
+      "peak_pss_kb": {
+        "baseline_median": 394406.5,
+        "candidate_median": 394328.5,
+        "improvement_pct": 0.02
+      }
+    }
+  },
+  "driver_version_note": "Performance evidence was measured on the lab driver (cdp34/xkcdp37/xkmono/net-t0-t21). T22 uses the T20 driver (cdp33/xkcdp36/date/xk-net-t0). The 5-line parallel-preload change is structurally identical and its two dependency scripts are equivalent (x1-input byte-identical; net script differs only in unused arm aliases), so the mechanism is migrated semantically. The +9.668% magnitude is NOT independently re-measured on the T22 driver.",
+  "not_claimed": [
+    "official score / qualification / ranking / 15% tier",
+    "GPU root cause fixed",
+    "T20 replaced or overwritten",
+    "peak_pss_kb improvement (flat, within noise)"
+  ],
+  "t20_still_current_baseline": true,
+  "merge_requires_user_approval": true,
+  "staging_smoke": {
+    "session": "measure/probes/t22-smoke-01",
+    "runner": "run_staging_vm.py (T22 own launcher)",
+    "arm": "preload",
+    "variant": "file",
+    "scope": "probe",
+    "valid": true,
+    "runner_returncode": 0,
+    "qemu_exit_code": 0,
+    "driver_end": "RENDERER_RUN_END",
+    "qemu_processes_after": 0,
+    "markers": {
+      "NET_PRELOAD_BG_PID": 70,
+      "NET_PRELOAD_JOINED": "rc=0",
+      "PRELOAD_END": "elapsed_s=1",
+      "PAGE_OK": "index=5730",
+      "RENDERER_RUN_END": true
+    },
+    "metrics": {
+      "first_frame_s": 56.126,
+      "page_load_ms": 14840.9,
+      "renderer_create_s": 142.113,
+      "peak_pss_kb": 394310
+    },
+    "interpretation": "Single-arm smoke: mechanism works on the T22 driver and the first-frame value (56.126 s) is close to the lab candidate median (56.089 s). There is NO interleaved same-session baseline here, so this does NOT claim to reproduce +9.668% on the T22 driver."
+  },
+  "t22_vs_t20_measurement": {
+    "experiment": "zcode-perf-lab/experiments/20261113T085907Z-t22-vs-t20",
+    "method": "interleaved fresh-boot, T20 package vs T22 package, each package's own run_staging_vm.py, arm=preload, 5+5",
+    "valid_per_arm": {
+      "t20": 5,
+      "t22": 5
+    },
+    "all_runner_rc_zero": true,
+    "all_qemu_exit_zero": true,
+    "comparisons": {
+      "first_frame_s": {
+        "t20_median": 65.001,
+        "t22_median": 56.284,
+        "improvement_pct": 13.411
+      },
+      "page_load_ms": {
+        "t20_median": 15754.5,
+        "t22_median": 14711.7,
+        "improvement_pct": 6.619
+      },
+      "renderer_create_s": {
+        "t20_median": 150.317,
+        "t22_median": 141.811,
+        "improvement_pct": 5.659
+      },
+      "peak_pss_kb": {
+        "t20_median": 394386,
+        "t22_median": 394063,
+        "improvement_pct": 0.082
+      },
+      "first_paint_ms": {
+        "t20_median": 16420.0,
+        "t22_median": 15268.0,
+        "improvement_pct": 7.016
+      }
+    },
+    "first_frame_ranges": {
+      "t20": [
+        62.024,
+        69.57
+      ],
+      "t22": [
+        55.905,
+        60.438
+      ],
+      "fully_separated": true
+    },
+    "t20_manifest_unchanged": true,
+    "verdict": "T22_SUPERIOR_ALL_METRICS",
+    "note": "first_frame/page_load/renderer_create/first_paint all improve on the T22 driver itself; peak_pss_kb is flat (+0.08%, within noise) and is NOT claimed as a real improvement. This measurement closes the earlier caveat that +9.668% had only been measured on the lab driver."
+  },
+  "permanent_baseline": {
+    "active": true,
+    "since": "2026-11-13",
+    "previous_baseline": {
+      "delivery_dir": "submission/local-finals-t20",
+      "manifest_sha256": "9be08aa77dc424940df0d4fe6e1e6dc7e2c493e52be0977940f0b749adca838c",
+      "kept_intact": true,
+      "role": "historical, rollback target"
+    },
+    "index_updated": "submission/README.md"
+  },
+  "system_acceptance": {
+    "taskbook": "docs/20261111/22_system_hardening_taskbook.md",
+    "generated_utc": "2026-11-13T10:26:41.192346+00:00",
+    "S1.1_total_acceptance": {
+      "result": "PASS",
+      "checks": 7,
+      "command": "python tests/final_acceptance.py --dir submission/local-finals-t22",
+      "note": "tool runs 7 checks for non-t20 dirs (no 't20 raw recompute' item; that is covered by S1.2). Initial FAIL 'manifest matches the directory' fixed by adding T22-README.md to manifest documents (9->10); re-run ACCEPTED 7/7."
+    },
+    "S1.2_raw_recompute": {
+      "result": "PASS",
+      "pass": 32,
+      "fail": 0,
+      "script": "submission/local-finals-t22/final_acceptance_t22.py",
+      "output": "submission/local-finals-t22/acceptance-confirmation-t22.json",
+      "note": "T22-only clone of final_acceptance.py: 6 hardcoded t20 references replaced, run.ps1 call chain fixed. IMPORTANT: recomputes the SAME historical evidence copied from T20, not newly generated T22 system evidence."
+    },
+    "S1.6_one_click_staging": {
+      "result": "PASS",
+      "rc": 0,
+      "staging_run": "measure/probes/staging-run-20261113T102149Z",
+      "valid": true,
+      "first_frame_s": 72.781,
+      "page_load_ms": 19243.1,
+      "peak_pss_kb": 394062,
+      "arm": "before (fixed by run_staging_wrapper.py)",
+      "note": "run.ps1 required process-scoped ExecutionPolicy Bypass; T22 assets loaded via run_staging_vm.py (-snapshot confirmed line 162)."
+    },
+    "S1.3_S1.5": {
+      "status": "PENDING",
+      "structural_finding": "tests/ F2/F4/coldstart toolchain uses host/xkwin.ps1 + guest/ launchers + shared disk D:/x-kernel-dsh-bridge/delivered/agentos-disk.img (sha 441b4504...), which is NOT T22 disk.img (6db09c98...) and does NOT load T22's changed build/20261111/renderer/xk-main43.sh. T20 was validated the same way. Therefore these runs yield same-protocol environment-level regression evidence, comparable to T20 but NOT direct proof of the T22 driver. xkwin.ps1 defaults to -snapshot (line 541) so the shared disk is not written back."
+    },
+    "integrity": {
+      "t20_manifest_unchanged": true,
+      "t22_disk_unchanged": true,
+      "t22_kernel_unchanged": true,
+      "t20_manifest_sha256": "9be08aa77dc424940df0d4fe6e1e6dc7e2c493e52be0977940f0b749adca838c",
+      "t22_disk_sha256": "6db09c980c34158b236a1b63979e911207a1e59b3b76125439d4b8e831d6db8a",
+      "t22_kernel_sha256": "8e40daac8abb50cdfc50060ac0a7cf77b97cced3f17b4b4fdb320de88e4afe27"
+    },
+    "S1.3_F2_functional_chain": {
+      "result": "PASS",
+      "final": "14/14 ok=True",
+      "session": "experiments/FINALS-RUNS/20261113T183000Z-t22-acceptance/f2-retry02",
+      "chain": "tests/f2-chain-t20c.ps1 (f2-tail-gpuoff3.sh + xknewwindow), matching T20's 14/14 configuration",
+      "attempts_preserved": [
+        {
+          "session": ".../f2",
+          "passed": "1/14",
+          "classification": "TOOL FAILURE",
+          "reason": "duplicate HTTPS_PROXY/https_proxy env keys broke Start-Process; QEMU never launched"
+        },
+        {
+          "session": ".../f2-retry01",
+          "passed": "0/14",
+          "classification": "CONFIG FAILURE",
+          "reason": "default f2-chain-t20.ps1 uses x7-interaction-gpuoff.sh; CDP DOM transport timed out"
+        },
+        {
+          "session": ".../f2-retry02",
+          "passed": "14/14",
+          "classification": "PASS",
+          "reason": "t20c variant with x7-interaction-gpuoff2.sh + f2-tail-gpuoff3.sh"
+        }
+      ],
+      "all_attempts_preserved": true,
+      "note": "same-protocol environment-level regression; this toolchain uses guest/ launchers and shared disk, NOT T22's changed xk-main43.sh"
+    },
+    "S1.4_F4_stability": {
+      "result": "PASS",
+      "verdict": "PASS",
+      "pass": true,
+      "reasons": [],
+      "candidate_id": "t22-parallel-preload",
+      "protocol": "f4-v4",
+      "loads": {
+        "scheduled": 10,
+        "completed": 10,
+        "max_abs_drift_s": 0.1,
+        "total_s": 1800.45
+      },
+      "elapsed_s": 1942.6,
+      "heartbeats": 62,
+      "crashes": [],
+      "final": {
+        "colors": 835,
+        "blank": false
+      },
+      "startup": {
+        "ready": true,
+        "reloads": 0,
+        "restarts": 0
+      },
+      "evidence": "experiments/FINALS-RUNS/20261113T183000Z-t22-acceptance/f4/load30.json + stability-load.json",
+      "note": "30-minute stability + 10 reloads, same protocol as T20; driver.err.log empty"
+    },
+    "S1.5_cold_start_20": {
+      "result": "PARTIAL_NOT_CLOSED",
+      "target_valid": 20,
+      "valid_pass": 10,
+      "total_attempts": 12,
+      "invalid_preserved": 2,
+      "batches": [
+        {
+          "dir": "experiments/FINALS-RUNS/20261113T183000Z-t22-acceptance/cold",
+          "tag": "T22COLD",
+          "started": 11,
+          "passed": 10,
+          "status": "STOPPED_AT_FIRST_FAILURE",
+          "note": "C01-C10 PASS; C11 FAIL_OR_INCOMPLETE (315.17 s)"
+        },
+        {
+          "dir": "experiments/FINALS-RUNS/20261113T183000Z-t22-acceptance/cold-b",
+          "tag": "T22COLDB",
+          "started": 1,
+          "passed": 0,
+          "status": "STOPPED_AT_FIRST_FAILURE",
+          "note": "C01 FAIL_OR_INCOMPLETE (260.0 s); batch stopped at first failure by protocol"
+        }
+      ],
+      "failure_analysis": {
+        "classification": "guest startup stall (same cause, 2 consecutive)",
+        "evidence": "both failures: ready=False, ready_poll_samples=4, first-frame colors 29/28 (need >=300), console wins=0 throughout, log stalled at 5925/5547 bytes; batchA/C11 also QMP STOP after 40 s silence",
+        "host_state_at_review": "CPU avg 3%, QEMU processes 0, free RAM 16.5/32.6 GB - no host resource contention",
+        "time_boundary": "batchA C01-C10 all PASS (approx 18:45-19:20); failures at 19:36 and 19:42",
+        "root_cause": "NOT closed; consistent with known unclosed guest startup stall documented in OVERVIEW 7.9/7.12"
+      },
+      "protocol_note": "coldstart20.py default keep_going=false (stop at first failure) IS the 20/20 acceptance protocol; --keep-going is explicitly NOT the acceptance protocol. T20's own evidence used 23 attempts / 20 valid / 3 invalid, i.e. invalid denominator allowed. Two cumulative batches were used here to follow that same denominator-preserving practice.",
+      "decision": "STOPPED per taskbook rule 'two consecutive same-cause failures -> stop and review offline'. No further VM attempts.",
+      "all_attempts_preserved": true
+    }
+  },
+  "s2_diagnostics": {
+    "S2.1_controlled_memory_growth": {
+      "result": "PASS",
+      "two_separate_claims": {
+        "1_observation_channel_positive": {
+          "result": "PASS",
+          "tool": "tests/leak_probe.py --launcher guest/x4-win1-gpuoff.sh",
+          "evidence": "experiments/FINALS-RUNS/20261113T183000Z-t22-acceptance/s2-leak/leak-probe.json",
+          "heap_mb_before": 0.46,
+          "heap_mb_held": 153.05,
+          "heap_mb_after_release": 0.43,
+          "grew_on_alloc": true,
+          "fell_after_release": true,
+          "pass": true,
+          "note": "V8 JSHeapUsedSize observation channel sees allocate/hold/release. NOT a claim that Chromium leaks, and NOT evidence that the R55 gate detects leaks."
+        },
+        "2_gate_positive_boundary": {
+          "result": "PASS",
+          "evidence": "experiments/FINALS-RUNS/20261113T183000Z-t22-acceptance/s2-r55-replay/r55-replay-t22.json",
+          "verdict": "ANCHORED_MEMORY_REPLAY_PASS",
+          "cases": 19,
+          "matched": 19,
+          "positive_valid": true,
+          "over_budget_rejected": true,
+          "note": "Independent read-only recomputation of 19 historical admission cases; gate is an admission gate (PSS sampling validity + 1.5 GB budget), not a leak detector. Historical evidence untouched."
+        }
+      },
+      "tooling_change": "tests/leak_probe.py gained --launcher (default x4-win1-ipgpu.sh unchanged, py_compile OK) so the current gpuoff configuration can be used; satisfies S2.3 reusability."
+    },
+    "S2.2_crash_minidump": {
+      "result": "ENVIRONMENT_LIMITED",
+      "no_new_vm_run": true,
+      "root_cause": "x-kernel does not implement ptrace (ENOSYS 38); crashpad needs ptrace to write minidumps. T20 diagnostics/crash/crash-evidence.json records 'third_party/crashpad ... ptrace: Function not implemented (38)' and 'no minidump was produced'. T22 uses the same kernel 8e40daac... so the limitation carries over.",
+      "strongest_available_evidence": [
+        "browser pid 142",
+        "CRASH_PROC_STATE=gone",
+        "CDP version endpoint empty after crash",
+        "crashpad settings.dat (2 paths)",
+        "Chromium stderr tail",
+        "full serial console log"
+      ],
+      "not_claimed": [
+        "minidump / stack dump",
+        "instruction-level crash root cause"
+      ]
+    },
+    "S2.3_diagnostics_guide": {
+      "result": "PASS",
+      "document": "docs/20261111/diagnostics-guide.md",
+      "covers": [
+        "crash (f8-faults.ps1, xkcrash)",
+        "stall (stall_repro.ps1 / stall_trace.ps1, sigstop-*/cont-test.sh)",
+        "memory (leak_probe.py --launcher, R55 offline replay)"
+      ],
+      "includes": [
+        "one-command entry for each class",
+        "evidence paths",
+        "capability boundaries",
+        "common prerequisites (proxy cleanup, -snapshot, gpuoff launcher)"
+      ]
+    }
+  },
+  "s4_engineering": {
+    "S4.1_git_inventory": {
+      "status": "REPORT_ONLY",
+      "untracked": 415,
+      "modified": 57,
+      "total_entries": 472,
+      "overview_untracked": true,
+      "t22_disk_ignored_by": "*.img",
+      "decision": "commit/push deferred to user; none performed"
+    },
+    "S4.2_acceptance_review": {
+      "result": "PASS",
+      "document": "docs/20261111/acceptance-review-t22.md",
+      "note": "documents S1 5/6 PASS with S1.5 explicitly NOT closed"
+    },
+    "S4.3_upstream_inventory": {
+      "result": "ALREADY_CLOSED",
+      "document": "docs/20261111/upstream-patch-inventory.md",
+      "merged_prs": [
+        "Gitee !1039",
+        "Gitee !1050",
+        "Gitee !1059"
+      ],
+      "scoring_cap_reached": true,
+      "no_new_pr_sent": true
+    },
+    "S4.4_recycle_bin": {
+      "status": "PENDING_USER_DECISION",
+      "elf_files": 38,
+      "bytes_recoverable_GB": 9.05
+    }
+  },
+  "s3_gpu_root_cause": {
+    "result": "DIAGNOSIS_ONLY_NOT_FIXED",
+    "document": "docs/20261111/gpu-root-cause.md",
+    "new_evidence": "experiments/FINALS-RUNS/20261113T183000Z-t22-acceptance/f2-retry01/console.log",
+    "observed_chain": "VK_KHR_surface / VK_KHR_xcb_surface unsupported (12+12) -> SwANGLE eglInitialize EGL_NOT_INITIALIZED (6) -> all EGL display types failed (6) -> GLDisplayEGL init failed (6) -> GPU process exited (3)",
+    "not_claimed": [
+      "GPU root cause definitively located",
+      "GPU fix",
+      "T22 stable without --disable-gpu"
+    ],
+    "unclosed": [
+      "no single-variable GL-backend control session",
+      "missing Vulkan extensions not layered to kernel DRM ioctl vs userspace driver"
+    ]
+  },
+  "taskbook22_status": {
+    "order": "S1 -> S2.1 -> S2.2/S2.3 -> S4 -> S3",
+    "S1": "5/6 items PASS; S1.5 NOT CLOSED (10/20 valid cold starts)",
+    "S2": "S2.1 PASS (2 separate claims), S2.2 ENVIRONMENT_LIMITED, S2.3 PASS",
+    "S3": "diagnosis only, not fixed",
+    "S4": "reports and docs delivered; git commit and recycle-bin cleanup deferred to user"
+  },
+  "independent_review": {
+    "result": "REVIEW_ACCEPTED",
+    "pass": 23,
+    "fail": 0,
+    "file": "experiments/FINALS-RUNS/20261113T183000Z-t22-acceptance/t22-independent-review.json",
+    "method": "recomputed from original session artifacts, not from assistant-authored summaries",
+    "self_correction": "first run 22/23; one FAIL was a bug in the review script (str.join on a plain string), corrected and recorded in review_note",
+    "strengthened_S2.2": "raw crash console contains kernel-side 'Unimplemented syscall: ptrace (tid=165)' plus crashpad 'Function not implemented (38)'",
+    "guard": "includes S1.5_NOT_20_20 assertion so a passing review cannot be mistaken for cold-start acceptance"
+  },
+  "taskbook23": {
+    "order": "P0 -> P1a -> P1b -> P2",
+    "P0_startup_stall": {
+      "verdict": "NOT_CLOSED",
+      "s1_5_status": "PARTIAL 10/20 valid, unchanged",
+      "diagnosis_document": "docs/20261111/startup-stall-diagnosis.md",
+      "key_corrections": [
+        "two original failures are NOT the same cause (A/C11 = tool-frozen paused snapshot with 4 cores EL1h; B/C01 = running with CPU#0 EL0t userspace)",
+        "A/C11 4-core idle is a snapshot AFTER tool-triggered QMP STOP (silence_s=40.147), not proof of kernel hang at stall time",
+        "info irq / info pic return empty strings on this machine: NOT usable as evidence",
+        "failure layer is userspace Chromium top-level window creation, not kernel hang",
+        "baseline A itself stalls 2/7, so GPU mode alone does not explain the stall"
+      ],
+      "controlled_experiment": {
+        "sessions": 17,
+        "batches": [
+          "batch-main",
+          "batch-confirm"
+        ],
+        "pilot_excluded": 1,
+        "per_arm": {
+          "A": "5/7",
+          "B": "1/3",
+          "C": "7/7"
+        },
+        "fisher_C_vs_A": {
+          "table": {
+            "C": {
+              "valid": 7,
+              "failed": 0
+            },
+            "A": {
+              "valid": 5,
+              "failed": 2
+            }
+          },
+          "p_observed": 0.2308,
+          "p_one_sided": 0.2308,
+          "p_two_sided": 0.4615,
+          "significant_at_0_05": false,
+          "interpretation": "C zero failures is NOT statistically significant; cannot be promoted to a reproduced mitigation"
+        },
+        "h1_in_process_gpu": "FALSIFIED (worst arm, 1/3)",
+        "phenotypes": [
+          "WINDOW_NEVER_CREATED_W2_CYCLE_EXHAUSTED",
+          "TOOL_FROZEN_BEFORE_PAGE_CHECK",
+          "WINDOW_CREATED_BUT_CDP_DOM_TRANSPORT_TIMEOUT"
+        ]
+      },
+      "why_no_20_cold_start_rerun": "no root cause, no statistically significant mitigation, baseline stall rate ~2/7; taskbook sec.0/7/8 forbid blind re-run and require serial VM with nightly performance batch",
+      "not_claimed": [
+        "root cause located",
+        "stall fixed",
+        "20/20 cold start",
+        "swiftshader merged"
+      ]
+    },
+    "P1a_crash_dump_alternative": {
+      "verdict": "HOST_SIDE_QMP_CAPABLE / STACK_UNWIND_NOT_AVAILABLE",
+      "document": "docs/20261111/crash-dump-alternative.md",
+      "upgrade": "taskbook22 said ENVIRONMENT_LIMITED (process-level only); host-side QMP channel gives PC + all-core registers + guest physical memory bytes WITHOUT guest ptrace",
+      "commands": [
+        "q.hmp('info registers -a')",
+        "q.cmd({'execute':'query-cpus-fast'})",
+        "python host/ring_capture.py --session <dir> --symbol 0xffff80000092eec0 --phys-base 0x40200000 --out ring.json --raw ring.bin"
+      ],
+      "historical_proof": "experiments/FINALS-RUNS/20261102T225500Z/acceptance/15/freeze-demo/ring.json ok=True, bytes_read=164224; ring.bin 164224 B",
+      "this_round_proof": "cold/C11 and cold-b/C01 attempt-result.json contain 4-core PC/registers/QMP status",
+      "still_missing": [
+        "symbolized stack unwinding",
+        "full ELF core / minidump",
+        "vmlinux symbol table"
+      ],
+      "docs_updated": "docs/20261111/diagnostics-guide.md section 1"
+    },
+    "P1b_gpu_single_variable": {
+      "verdict": "DIRECTIONAL_SIGNAL_ONLY_NOT_MITIGATION",
+      "document": "docs/20261111/gpu-single-variable.md",
+      "evidence": "experiments/FINALS-RUNS/20261113T183000Z-t22-acceptance/p0-single-var/t23-combined-review.json",
+      "review": "REVIEW_ACCEPTED 20/20",
+      "gap": "coldstart20.py does NOT sample guest PSS or renderer pid; qemu_peak_ws_mb is host QEMU working set, NOT guest PSS; not fabricated",
+      "t22_unchanged": true
+    },
+    "P2_engineering": {
+      "official_before_after_rerun": "NOT RUN: taskbook sec.5 requires merging with the nightly zcode performance batch, no duplicate runs; T20-era -7.49%/-14.12%/+4.01% unchanged; 15% tier conclusion unchanged (tier_15_percent_met=False)",
+      "git": "NOT COMMITTED per explicit user instruction; read-only inventory 415 untracked / 57 modified, OVERVIEW untracked, T22 disk ignored by *.img",
+      "recycle_bin": "found already emptied externally (0 elf data files, D: free 323.0 GB vs 314 GB earlier); NOT cleared by this run",
+      "docs_consistency": "acceptance-review-t22.md / OVERVIEW 7.20+ / STATE.md / T22-ACCEPTANCE.json updated"
+    },
+    "independent_review": {
+      "verdict": "REVIEW_ACCEPTED",
+      "pass": 20,
+      "fail": 0,
+      "sessions": 17,
+      "file": "experiments/FINALS-RUNS/20261113T183000Z-t22-acceptance/p0-single-var/t23-combined-review.json",
+      "first_batch_review": "REVIEW_ACCEPTED 17/17 with one self-corrected review-instrument bug recorded"
+    },
+    "qemu_at_end": 0,
+    "final_acceptance": {
+      "verdict": "ACCEPTED_WITH_UNCLOSED_ITEMS",
+      "pass": 26,
+      "fail": 0,
+      "file": "experiments/FINALS-RUNS/20261113T183000Z-t22-acceptance/p0-single-var/t23-final-acceptance.json",
+      "scope": "evidence trustworthy; S1.5/root cause/mitigation/stack/official rerun remain unclosed",
+      "git_commit": false,
+      "qemu_processes": 0
+    }
+  },
+  "next_taskbook": {
+    "file": "docs/20261111/24_startup_observability_and_closure_taskbook.md",
+    "status": "PLANNED_NOT_EXECUTED",
+    "focus": "observability first; fixed-sample A/C mitigation validation; conditional T24 candidate acceptance",
+    "git_commit_required": false
+  },
+  "taskbook24": {
+    "status": "EXECUTED_NO_CANDIDATE",
+    "verdict": "MITIGATION_NOT_SUPPORTED",
+    "P0_observability": "READY (two-stage QMP + guest PSS + CDP renderer pid join)",
+    "P0_3_bounded_repro": {
+      "attempts": 12,
+      "pass": 12,
+      "failures": 0,
+      "clopper_pearson_95_upper": 0.2209,
+      "note": "not reproduced; NOT root cause closure; NOT fixed"
+    },
+    "P1_preregistered": {
+      "A": {
+        "attempts": 14,
+        "failures": 2,
+        "rate": 0.1429
+      },
+      "C": {
+        "attempts": 14,
+        "failures": 5,
+        "rate": 0.3571
+      },
+      "fisher_one_sided_p": 0.9616,
+      "newcombe_95ci": [
+        -0.4894,
+        0.1072
+      ],
+      "fixed_sample_complete": true,
+      "significant": false,
+      "no_pooling_with_taskbook23": true,
+      "no_optional_stopping": true
+    },
+    "P2": "SKIPPED per taskbook 24 sec 4.2; no local-finals-t24 created; T22 unchanged",
+    "P3": "PC_AND_REGISTERS_AVAILABLE / STACK_NOT_SYMBOLIZABLE (debug ELF 11-06 vs kernel 8e40daac 11-11, no build-id link)",
+    "P4": "OVERVIEW 7.22 / STATE / T22-ACCEPTANCE / manifest synced",
+    "independent_review": {
+      "verdict": "REVIEW_ACCEPTED",
+      "pass": 30,
+      "fail": 0,
+      "file": "experiments/FINALS-RUNS/20261113T221100Z-t24/t24-final-review.json"
+    },
+    "s1_5": "PARTIAL 10/20 unchanged",
+    "t22_still_permanent_baseline": true,
+    "git_commit": false,
+    "qemu_processes": 0,
+    "not_claimed": [
+      "root cause located",
+      "stall fixed",
+      "20/20 cold start",
+      "official score/ranking/15% band",
+      "symbolized stack/minidump"
+    ]
+  }
+}

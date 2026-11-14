@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>retention start</title>
+<body>
+<h1 id="series">start</h1>
+<p>This page retains a bounded 64 MiB JS allocation, then releases it. The h1
+carries the phase:usedJSHeapSize series read by the page probe.</p>
+<script>
+const heap = () => (performance.memory ? performance.memory.usedJSHeapSize : -1);
+const series = [];
+const mark = (phase) => {
+  series.push(phase + ":" + heap());
+  document.getElementById("series").textContent = series.join(" ");
+  document.title = series.join(" ");
+};
+let arr = [];
+mark("start");
+setTimeout(() => {
+  for (let i = 0; i < 64; i++) arr.push(new Uint8Array(1024 * 1024));
+  for (let i = 0; i < arr.length; i++) arr[i][0] = 1;
+  mark("alloc");
+  setTimeout(() => {
+    mark("hold");
+    arr = null;
+    mark("released");
+  }, 15000);
+}, 3000);
+setInterval(() => mark("tick"), 5000);
+</script>
+</body>

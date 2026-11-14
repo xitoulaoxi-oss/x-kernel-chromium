@@ -9,6 +9,17 @@ use ktask::{TaskInner, TaskState};
 
 use crate::AsThread;
 
+/// Converts a task creation counter into procfs `starttime` units.
+///
+/// Linux reports field 22 in `USER_HZ` (100 Hz) ticks since boot.  The counter
+/// is sampled once at task creation, so this is a unit conversion of a real
+/// instant, not an estimate built from a reader's first observation.
+fn starttime_user_hz(created_ticks: u64) -> u64 {
+    const USER_HZ: u128 = 100;
+    let span = khal::time::ticks_to_span(khal::time::TimerTicks::from_raw(created_ticks));
+    (span.into_core().as_micros() * USER_HZ / 1_000_000) as u64
+}
+
 /// Represents the `/proc/[pid]/stat` file.
 #[derive(Default)]
 pub struct TaskStat {
@@ -156,11 +167,15 @@ impl TaskStat {
             priority: nice.proc_stat_priority(),
             nice: nice.as_i32(),
             num_threads: proc.thread_count() as u32,
-            // Field 23. `rss` (field 24) is deliberately left at its default:
-            // the MM keeps no resident-page accounting yet, and a fabricated
-            // number here is indistinguishable from a measured one for every
-            // reader downstream (ps, top, and this project's own sampler).
+            // Field 22.  A thread reports its own creation instant; a process
+            // leader (the pid the procfs monitor reads) is created with it.
+            starttime: starttime_user_hz(task.created_ticks()),
+            // Field 23, virtual size from the VMA list.
             vsize: proc.virtual_memory_size().unwrap_or(0),
+            // Field 24.  RSS is read from the live page table under the address
+            // space lock, so it counts present mappings rather than virtual
+            // size.  Linux reports it in 4 KiB pages.
+            rss: (proc.resident_memory_size().unwrap_or(0) / 4096) as i64,
             exit_signal: proc.exit_signal().map_or(0, |signo| signo as u8),
             exit_code: proc.exit_code(),
             ..Default::default()

@@ -154,6 +154,11 @@ missing targets are ignored by delivery glue rather than reviving retired tasks.
 
 ## Failure modes and handling
 
+SIGSTOP interrupts a snapshot of published members without holding membership
+locks while wakeups run. The user-entry gate checks the process request again;
+this does not synchronously suspend uninterruptible kernel operations or prove
+that every member has stopped before the signal sender returns.
+
 Clone preparation initializes the child's blocked mask from the creating thread
 before task publication or activation. `ksignal::ThreadSignalManager::set_blocked`
 continues to remove SIGKILL/SIGSTOP. The copy does not transfer pending signals

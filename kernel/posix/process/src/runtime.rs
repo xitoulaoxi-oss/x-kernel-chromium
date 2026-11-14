@@ -70,6 +70,10 @@ pub(crate) fn run_user_thread_loop(
     info!("Enter user space: ip={:#x}, sp={:#x}", uctx.ip(), uctx.sp());
 
     while !thr.is_exiting() {
+        wait_for_group_sigstop(&thr, &mut uctx);
+        if thr.is_exiting() {
+            break;
+        }
         let reason = uctx.run(
             || thr.set_cpu_state(CpuTimeState::User),
             || thr.set_cpu_state(CpuTimeState::Kernel),
@@ -171,6 +175,22 @@ pub(crate) fn run_user_thread_loop(
             poll_cpu_timers();
             ktask::check_preempt_pending();
         });
+    }
+}
+
+// SIGSTOP is uncatchable and applies to all threads. Each published thread is
+// kicked by the sender and checks this gate before its next user entry; a new
+// thread also checks here. Continue is observed through the process state even
+// when the default SIGCONT disposition is not queued. SIGKILL must be drained
+// without waiting for CONT so that group exit can proceed.
+fn wait_for_group_sigstop(thr: &Thread, uctx: &mut UserContext) {
+    let manager = thr.signal_manager();
+    while manager.process().group_sigstop_requested() && !thr.is_exiting() {
+        if manager.pending().has(Signo::SIGKILL) {
+            let _ = check_signals(thr, uctx, None);
+        } else {
+            ktask::sleep(ktime_types::TimeSpan::from_millis(10));
+        }
     }
 }
 
@@ -448,8 +468,8 @@ pub fn raise_signal_fatal(sig: SignalInfo) -> KResult<()> {
 /// Terminate/CoreDump/Stop actions perform group teardown; handlers and continue
 /// actions retain the signal manager's context changes. Only Handler resolves
 /// syscall restart state; Continue must not suppress the no-handler path.
-/// Stop currently exits with code 1, and CoreDump exits without generating a
-/// core file.
+/// Stop suspends the thread until SIGCONT or SIGKILL is pending; CoreDump exits
+/// without generating a core file.
 /// This may block and must not run in interrupt context.
 /// Exited threads do not dequeue signals or construct further user frames.
 ///
@@ -475,7 +495,31 @@ pub fn check_signals(
     match os_action {
         SignalOsAction::Terminate => do_exit(signo as i32, true),
         SignalOsAction::CoreDump => do_exit(128 + signo as i32, true),
-        SignalOsAction::Stop => do_exit(1, true),
+        SignalOsAction::Stop => {
+            // Suspend the thread that receives the stop until SIGCONT or
+            // SIGKILL. This does not yet stop every thread in the process.
+            // This arm used to call do_exit(1), i.e. a stopped
+            // process was destroyed: it vanished from /proc, `kill -0` failed
+            // and `kill -CONT` returned ESRCH, so "stop then resume" was
+            // impossible and any SIGSTOP (including a job-control one) killed
+            // the workload.
+            //
+            // A 10 ms poll keeps the suspension wait local to this crate: the
+            // signal manager is in ksignal, which must not depend on ktask, so
+            // there is no wait queue to wake from the sending side.  The cost is
+            // at most one wakeup per 10 ms per stopped thread and up to 10 ms of
+            // extra latency before a continued thread runs again.
+            let manager = thr.signal_manager();
+            loop {
+                let pending = manager.pending();
+                // Default SIGCONT is deliberately not queued by ksignal; its
+                // process-level job-control state must still release this wait.
+                if !manager.process().job_stop_requested() || pending.has(Signo::SIGKILL) {
+                    break;
+                }
+                ktask::sleep(ktime_types::TimeSpan::from_millis(10));
+            }
+        }
         SignalOsAction::Continue | SignalOsAction::Handler => {}
     }
     Some(os_action)

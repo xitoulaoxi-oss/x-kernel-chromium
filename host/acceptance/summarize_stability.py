@@ -16,7 +16,10 @@ import pathlib
 import re
 
 ANSI = re.compile(r"\x1b\[[0-9;?]*[a-zA-Z]")
-HB = re.compile(r"\bHB\s+t=(\d+).*?chrome=(\d+).*?mem_mb=(\d+)")
+# The guest heartbeat prints "HB2 t=..." (guest/hb2.sh).  The original pattern
+# only matched "HB t=", so a healthy 30-minute session summarised as zero
+# heartbeats.  Accept both spellings; an absent heartbeat stays absent.
+HB = re.compile(r"\bHB2?\s+t=(\d+).*?chrome=(\d+).*?mem_mb=(\d+)")
 CRASH = re.compile(r"out of memory|Cannot allocate memory|QEMU fatal|kernel panic|SIGSEGV|SIGILL|SIGABRT|Aw,\s*Snap|oom-kill|killed process", re.I)
 
 
@@ -95,8 +98,14 @@ def main() -> int:
     times = [h['t'] for h in hb]
     if any(b <= a or b - a > 90 for a, b in zip(times, times[1:])):
         reasons.append('heartbeats are duplicated, out of order, or have long gaps')
-    if any(h['chrome'] <= 0 for h in hb):
-        reasons.append('browser missing during a heartbeat')
+    # The heartbeat starts before the Chromium launch line, so leading chrome=0
+    # beats are the pre-launch state, not a browser exit.  After the first beat
+    # that sees the browser, any zero means it went away and the session fails.
+    first_browser = next((i for i, h in enumerate(hb) if h['chrome'] > 0), None)
+    if first_browser is None:
+        reasons.append('browser was never seen by a heartbeat')
+    elif any(h['chrome'] <= 0 for h in hb[first_browser:]):
+        reasons.append('browser missing during a heartbeat after it started')
     if (s / 'harness-error.txt').is_file() and (s / 'harness-error.txt').read_text(errors='replace').strip():
         reasons.append('harness reported an error')
     observation = doc.get('observe') or {}

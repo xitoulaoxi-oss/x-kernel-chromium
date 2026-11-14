@@ -28,6 +28,9 @@ fn sysrq_trigger_write(data: &[u8]) -> VfsResult<()> {
             ktask::snapshot::trigger("/proc/sysrq-trigger");
             Ok(())
         }
+        // Standard SysRq crash request; this procfs node exists only in the
+        // default-off KFEAT_SYSRQ diagnostic build.
+        b'c' => panic!("sysrq crash requested via /proc/sysrq-trigger"),
         _ => Err(VfsError::InvalidInput),
     }
 }

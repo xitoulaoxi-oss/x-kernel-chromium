@@ -208,6 +208,11 @@ pub struct TaskInner {
     identity: TaskIdentity,
     name: SpinNoIrq<String>,
     is_init: bool,
+    /// Monotonic counter sampled when the task was created.
+    ///
+    /// Stored raw so the value stays in the clock domain it was read in; it is
+    /// converted only where a consumer needs a unit (procfs `starttime`).
+    created_ticks: u64,
 
     entry: Cell<Option<Box<dyn FnOnce()>>>,
     state: AtomicU8,
@@ -645,6 +650,7 @@ impl TaskInner {
             identity,
             name: SpinNoIrq::new(name),
             is_init: false,
+            created_ticks: khal::time::now_ticks().as_raw(),
             entry: Cell::new(None),
             state: AtomicU8::new(TaskState::Ready as u8),
             // By default, the task is allowed to run on all CPUs.
@@ -713,6 +719,16 @@ impl TaskInner {
     /// Wrap as the per-CPU Idle class task. Fair tasks use [`Self::into_arc`].
     pub(crate) fn into_arc_kernel(self, class: ksched::KernelClass) -> KtaskRef {
         Arc::new(KTask::new_kernel(self, class))
+    }
+
+    /// Returns the monotonic counter value sampled when the task was created.
+    ///
+    /// The value is relative to the timer epoch, so converting it with
+    /// `khal::time::ticks_to_span` yields the time since boot.  It is the task's
+    /// own creation instant, not the first time a reader noticed the task.
+    #[inline]
+    pub fn created_ticks(&self) -> u64 {
+        self.created_ticks
     }
 
     /// Returns the current state of the task.

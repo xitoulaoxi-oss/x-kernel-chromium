@@ -28,8 +28,12 @@ before activation. Its closure enters `run_user_thread_loop`, which calls the
 provided dispatcher for syscalls and `MmSpace::handle_page_fault` for faults.
 `BusError` maps to SIGBUS; other unresolved faults map to SIGSEGV. Retryable faults
 retry user execution after checking preemption. Signal delivery is delegated to
-`Thread::signal_manager`; fatal and stop actions call `do_exit`, while continue
-actions leave the running thread alive.
+`Thread::signal_manager`; fatal actions call `do_exit`. A stop action suspends
+the current thread and polls the process job-control request until continue or
+fatal termination is observed. SIGSTOP also gates every sibling at user entry;
+the sender interrupts published threads so interruptible waits can reach that
+gate. Newly created threads check it on entry. The gate polls until continue or
+SIGKILL, without claiming full Linux stopped-state reporting or job control.
 
 A concrete integration example is `spawn_init_process` in `src/init_process.rs`:
 it shows identity/runtime preparation, task construction, publication and the
@@ -120,7 +124,8 @@ walk yields between nodes and has a fixed traversal limit.
 Keeping IPC cleanup here avoids a `kprocess` dependency on `posix-ipc` while
 preserving release-before-parent-notification ordering. Page-fault classification
 comes from MM so architecture trap code need not understand file-backed EOF.
-Stop currently terminates the group with exit code 1; CoreDump terminates with
+Stop is handled on the user-return path and does not implement full process-wide
+job control or immediate suspension inside uninterruptible syscalls. CoreDump terminates with
 128 plus the signal number and does not write a core image. PI-tagged robust
 entries are skipped. Cleanup errors are generally logged or ignored so teardown
 can continue; these are current limitations, not complete Linux compatibility.

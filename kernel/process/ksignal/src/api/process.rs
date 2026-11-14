@@ -101,6 +101,14 @@ pub struct ProcessSignalManager {
 
     /// Fast path indicator for pending signals
     pub(crate) has_pending: AtomicBool,
+
+    /// Latest default job-control stop/continue generation for this process.
+    /// Signal generation is serialized by `handlers`; readers use acquire so
+    /// they observe a continue even when its default disposition is discarded.
+    job_stop_requested: AtomicBool,
+
+    /// Uncatchable SIGSTOP requests a stop for every thread until SIGCONT.
+    group_sigstop_requested: AtomicBool,
 }
 
 /// Prepared Linux-style `SIGCHLD` child-exit notification.
@@ -149,6 +157,37 @@ impl ProcessSignalManager {
             default_restorer,
             children: SpinNoIrq::new(Vec::new()),
             has_pending: AtomicBool::new(false),
+            job_stop_requested: AtomicBool::new(false),
+            group_sigstop_requested: AtomicBool::new(false),
+        }
+    }
+
+    /// Whether the latest generated default job-control action requests a stop.
+    ///
+    /// This is a nonblocking observation for a task already processing a stop;
+    /// it does not itself establish Linux process-wide stopped-state semantics.
+    pub fn job_stop_requested(&self) -> bool {
+        self.job_stop_requested.load(Ordering::Acquire)
+    }
+
+    /// Whether a generated SIGSTOP currently requests a thread-group stop.
+    /// This does not report whether all threads have reached their stop point.
+    pub fn group_sigstop_requested(&self) -> bool {
+        self.group_sigstop_requested.load(Ordering::Acquire)
+    }
+
+    /// Records job-control ordering while the caller holds the handlers lock.
+    pub(super) fn note_job_control(&self, actions: &SignalActions, signo: Signo) {
+        if signo == Signo::SIGCONT {
+            self.job_stop_requested.store(false, Ordering::Release);
+            self.group_sigstop_requested.store(false, Ordering::Release);
+        } else if matches!(actions[signo].disposition, SignalDisposition::Default)
+            && matches!(signo.default_action(), DefaultSignalAction::Stop)
+        {
+            self.job_stop_requested.store(true, Ordering::Release);
+            if signo == Signo::SIGSTOP {
+                self.group_sigstop_requested.store(true, Ordering::Release);
+            }
         }
     }
 
@@ -367,6 +406,7 @@ impl ProcessSignalManager {
             // complete_signal() structure without claiming the same global
             // sighand->siglock consistency for every signal-related field.
             let (target_tid, has_blocked_thread) = self.find_target_thread(signo);
+            self.note_job_control(&actions, signo);
             (
                 signal_ignored_by(&actions, signo),
                 target_tid,

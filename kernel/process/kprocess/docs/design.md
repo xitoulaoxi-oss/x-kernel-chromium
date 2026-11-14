@@ -65,7 +65,10 @@ retains init identity; orphan reparenting reserves an init relation slot.
   resolve non-exited processes. Query/pidfd views may retain published zombies.
   `procfs` additionally requires a representative published task for listing.
 - `process_signals` resolves process/group/thread targets and calls `ksignal`,
-  interrupting a chosen task. Process-directed sends target published identities:
+  interrupting a chosen task. For SIGSTOP it snapshots and interrupts all
+  published members after releasing membership locks; each member's user-entry
+  gate checks the process request, including members published later.
+  Process-directed sends target published identities:
   a still-published zombie accepts no delivery but reports success, so `kill(2)`
   does not observe `ESRCH` before the parent reaps it. `None` probes a target
   without queuing a signal. These helpers do not perform all syscall permission
@@ -85,10 +88,17 @@ retains init identity; orphan reparenting reserves an init relation slot.
 - `TaskStat`, `system_view`, nice/scheduler and CPU-accounting APIs provide
   procfs/scheduler snapshots rather than owning hardware scheduling policy.
   `Process::virtual_memory_size` sums the live VMA list under the MM mutex and is
-  the single source for both `stat` field 23 and `status` `VmSize:`; the
-  snapshot's `rss` field stays 0 because the MM keeps no resident-page
-  accounting, and a synthesised value would be indistinguishable from a
-  measured one for every reader downstream.
+  the single source for both `stat` field 23 and `status` `VmSize:`.
+  `Process::resident_memory_size` walks the live page table under the same lock
+  and counts present leaf mappings (huge pages at their real size); it is the
+  single source for `stat` field 24 and `status` `VmRSS:`. RSS semantics apply:
+  a shared frame is counted once per address space that maps it, and unpopulated
+  or swapped-out pages are not counted; there is no PSS proportional split.
+  Field 22 (`starttime`) is a real instant instead: `ktask` samples the monotonic counter once at task creation
+  and the snapshot converts that stored value to `USER_HZ` ticks, so a reader
+  gets the creation time rather than the time it first noticed the task. A
+  thread reports its own creation instant; a process leader is created with its
+  thread group.
 
 CPU accounting uses `Inactive`, `Kernel`, and `User` states, following Linux
 generic vtime. Switch-out settles the interval; switch-in starts kernel time.

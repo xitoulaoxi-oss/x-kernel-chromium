@@ -28,6 +28,8 @@ extern crate klogger;
 extern crate alloc;
 
 pub mod epoll;
+#[cfg(feature = "epoll-diag")]
+pub mod epoll_diag;
 pub mod eventfd;
 pub mod inotify;
 pub mod signalfd;

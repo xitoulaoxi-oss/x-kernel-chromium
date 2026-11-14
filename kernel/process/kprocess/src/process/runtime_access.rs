@@ -268,6 +268,19 @@ impl Process {
         )
     }
 
+    /// Resident memory of this process's address space, in bytes.
+    ///
+    /// Counts present page-table mappings (4 KiB pages and huge pages at their
+    /// real size) under the address-space lock.  This is RSS semantics: a shared
+    /// frame is counted in every address space that maps it, and unpopulated or
+    /// swapped-out pages are not counted.  `None` means the address space is
+    /// already detached -- a process that is gone has nothing to measure.
+    pub fn resident_memory_size(&self) -> Option<u64> {
+        let aspace = self.address_space().ok()?;
+        let aspace = aspace.lock();
+        Some(aspace.page_table().count_present_mappings().0)
+    }
+
     /// Returns the pinned address-space object for teardown-state observation.
     /// This unittest-only observer does not retain active user mappings. Use a
     /// weak reference when testing reclamation so the observer cannot mask it.

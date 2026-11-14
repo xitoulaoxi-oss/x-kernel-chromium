@@ -161,9 +161,12 @@ and `SA_NOCLDWAIT` request autoreap.
   user-return path of the owning thread; `handle_signal` writes to
   user memory through `osvm` checked access (`write_vm`), so it may fail on
   an unmapped stack, which is reported as `CoreDump`.
-- Handler invocation itself never happens here: the caller observing
-  `SignalOsAction::Terminate/CoreDump/Stop/Continue` performs teardown in
-  the posix process runtime, which may sleep.
+- Handler invocation itself never happens here: the posix process runtime
+  interprets `SignalOsAction::Terminate/CoreDump/Stop/Continue` and may sleep.
+  Each process tracks the latest generated default stop/continue request, even
+  if the default `SIGCONT` is not queued. A separate SIGSTOP request is visible
+  to every thread's user-entry gate. These requests do not report when all
+  threads have stopped and are not complete job-control state.
 - Dequeue observers run synchronously inside the dequeue path; observers
   must only rely on properties guaranteed by every path that can dequeue
   their signal (in practice: current user thread with its process runtime

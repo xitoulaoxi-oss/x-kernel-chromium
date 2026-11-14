@@ -113,9 +113,10 @@ metadata, not user file content. No other user data is processed or logged.
 - Notification scope does not imply readable data: pending queues remain private
   to a process/thread, and unselected or repeated signals may request rechecks.
 - `SIGSTKFLT` default action follows Linux (terminate) though it is unused.
-- `SignalOsAction::Stop`/`Continue` are reported, but job-control stop state
-  is approximated by the posix runtime (documented there: stop currently
-  exits with code 1).
+- `SignalOsAction::Stop`/`Continue` are reported and SIGSTOP is tracked for a
+  user-entry gate across the process. Full group job-control, stopped-state
+  notifications, and immediate stops inside uninterruptible syscalls remain
+  unimplemented in the posix runtime.
 - FPU/vector state is not carried in the ABI `fpregs` (x86_64 zeroes
   `fpregs_mem`); restoration goes through `UserRestorableContext`, which on
   x86_64 holds an `FXSAVE` snapshot. Because that snapshot is read back from

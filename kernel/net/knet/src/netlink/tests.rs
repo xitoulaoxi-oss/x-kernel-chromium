@@ -1130,9 +1130,8 @@ fn test_kobject_uevent_passcred_reports_kernel_credentials() {
         )
         .unwrap();
 
-    let credentials = ancillary
-        .pop()
-        .unwrap()
+    let ancillary_entry = ancillary.pop().unwrap();
+    let credentials = ancillary_entry
         .as_ref()
         .downcast_ref::<KernelAncillaryData>()
         .unwrap();

@@ -159,10 +159,14 @@ fn format_task_status(
     let ppid = stat.map_or(0, |stat| stat.ppid);
     let threads = stat.map_or(0, |stat| stat.num_threads);
     let vm_size_kb = vm_size.unwrap_or(0) / 1024;
+    // Linux reports VmRSS in KiB.  `stat.rss` is kept in 4 KiB pages for
+    // /proc/<pid>/stat field 24, so convert here rather than keeping a second
+    // count.
+    let rss_kb = stat.map_or(0, |stat| (stat.rss.max(0) as u64) * 4);
     format!(
         "Name:\t{}\nState:\t{} ({})\nTgid:\t{}\nPid:\t{}\nPPid:\t{}\nUid:\t{} {} {} \
          {}\nGid:\t{} {} {} {}\nCpus_allowed:\t1\nCpus_allowed_list:\t0\nMems_allowed:\t1\n\
-         Mems_allowed_list:\t0\nVmSize:\t{} kB\nThreads:\t{}\n",
+         Mems_allowed_list:\t0\nVmSize:\t{} kB\nVmRSS:\t{} kB\nThreads:\t{}\n",
         name,
         state,
         state_name,
@@ -178,6 +182,7 @@ fn format_task_status(
         cred.sgid(),
         cred.fsgid(),
         vm_size_kb,
+        rss_kb,
         threads
     )
 }
@@ -1131,6 +1136,9 @@ mod tests {
         assert!(status.contains("State:\t? (unknown)\n"));
         assert!(status.contains("PPid:\t0\n"));
         assert!(status.contains("VmSize:\t8192 kB\n"));
+        // No snapshot means no RSS source either: the field must still be a
+        // number (0), not an empty value.
+        assert!(status.contains("VmRSS:\t0 kB\n"));
         assert!(status.contains("Threads:\t0\n"));
     }
 

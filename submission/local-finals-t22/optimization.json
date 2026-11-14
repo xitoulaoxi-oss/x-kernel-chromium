@@ -1,0 +1,452 @@
+{
+  "schema": "xk-20261112-optimization-official-preload/1",
+  "status": "OFFICIAL_BEFORE_AFTER_READY",
+  "official_claim": true,
+  "claim_scope": "5% improvement band evidence only; no official score, qualification or ranking claim",
+  "baseline": {
+    "binary": "D6-001/kernel/kernel-keepalive.bin",
+    "sha256": "7eca45acee9de2dce3cb0945b3bad18088e635a0f1841f127384abd077c2d403",
+    "tag": "first-runnable",
+    "commit": "457e70621ec744e338f62e94184ad6f599a42d0b",
+    "build_id": "89facdbb63d1b8407dcb2f6697e75df8537fa828df71ae7014c04fcda391ffff",
+    "sample_count": 5,
+    "stats": {
+      "first_frame_s": {
+        "median": 66.913,
+        "min": 66.214,
+        "max": 77.237,
+        "values": [
+          66.774,
+          67.185,
+          66.214,
+          66.913,
+          77.237
+        ]
+      },
+      "page_load_ms": {
+        "median": 16978.2,
+        "min": 16742.5,
+        "max": 25690.7,
+        "values": [
+          16978.2,
+          16742.5,
+          16906.0,
+          17266.3,
+          25690.7
+        ]
+      },
+      "renderer_create_s": {
+        "median": 144.035,
+        "min": 143.8,
+        "max": 151.192,
+        "values": [
+          144.035,
+          148.623,
+          143.8,
+          144.009,
+          151.192
+        ]
+      }
+    },
+    "samples": [
+      {
+        "vm": "baseline-01",
+        "kernel_sha256": "7eca45acee9de2dce3cb0945b3bad18088e635a0f1841f127384abd077c2d403",
+        "metrics": {
+          "first_frame_s": 66.774,
+          "page_load_ms": 16978.2,
+          "renderer_create_s": 144.035
+        },
+        "page_url": "file:///usr/share/kiosk/official/index.html",
+        "ready_state": "complete",
+        "load_event_end_ms": "16978.200",
+        "fcp_ms": "17056.000",
+        "pid": "328",
+        "stat22": "0",
+        "real_marker_count": 1,
+        "cdp_process_info": true,
+        "r55_gate_valid": true,
+        "r55_gate_samples": 107,
+        "trace_state": []
+      },
+      {
+        "vm": "baseline-02",
+        "kernel_sha256": "7eca45acee9de2dce3cb0945b3bad18088e635a0f1841f127384abd077c2d403",
+        "metrics": {
+          "first_frame_s": 67.185,
+          "page_load_ms": 16742.5,
+          "renderer_create_s": 148.623
+        },
+        "page_url": "file:///usr/share/kiosk/official/index.html",
+        "ready_state": "complete",
+        "load_event_end_ms": "16742.500",
+        "fcp_ms": "17632.000",
+        "pid": "328",
+        "stat22": "0",
+        "real_marker_count": 1,
+        "cdp_process_info": true,
+        "r55_gate_valid": true,
+        "r55_gate_samples": 107,
+        "trace_state": []
+      },
+      {
+        "vm": "baseline-03",
+        "kernel_sha256": "7eca45acee9de2dce3cb0945b3bad18088e635a0f1841f127384abd077c2d403",
+        "metrics": {
+          "first_frame_s": 66.214,
+          "page_load_ms": 16906.0,
+          "renderer_create_s": 143.8
+        },
+        "page_url": "file:///usr/share/kiosk/official/index.html",
+        "ready_state": "complete",
+        "load_event_end_ms": "16906.000",
+        "fcp_ms": "17072.000",
+        "pid": "325",
+        "stat22": "0",
+        "real_marker_count": 1,
+        "cdp_process_info": true,
+        "r55_gate_valid": true,
+        "r55_gate_samples": 107,
+        "trace_state": []
+      },
+      {
+        "vm": "baseline-04",
+        "kernel_sha256": "7eca45acee9de2dce3cb0945b3bad18088e635a0f1841f127384abd077c2d403",
+        "metrics": {
+          "first_frame_s": 66.913,
+          "page_load_ms": 17266.3,
+          "renderer_create_s": 144.009
+        },
+        "page_url": "file:///usr/share/kiosk/official/index.html",
+        "ready_state": "complete",
+        "load_event_end_ms": "17266.300",
+        "fcp_ms": "17484.000",
+        "pid": "327",
+        "stat22": "0",
+        "real_marker_count": 1,
+        "cdp_process_info": true,
+        "r55_gate_valid": true,
+        "r55_gate_samples": 107,
+        "trace_state": []
+      },
+      {
+        "vm": "baseline-05",
+        "kernel_sha256": "7eca45acee9de2dce3cb0945b3bad18088e635a0f1841f127384abd077c2d403",
+        "metrics": {
+          "first_frame_s": 77.237,
+          "page_load_ms": 25690.7,
+          "renderer_create_s": 151.192
+        },
+        "page_url": "file:///usr/share/kiosk/official/index.html",
+        "ready_state": "complete",
+        "load_event_end_ms": "25690.700",
+        "fcp_ms": "27000.000",
+        "pid": "344",
+        "stat22": "0",
+        "real_marker_count": 1,
+        "cdp_process_info": true,
+        "r55_gate_valid": true,
+        "r55_gate_samples": 102,
+        "trace_state": []
+      }
+    ]
+  },
+  "after": {
+    "baseline_id": "t03-gpu-disable-gpu",
+    "kernel": "artifacts/xk-pss-slice-12.bin",
+    "sample_count": 5,
+    "stats": {
+      "first_frame_s": {
+        "median": 61.904,
+        "min": 61.737,
+        "max": 63.254,
+        "values": [
+          63.254,
+          61.904,
+          61.964,
+          61.846,
+          61.737
+        ]
+      },
+      "page_load_ms": {
+        "median": 14581.2,
+        "min": 14471.5,
+        "max": 15058.6,
+        "values": [
+          14919.0,
+          14507.6,
+          14581.2,
+          14471.5,
+          15058.6
+        ]
+      },
+      "renderer_create_s": {
+        "median": 149.816,
+        "min": 149.021,
+        "max": 151.587,
+        "values": [
+          150.505,
+          149.57,
+          149.816,
+          149.021,
+          151.587
+        ]
+      }
+    },
+    "samples": [
+      {
+        "vm": "formal-preload-01",
+        "kernel_sha256": "8e40daac8abb50cdfc50060ac0a7cf77b97cced3f17b4b4fdb320de88e4afe27",
+        "metrics": {
+          "first_frame_s": 63.254,
+          "page_load_ms": 14919.0,
+          "renderer_create_s": 150.505
+        },
+        "page_url": "file:///usr/share/kiosk/official/index.html",
+        "ready_state": "complete",
+        "load_event_end_ms": "14919.000",
+        "fcp_ms": "15764.000",
+        "pid": "325",
+        "stat22": "4868",
+        "real_marker_count": 1,
+        "cdp_process_info": true,
+        "r55_gate_valid": true,
+        "r55_gate_samples": 106,
+        "trace_state": [
+          "0"
+        ]
+      },
+      {
+        "vm": "formal-preload-02",
+        "kernel_sha256": "8e40daac8abb50cdfc50060ac0a7cf77b97cced3f17b4b4fdb320de88e4afe27",
+        "metrics": {
+          "first_frame_s": 61.904,
+          "page_load_ms": 14507.6,
+          "renderer_create_s": 149.57
+        },
+        "page_url": "file:///usr/share/kiosk/official/index.html",
+        "ready_state": "complete",
+        "load_event_end_ms": "14507.600",
+        "fcp_ms": "15304.000",
+        "pid": "324",
+        "stat22": "4795",
+        "real_marker_count": 1,
+        "cdp_process_info": true,
+        "r55_gate_valid": true,
+        "r55_gate_samples": 107,
+        "trace_state": [
+          "0"
+        ]
+      },
+      {
+        "vm": "formal-preload-03",
+        "kernel_sha256": "8e40daac8abb50cdfc50060ac0a7cf77b97cced3f17b4b4fdb320de88e4afe27",
+        "metrics": {
+          "first_frame_s": 61.964,
+          "page_load_ms": 14581.2,
+          "renderer_create_s": 149.816
+        },
+        "page_url": "file:///usr/share/kiosk/official/index.html",
+        "ready_state": "complete",
+        "load_event_end_ms": "14581.200",
+        "fcp_ms": "15304.000",
+        "pid": "325",
+        "stat22": "4800",
+        "real_marker_count": 1,
+        "cdp_process_info": true,
+        "r55_gate_valid": true,
+        "r55_gate_samples": 107,
+        "trace_state": [
+          "0"
+        ]
+      },
+      {
+        "vm": "formal-preload-04",
+        "kernel_sha256": "8e40daac8abb50cdfc50060ac0a7cf77b97cced3f17b4b4fdb320de88e4afe27",
+        "metrics": {
+          "first_frame_s": 61.846,
+          "page_load_ms": 14471.5,
+          "renderer_create_s": 149.021
+        },
+        "page_url": "file:///usr/share/kiosk/official/index.html",
+        "ready_state": "complete",
+        "load_event_end_ms": "14471.500",
+        "fcp_ms": "14704.000",
+        "pid": "326",
+        "stat22": "4848",
+        "real_marker_count": 1,
+        "cdp_process_info": true,
+        "r55_gate_valid": true,
+        "r55_gate_samples": 107,
+        "trace_state": [
+          "0"
+        ]
+      },
+      {
+        "vm": "formal-preload-05",
+        "kernel_sha256": "8e40daac8abb50cdfc50060ac0a7cf77b97cced3f17b4b4fdb320de88e4afe27",
+        "metrics": {
+          "first_frame_s": 61.737,
+          "page_load_ms": 15058.6,
+          "renderer_create_s": 151.587
+        },
+        "page_url": "file:///usr/share/kiosk/official/index.html",
+        "ready_state": "complete",
+        "load_event_end_ms": "15058.600",
+        "fcp_ms": "14996.000",
+        "pid": "321",
+        "stat22": "4792",
+        "real_marker_count": 1,
+        "cdp_process_info": true,
+        "r55_gate_valid": true,
+        "r55_gate_samples": 106,
+        "trace_state": [
+          "0"
+        ]
+      }
+    ],
+    "note": "current candidate includes later instrumentation and --disable-gpu; total delta is not solely preload"
+  },
+  "comparisons": {
+    "first_runnable_before_vs_current_candidate_preload": {
+      "relative_change_pct": {
+        "first_frame_s": -7.49,
+        "page_load_ms": -14.12,
+        "renderer_create_s": 4.01
+      },
+      "band": {
+        "5_percent": [
+          "first_frame_s",
+          "page_load_ms"
+        ],
+        "15_percent": [],
+        "30_percent": []
+      },
+      "interpretation": "combined candidate change; do not attribute solely to preload"
+    },
+    "current_candidate_before_vs_current_candidate_preload": {
+      "relative_change_pct": {
+        "first_frame_s": -6.51,
+        "page_load_ms": -11.21,
+        "renderer_create_s": 4.39
+      },
+      "interpretation": "preload mechanism within current candidate"
+    },
+    "current_candidate_control_vs_current_candidate_preload": {
+      "relative_change_pct": {
+        "first_frame_s": -18.6,
+        "page_load_ms": -12.75,
+        "renderer_create_s": -2.62
+      },
+      "interpretation": "control is a 5 s launch delay placebo"
+    }
+  },
+  "preload_cost": {
+    "seconds": [
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "included_in_session": true,
+    "note": "preload reads the official page and the Chromium binary before launch"
+  },
+  "control_arm": {
+    "median": {
+      "first_frame_s": {
+        "median": 76.829,
+        "min": 76.638,
+        "max": 77.43,
+        "values": [
+          76.638,
+          77.43,
+          77.399,
+          76.829,
+          76.723
+        ]
+      },
+      "page_load_ms": {
+        "median": 17235.4,
+        "min": 16918.1,
+        "max": 17369.0,
+        "values": [
+          17150.2,
+          16918.1,
+          17369.0,
+          17357.5,
+          17235.4
+        ]
+      },
+      "renderer_create_s": {
+        "median": 154.712,
+        "min": 153.54,
+        "max": 154.838,
+        "values": [
+          154.838,
+          154.712,
+          154.75,
+          153.696,
+          153.54
+        ]
+      }
+    },
+    "definition": "sleep 5 s before Chromium launch"
+  },
+  "regression_evidence": {
+    "taskbook17_confirmation": "experiments/FINALS-RUNS/20261111T0350Z/continue-20261111-t03-gpu/measure/acceptance-confirmation-t17.json",
+    "taskbook18_confirmation": "experiments/FINALS-RUNS/20261111T0350Z/continue-20261111-t04-preload/measure/acceptance-confirmation-t18.json",
+    "f2_14_of_14": "experiments/FINALS-RUNS/20261111T0350Z/continue-20261111-t07-final-regression/F2-T20/f2-verdict.json",
+    "f4_10_of_10": "experiments/FINALS-RUNS/20261111T0350Z/continue-20261111-t07-final-regression/F4-T20/stability-load.json",
+    "cold_start_20": "experiments/FINALS-RUNS/20261111T0350Z/continue-20261111-t07-final-regression/measure/cold-start-20.json",
+    "clean_staging": "submission/local-finals-t20/measure/probes/staging-run-20261112T122009Z/sample.json",
+    "pending": []
+  },
+  "denominators": {
+    "baseline": {
+      "total": 6,
+      "valid": 0,
+      "invalid": 6
+    },
+    "current_three_arm": {
+      "total": 16,
+      "valid": 15,
+      "invalid": 1
+    },
+    "preload_reproduction": {
+      "total": 7,
+      "valid": 5,
+      "invalid": 2
+    }
+  },
+  "common_endpoints": [
+    "first_frame_s",
+    "page_load_ms",
+    "renderer_create_s"
+  ],
+  "not_comparable": {
+    "peak_pss_kb": "baseline kernel lacks smaps_rollup/Pss",
+    "stat22": "baseline old kernel returns 0"
+  },
+  "not_claimed": [
+    "no official score",
+    "no qualification-line or ranking points",
+    "no claim that kernel instrumentation or --disable-gpu is cost-free"
+  ],
+  "tier_15_percent_met": false,
+  "tier_15_percent_note": "best page-load change is -14.12%; below the 15% band",
+  "official_claim_justification": {
+    "stage_a_status": "OFFICIAL_BASELINE_CLOSED",
+    "source_equivalence": "FUNCTIONAL_EQUIVALENCE_FROM_FIRST_RUNNABLE_TAG",
+    "baseline_samples": 5,
+    "after_samples": 5,
+    "common_endpoints": [
+      "first_frame_s",
+      "page_load_ms",
+      "renderer_create_s"
+    ],
+    "pss_not_comparable": true,
+    "tier_15_percent_met": false,
+    "note": "official_claim means a traceable before/after evidence chain, not an official score or ranking claim"
+  }
+}

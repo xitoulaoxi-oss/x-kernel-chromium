@@ -300,6 +300,7 @@ impl ThreadSignalManager {
         let (ignored, is_blocked) = {
             let actions = handlers.actions.lock();
             let is_blocked = self.signal_blocked(signo);
+            self.proc.note_job_control(&actions, signo);
             (
                 super::process::signal_ignored_by(&actions, signo),
                 is_blocked,

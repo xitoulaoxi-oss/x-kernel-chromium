@@ -942,6 +942,32 @@ fn test_send_signal_default_continue_is_implicitly_ignored() {
 }
 
 #[def_test]
+fn test_default_continue_releases_job_stop_without_pending_signal() {
+    let thread = new_thread_manager();
+    let proc = thread.process();
+    assert!(!proc.job_stop_requested());
+    assert!(!proc.group_sigstop_requested());
+
+    // Thread-directed stop and process-directed continue are both scoped to
+    // the owning process. Default SIGCONT remains absent from pending queues.
+    let _ = thread.send_signal(SignalInfo::new_kernel(Signo::SIGSTOP));
+    assert!(proc.job_stop_requested());
+    assert!(proc.group_sigstop_requested());
+    let _ = proc.send_signal(SignalInfo::new_kernel(Signo::SIGCONT));
+    assert!(!proc.job_stop_requested());
+    assert!(!proc.group_sigstop_requested());
+    assert!(!thread.pending().has(Signo::SIGCONT));
+
+    // A subsequent stop must win over an earlier continue.
+    let _ = proc.send_signal(SignalInfo::new_kernel(Signo::SIGSTOP));
+    assert!(proc.job_stop_requested());
+    assert!(proc.group_sigstop_requested());
+    let _ = thread.send_signal(SignalInfo::new_kernel(Signo::SIGCONT));
+    assert!(!proc.job_stop_requested());
+    assert!(!proc.group_sigstop_requested());
+}
+
+#[def_test]
 fn test_process_signal_manager_can_restart_and_signal_ignored() {
     let thread = new_thread_manager();
     let proc = thread.process();

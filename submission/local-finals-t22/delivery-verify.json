@@ -1,0 +1,25 @@
+{
+  "schema": "xk-20261112-delivery-verify/1",
+  "verdict": "DELIVERY_READY",
+  "candidate": {
+    "kernel": "xk-pss-slice-12.bin",
+    "kernel_sha256": "8e40daac8abb50cdfc50060ac0a7cf77b97cced3f17b4b4fdb320de88e4afe27"
+  },
+  "rootfs": {
+    "disk": "disk.img",
+    "disk_sha256": "6db09c980c34158b236a1b63979e911207a1e59b3b76125439d4b8e831d6db8a"
+  },
+  "one_click": "run.ps1",
+  "render": {
+    "sample": "measure/probes/staging-run-20261112T122009Z/sample.json",
+    "png": "media/final.png",
+    "video": "media/demo-18s.mp4"
+  },
+  "shutdown": {
+    "qmp_quit": true,
+    "shutdown_s": 0.195,
+    "within_5s": true,
+    "exit_code": 0
+  },
+  "confirmation": "acceptance-confirmation-t22.json"
+}

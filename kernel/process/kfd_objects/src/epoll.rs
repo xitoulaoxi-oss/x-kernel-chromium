@@ -13,7 +13,7 @@ use alloc::{
 use core::{
     hash::{Hash, Hasher},
     mem,
-    sync::atomic::{AtomicBool, AtomicUsize, Ordering},
+    sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
     task::{Context, Waker},
 };
 
@@ -294,6 +294,22 @@ impl EpollInterest {
         mem::replace(&mut *owned, registrations)
     }
 
+    /// Number of live poll-source registrations currently owned by this
+    /// interest.  Used by the default-off registration snapshot to separate
+    /// "waiter installed" from "ready now, no waiter".
+    #[cfg(feature = "epoll-diag")]
+    fn registration_count(&self) -> u64 {
+        self.registrations.lock().len() as u64
+    }
+
+    /// Current waker generation, i.e. how many rearm cycles this interest has
+    /// gone through.  Readers pair it with the slot sequence to detect a reused
+    /// interest.
+    #[cfg(feature = "epoll-diag")]
+    fn waker_generation_value(&self) -> u64 {
+        self.waker_generation.load(Ordering::Acquire) as u64
+    }
+
     fn consume(&self, file: &VfsFile) -> ConsumeResult {
         let current_events = file.poll();
         let mut config = self.config.lock();
@@ -461,6 +477,10 @@ struct EpollInner {
     // Serializes epoll_ctl-style updates that mutate the interest table and
     // per-interest registrations. Ready consumption keeps using finer locks.
     ctl_lock: Mutex<()>,
+    id: AtomicU64,
+    // Process-lifetime identity, because `id` is the object pointer and a
+    // reallocated epoll can reuse it. Diagnostic builds only.
+    serial: AtomicU64,
     interests: SpinNoPreempt<HashMap<EntryKey, Arc<EpollInterest>>>,
     // Poll source wakers may run directly from timer IRQ context. Mask local
     // IRQs so an interrupt cannot recursively acquire this lock while the
@@ -472,6 +492,15 @@ struct EpollInner {
 impl EpollInner {
     fn queue_interest(&self, interest: &Arc<EpollInterest>) {
         if interest.try_mark_in_queue() {
+            #[cfg(feature = "epoll-diag")]
+            crate::epoll_diag::record(
+                crate::epoll_diag::QUEUE,
+                self.id.load(Ordering::Relaxed),
+                interest.key.fd,
+                interest.key.file.as_ptr() as u64,
+                0,
+                0,
+            );
             self.ready_queue.lock().push_back(Arc::downgrade(interest));
             // Source callbacks can run in IRQ context; do not take the
             // task-context config lock here, including for tracing.
@@ -480,6 +509,15 @@ impl EpollInner {
                 interest.key.fd
             );
             self.poll_ready.wake();
+            #[cfg(feature = "epoll-diag")]
+            crate::epoll_diag::record(
+                crate::epoll_diag::WAKE,
+                self.id.load(Ordering::Relaxed),
+                interest.key.fd,
+                interest.key.file.as_ptr() as u64,
+                0,
+                0,
+            );
         }
     }
 }
@@ -488,6 +526,8 @@ impl Default for EpollInner {
     fn default() -> Self {
         Self {
             ctl_lock: Mutex::new(()),
+            id: AtomicU64::new(0),
+            serial: AtomicU64::new(0),
             interests: SpinNoPreempt::new(HashMap::new()),
             ready_queue: SpinNoIrq::new(VecDeque::new()),
             poll_ready: PollSet::new(),
@@ -496,15 +536,64 @@ impl Default for EpollInner {
 }
 
 /// An epoll instance.
-#[derive(Default)]
 pub struct Epoll {
     inner: Arc<EpollInner>,
+}
+
+impl Default for Epoll {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Epoll {
     /// Creates a new epoll instance.
     pub fn new() -> Self {
-        Self::default()
+        let inner = Arc::new(EpollInner::default());
+        inner
+            .id
+            .store(Arc::as_ptr(&inner) as u64, Ordering::Relaxed);
+        #[cfg(feature = "epoll-diag")]
+        inner
+            .serial
+            .store(crate::epoll_diag::next_instance_serial(), Ordering::Relaxed);
+        Self { inner }
+    }
+
+    /// Commits one control-path registration state into the snapshot table.
+    ///
+    /// Must run in task context without holding `registrations` or
+    /// `interests`; `registration_count` takes the interest registration lock.
+    #[cfg(feature = "epoll-diag")]
+    fn record_registration_state(
+        &self,
+        state: u64,
+        fd: i32,
+        file: &VfsFile,
+        event: EpollEvent,
+        flags: EpollFlags,
+        interest: Option<&EpollInterest>,
+    ) {
+        let (reg_generation, reg_count, is_in_queue) = match interest {
+            Some(interest) => (
+                interest.waker_generation_value(),
+                interest.registration_count(),
+                interest.is_in_queue(),
+            ),
+            None => (0, 0, false),
+        };
+        crate::epoll_diag::record_registration(
+            state,
+            self.inner.id.load(Ordering::Relaxed),
+            self.inner.serial.load(Ordering::Relaxed),
+            fd,
+            file as *const VfsFile as u64,
+            event.events.bits(),
+            flags.bits(),
+            reg_generation,
+            reg_count,
+            is_in_queue,
+        );
     }
 
     /// Creates an epoll anonymous-inode file and captures `cred` as its open credential.
@@ -672,11 +761,43 @@ impl Epoll {
         flags: EpollFlags,
     ) -> KResult<()> {
         let _ctl_guard = self.inner.ctl_lock.lock();
+        #[cfg(feature = "epoll-diag")]
+        crate::epoll_diag::record(
+            crate::epoll_diag::CTL_ADD,
+            self.inner.id.load(Ordering::Relaxed),
+            fd,
+            Arc::as_ptr(&file) as u64,
+            event.events.bits(),
+            flags.bits(),
+        );
         let key = EntryKey::new(fd, &file);
         if self.inner.interests.lock().contains_key(&key) {
+            #[cfg(feature = "epoll-diag")]
+            self.record_registration_state(
+                crate::epoll_diag::REG_REJECTED,
+                fd,
+                &file,
+                event,
+                flags,
+                None,
+            );
             return Err(KError::AlreadyExists);
         }
-        let poll_source = file.capture_poll_source().map_err(map_register_error)?;
+        let poll_source = match file.capture_poll_source() {
+            Ok(source) => source,
+            Err(err) => {
+                #[cfg(feature = "epoll-diag")]
+                self.record_registration_state(
+                    crate::epoll_diag::REG_ROLLED_BACK,
+                    fd,
+                    &file,
+                    event,
+                    flags,
+                    None,
+                );
+                return Err(map_register_error(err));
+            }
+        };
         let interest = Arc::new(EpollInterest::new(key.clone(), event, flags, poll_source));
         self.inner
             .interests
@@ -700,8 +821,26 @@ impl Epoll {
                 }
             };
             drop(removed);
+            #[cfg(feature = "epoll-diag")]
+            self.record_registration_state(
+                crate::epoll_diag::REG_ROLLED_BACK,
+                fd,
+                &file,
+                event,
+                flags,
+                None,
+            );
             return Err(err);
         }
+        #[cfg(feature = "epoll-diag")]
+        self.record_registration_state(
+            crate::epoll_diag::REG_REGISTERED,
+            fd,
+            &file,
+            event,
+            flags,
+            Some(&interest),
+        );
         Ok(())
     }
 
@@ -720,6 +859,15 @@ impl Epoll {
         flags: EpollFlags,
     ) -> KResult<()> {
         let _ctl_guard = self.inner.ctl_lock.lock();
+        #[cfg(feature = "epoll-diag")]
+        crate::epoll_diag::record(
+            crate::epoll_diag::CTL_MOD,
+            self.inner.id.load(Ordering::Relaxed),
+            fd,
+            Arc::as_ptr(&file) as u64,
+            event.events.bits(),
+            flags.bits(),
+        );
         let key = EntryKey::new(fd, &file);
         let interest = self
             .inner
@@ -744,6 +892,15 @@ impl Epoll {
             if interest.is_enabled() {
                 self.inner.queue_interest(&interest);
             }
+            #[cfg(feature = "epoll-diag")]
+            self.record_registration_state(
+                crate::epoll_diag::REG_ROLLED_BACK,
+                fd,
+                &file,
+                event,
+                flags,
+                Some(&interest),
+            );
             return Err(err);
         }
         if interest.is_in_queue() {
@@ -755,6 +912,15 @@ impl Epoll {
             fd,
             interest.interested_events()
         );
+        #[cfg(feature = "epoll-diag")]
+        self.record_registration_state(
+            crate::epoll_diag::REG_MODIFIED,
+            fd,
+            &file,
+            event,
+            flags,
+            Some(&interest),
+        );
         Ok(())
     }
 
@@ -765,6 +931,15 @@ impl Epoll {
     /// Returns `KError::NotFound` when no interest matches the fd/file key.
     pub fn delete(&self, fd: i32, file: Arc<VfsFile>) -> KResult<()> {
         let _ctl_guard = self.inner.ctl_lock.lock();
+        #[cfg(feature = "epoll-diag")]
+        crate::epoll_diag::record(
+            crate::epoll_diag::CTL_DEL,
+            self.inner.id.load(Ordering::Relaxed),
+            fd,
+            Arc::as_ptr(&file) as u64,
+            0,
+            0,
+        );
         let key = EntryKey::new(fd, &file);
         let removed = self
             .inner
@@ -774,6 +949,18 @@ impl Epoll {
             .ok_or(KError::NotFound)?;
         drop(removed);
         trace!("Epoll: delete fd={fd}");
+        #[cfg(feature = "epoll-diag")]
+        self.record_registration_state(
+            crate::epoll_diag::REG_DELETED,
+            fd,
+            &file,
+            EpollEvent {
+                events: IoEvents::empty(),
+                user_data: 0,
+            },
+            EpollFlags::default(),
+            None,
+        );
         Ok(())
     }
 
@@ -813,6 +1000,15 @@ impl Epoll {
             let Some(interest) = weak_interest.upgrade() else {
                 continue;
             };
+            #[cfg(feature = "epoll-diag")]
+            crate::epoll_diag::record(
+                crate::epoll_diag::CONSUME,
+                self.inner.id.load(Ordering::Relaxed),
+                interest.key.fd,
+                interest.key.file.as_ptr() as u64,
+                0,
+                0,
+            );
             let Some(file) = interest.key.get_file() else {
                 let removed = self.inner.interests.lock().remove(&interest.key);
                 drop(removed);

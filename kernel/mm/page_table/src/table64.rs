@@ -274,6 +274,41 @@ impl<M: PagingMetaData, PTE: PageTableEntry, H: PagingHandler> PageTable64<M, PT
     /// The returned [`PageTableMut`] borrows `&mut self`, ensuring exclusive
     /// access. All mutating operations on the page table must go through this
     /// type. TLB flushes are deferred until [`PageTableMut::finish`] or `Drop`.
+    /// Counts the present leaf mappings in this page table.
+    ///
+    /// Returns `(bytes, pages_4k)`: a huge mapping contributes its real size
+    /// (2 MiB or 1 GiB) and the equivalent number of 4 KiB pages.  The walk
+    /// reads table frames through `H::p2v` and never allocates, maps, or
+    /// flushes, so a read-only procfs handler that holds the address-space lock
+    /// can call it.  It counts present page-table entries (RSS semantics), not
+    /// virtual size: unmapped VMAs and unpopulated pages are skipped.  Shared
+    /// frames are counted once per address space that maps them.
+    pub fn count_present_mappings(&self) -> (u64, u64) {
+        let mut acc = (0u64, 0u64);
+        self.count_present_levels(self.root_paddr(), 0, &mut acc);
+        acc
+    }
+
+    fn count_present_levels(&self, table_paddr: PhysAddr, level: usize, acc: &mut (u64, u64)) {
+        for entry in self.table_of(table_paddr) {
+            if !entry.is_present() {
+                continue;
+            }
+            if entry.is_huge() {
+                let shift = 9 * (M::LEVELS - 1 - level);
+                let bytes = (PAGE_SIZE_4K as u64) << shift;
+                acc.0 = acc.0.saturating_add(bytes);
+                acc.1 = acc.1.saturating_add(bytes / PAGE_SIZE_4K as u64);
+            } else if level + 1 < M::LEVELS && entry.is_table() {
+                self.count_present_levels(entry.paddr(), level + 1, acc);
+            } else if level + 1 >= M::LEVELS {
+                // Last level: a present entry is a 4 KiB leaf mapping.
+                acc.0 = acc.0.saturating_add(PAGE_SIZE_4K as u64);
+                acc.1 += 1;
+            }
+        }
+    }
+
     pub fn modify(&mut self) -> PageTableMut<'_, M, PTE, H> {
         PageTableMut::new(self)
     }
@@ -1471,6 +1506,39 @@ mod tests {
                 Err(crate::PtError::NotMapped)
             );
         }
+    }
+
+    #[cfg(target_arch = "aarch64")]
+    #[def_test]
+    fn count_present_mappings_counts_leaf_and_huge() {
+        use crate::arch::aarch64::A64PageEntry;
+
+        let mut table =
+            PageTable64::<TestMeta, A64PageEntry, OffsetTestHandler>::try_new().unwrap();
+        assert_eq!(table.count_present_mappings(), (0, 0));
+        let mut modify = table.modify();
+        for address in [0, PAGE_SIZE_4K, 2 * PAGE_SIZE_4K] {
+            modify
+                .map(
+                    vaddr(address),
+                    paddr(0x4000_0000 + address),
+                    PageSize::Size4K,
+                    PagingFlags::READ,
+                )
+                .unwrap();
+        }
+        modify
+            .map(
+                vaddr(0x4000_0000),
+                paddr(0x8000_0000),
+                PageSize::Size2M,
+                PagingFlags::READ,
+            )
+            .unwrap();
+        modify.finish();
+        let (bytes, pages) = table.count_present_mappings();
+        assert_eq!(bytes, 3 * PAGE_SIZE_4K as u64 + 0x20_0000);
+        assert_eq!(pages, 3 + 0x20_0000 / PAGE_SIZE_4K as u64);
     }
 
     #[cfg(target_arch = "loongarch64")]
