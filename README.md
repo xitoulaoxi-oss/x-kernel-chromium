@@ -4,7 +4,38 @@
 
 当前正式跑分使用 **T26 Watchdog Off v2**，保留 Crashpad 与 ext4 日志缓冲分配回退。麒麟 ARM64 KVM 上完整验收 7/7，每轮 11/11。[当前交付说明](submission/README.md) · [验收数据](submission/local-finals-t23/evidence/t26-watchdog-off-v2/comparison.json)。
 
-## 仓库根目录目录
+## 下载正式运行包
+
+[T26 Watchdog Off v2 · GitHub Releases](https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/tag/t26-watchdog-off-v2)
+
+- [ARM64 KVM 跑分包（约 446 MiB）](https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2/t26-watchdog-off-v2-kvm.tar.gz) · [SHA-256](https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2/t26-watchdog-off-v2-kvm.tar.gz.sha256)。包含正式内核、客机镜像和跑分脚本。宿主需安装 QEMU、Python 3.8+ 和 Pillow，并允许访问 `/dev/kvm`。
+- [完整运行版下载脚本](https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2/download-t26-release.sh)。下载两卷并复原正式 ZIP，包含图形启动器、Niri 桌面、应用商店和跑分环境。
+
+**跑分包**在 ARM64 Linux 的下载目录执行：
+
+```sh
+curl -fLO https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2/t26-watchdog-off-v2-kvm.tar.gz
+curl -fLO https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2/t26-watchdog-off-v2-kvm.tar.gz.sha256
+sha256sum -c t26-watchdog-off-v2-kvm.tar.gz.sha256
+tar -xzf t26-watchdog-off-v2-kvm.tar.gz
+cd finals-t25
+sh run.sh --accel kvm --fast-2d --check-only
+sh run.sh --accel kvm --fast-2d
+```
+
+Standard 模式省略 `--fast-2d`。下载**完整运行版**后，从解压目录运行启动器：
+
+```sh
+curl -fLO https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2/download-t26-release.sh
+sh download-t26-release.sh
+unzip XKernel-T26-Finals-20261201-Watchdog-Off-v2.zip
+cd XKernel-T26-Finals
+./start-launcher.sh --tab t25
+```
+
+也可手动下载 [第 1 卷](https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2/XKernel-T26-Finals-20261201-Watchdog-Off-v2.zip.part01)、[第 2 卷](https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2/XKernel-T26-Finals-20261201-Watchdog-Off-v2.zip.part02)和 [原 ZIP 校验和](https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2/XKernel-T26-Finals-20261201-Watchdog-Off-v2.zip.sha256)。按顺序用 `cat` 合并两卷后执行 `sha256sum -c XKernel-T26-Finals-20261201-Watchdog-Off-v2.zip.sha256`。
+
+## 仓库目录
 
 | 路径 | 内容与用途 |
 | --- | --- |
