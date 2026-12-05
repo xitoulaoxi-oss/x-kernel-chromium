@@ -27,9 +27,9 @@ pub(crate) const LAYOUT: LayoutConsts = LayoutConsts {
 //
 //   0x0000_0000_0000_1000 ┄┐ ← USER_SPACE_BASE
 //   0x0000_0000_0400_0000   ← USER_INTERP_BASE
-//   0x0000_0000_4000_0000 ┄┐ ← USER_HEAP_BASE
+//   0x0000_0000_6000_0000 ┄┐ ← USER_HEAP_BASE
 //                            │   grows up to USER_HEAP_SIZE_MAX (512 MiB)
-//   0x0000_0000_6000_1000 ┄┄┘ ← SIGNAL_TRAMPOLINE
+//   0x0000_0000_8000_1000 ┄┄┘ ← SIGNAL_TRAMPOLINE
 //                            ·
 //   0x0000_7FFF_0000_0000 ┄┐ ← USER_STACK_TOP
 //          ↑ 0x8_0000       │   USER_STACK_SIZE = 512 KiB
@@ -39,10 +39,11 @@ pub(crate) const USER_LAYOUT: UserLayoutConsts = UserLayoutConsts {
     user_space_base: 0x1000,
     user_space_size: 0x7fff_ffff_f000,
     user_interp_base: 0x400_0000,
-    user_heap_base: 0x4000_0000,
+    // Leave room below brk for ARM64 ELF images with high PT_LOAD addresses.
+    user_heap_base: 0x6000_0000,
     user_heap_size: 0x1_0000,
     user_heap_size_max: 0x2000_0000,
-    signal_trampoline: 0x6000_1000,
+    signal_trampoline: 0x8000_1000,
     user_stack_top: 0x7fff_0000_0000,
     user_stack_size: 0x8_0000,
 };

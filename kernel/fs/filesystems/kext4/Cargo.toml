@@ -17,10 +17,12 @@ times = []
 bitflags.workspace = true
 block = { workspace = true }
 iov_iter.workspace = true
+kalloc.workspace = true
 kcred.workspace = true
 kerrno.workspace = true
 klogger.workspace = true
 macros.workspace = true
+memaddr.workspace = true
 ksync.workspace = true
 ktask.workspace = true
 kvfs.workspace = true

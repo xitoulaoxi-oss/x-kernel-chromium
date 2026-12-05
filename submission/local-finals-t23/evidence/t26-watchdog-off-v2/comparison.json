@@ -1,0 +1,131 @@
+{
+  "kernel_sha256": "7fd6cd1d0525626721d08ea50384cde3636b4e2d69ecb865d46c99a2eb568146",
+  "runs": [
+    {
+      "test": "f1",
+      "mode": "fast-2d",
+      "verdict": "PASS",
+      "checks_passed": 11,
+      "metrics": {
+        "first_frame_s": 6.24,
+        "page_load_ms": 449.8,
+        "renderer_create_s": 5.642,
+        "peak_pss_kb": 401279
+      },
+      "asset_sha256": {
+        "kernel": "7fd6cd1d0525626721d08ea50384cde3636b4e2d69ecb865d46c99a2eb568146",
+        "disk": "ef542a4fbadc5ef24b6e4d9868b5995e5a9e11a88901e10a9b6eb3b0c0934101",
+        "page": "831cf28f3748940b450d1da325aa39a2dcaea2fee15b0532bf4111144d176b38"
+      },
+      "runner_reasons": []
+    },
+    {
+      "test": "s1",
+      "mode": "standard",
+      "verdict": "PASS",
+      "checks_passed": 11,
+      "metrics": {
+        "first_frame_s": 7.108,
+        "page_load_ms": 910.0,
+        "renderer_create_s": 6.47,
+        "peak_pss_kb": 401207
+      },
+      "asset_sha256": {
+        "kernel": "7fd6cd1d0525626721d08ea50384cde3636b4e2d69ecb865d46c99a2eb568146",
+        "disk": "ef542a4fbadc5ef24b6e4d9868b5995e5a9e11a88901e10a9b6eb3b0c0934101",
+        "page": "831cf28f3748940b450d1da325aa39a2dcaea2fee15b0532bf4111144d176b38"
+      },
+      "runner_reasons": []
+    },
+    {
+      "test": "f2",
+      "mode": "fast-2d",
+      "verdict": "PASS",
+      "checks_passed": 11,
+      "metrics": {
+        "first_frame_s": 6.654,
+        "page_load_ms": 452.2,
+        "renderer_create_s": 6.117,
+        "peak_pss_kb": 400239
+      },
+      "asset_sha256": {
+        "kernel": "7fd6cd1d0525626721d08ea50384cde3636b4e2d69ecb865d46c99a2eb568146",
+        "disk": "ef542a4fbadc5ef24b6e4d9868b5995e5a9e11a88901e10a9b6eb3b0c0934101",
+        "page": "831cf28f3748940b450d1da325aa39a2dcaea2fee15b0532bf4111144d176b38"
+      },
+      "runner_reasons": []
+    },
+    {
+      "test": "f3",
+      "mode": "fast-2d",
+      "verdict": "PASS",
+      "checks_passed": 11,
+      "metrics": {
+        "first_frame_s": 7.031,
+        "page_load_ms": 476.1,
+        "renderer_create_s": 6.388,
+        "peak_pss_kb": 401403
+      },
+      "asset_sha256": {
+        "kernel": "7fd6cd1d0525626721d08ea50384cde3636b4e2d69ecb865d46c99a2eb568146",
+        "disk": "ef542a4fbadc5ef24b6e4d9868b5995e5a9e11a88901e10a9b6eb3b0c0934101",
+        "page": "831cf28f3748940b450d1da325aa39a2dcaea2fee15b0532bf4111144d176b38"
+      },
+      "runner_reasons": []
+    },
+    {
+      "test": "s2",
+      "mode": "standard",
+      "verdict": "PASS",
+      "checks_passed": 11,
+      "metrics": {
+        "first_frame_s": 7.687,
+        "page_load_ms": 931.4,
+        "renderer_create_s": 7.121,
+        "peak_pss_kb": 400415
+      },
+      "asset_sha256": {
+        "kernel": "7fd6cd1d0525626721d08ea50384cde3636b4e2d69ecb865d46c99a2eb568146",
+        "disk": "ef542a4fbadc5ef24b6e4d9868b5995e5a9e11a88901e10a9b6eb3b0c0934101",
+        "page": "831cf28f3748940b450d1da325aa39a2dcaea2fee15b0532bf4111144d176b38"
+      },
+      "runner_reasons": []
+    },
+    {
+      "test": "f4",
+      "mode": "fast-2d",
+      "verdict": "PASS",
+      "checks_passed": 11,
+      "metrics": {
+        "first_frame_s": 6.502,
+        "page_load_ms": 459.1,
+        "renderer_create_s": 5.937,
+        "peak_pss_kb": 401803
+      },
+      "asset_sha256": {
+        "kernel": "7fd6cd1d0525626721d08ea50384cde3636b4e2d69ecb865d46c99a2eb568146",
+        "disk": "ef542a4fbadc5ef24b6e4d9868b5995e5a9e11a88901e10a9b6eb3b0c0934101",
+        "page": "831cf28f3748940b450d1da325aa39a2dcaea2fee15b0532bf4111144d176b38"
+      },
+      "runner_reasons": []
+    },
+    {
+      "test": "f5",
+      "mode": "fast-2d",
+      "verdict": "PASS",
+      "checks_passed": 11,
+      "metrics": {
+        "first_frame_s": 7.512,
+        "page_load_ms": 485.2,
+        "renderer_create_s": 7.011,
+        "peak_pss_kb": 401497
+      },
+      "asset_sha256": {
+        "kernel": "7fd6cd1d0525626721d08ea50384cde3636b4e2d69ecb865d46c99a2eb568146",
+        "disk": "ef542a4fbadc5ef24b6e4d9868b5995e5a9e11a88901e10a9b6eb3b0c0934101",
+        "page": "831cf28f3748940b450d1da325aa39a2dcaea2fee15b0532bf4111144d176b38"
+      },
+      "runner_reasons": []
+    }
+  ]
+}

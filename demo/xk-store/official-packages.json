@@ -1,0 +1,52 @@
+{
+  "wechat": {
+    "version": "4.1.13.29",
+    "entry": "opt/wechat/wechat",
+    "sources": [
+      "https://dldir1v6.qq.com/weixin/Universal/Linux/WeChatLinux_arm64.deb"
+    ],
+    "sha256": "b9ee12ba417ff68840d57020ef7014abb23c7b4f4c00ce807672b100c90bc853",
+    "local_compat_sha256": "1fcad0266aefe7d9de0792f497355cceabb7faef7dff0640a65a73ae5a47a319"
+  },
+  "qq": {
+    "version": "3.2.35-54395",
+    "entry": "opt/QQ/qq",
+    "source": "kylin-partner",
+    "sources": [
+      "https://archive2.kylinos.cn/deb/kylin/production/PART-V10-SP1/custom/partner/V10-SP1/pool/main/deb/linuxqq/linuxqq_3.2.35-54395_arm64.deb"
+    ],
+    "sha256": "40ac2bbcf0bd85b24e724674f1cab23379b6fee73850b545fc1b416bde639f35"
+  },
+  "lanxin": {
+    "version": "9.10.0.113164",
+    "entry": "opt/apps/cn.lanxin/files/bin/lanxin",
+    "sources": [
+      "https://cdn-lxs3.b.qianxin.com/lxpmcpublic/2b47624a-abb0-4b15-91bf-44ed619ad9a4.deb"
+    ],
+    "sha256": "3d7f5896d87e10d4ec94246d0e9641d316e608976c6ecc5871cad949b5e79029"
+  },
+  "dingtalk": {
+    "version": "9.0.0.261125002",
+    "entry": "opt/apps/com.alibabainc.dingtalk/files/9.0.0-Release.261125002/com.alibabainc.dingtalk",
+    "sources": [
+      "https://dtapp-pub.dingtalk.com/dingtalk-desktop/xc_dingtalk_update/linux_deb/Release/com.alibabainc.dingtalk_9.0.0.261125002_arm64.deb"
+    ],
+    "sha256": "bfe5aa24c13d25f44386f163f41d63e11e26aa0df50496390524c61c9e332602"
+  },
+  "feishu": {
+    "version": "7.72.23-0",
+    "entry": "opt/bytedance/feishu/feishu",
+    "sources": [
+      "https://lf3-ug-sign.feishucdn.com/ee-appcenter/8d668c7a/Feishu-linux_arm64-7.72.23.deb"
+    ],
+    "sha256": "8052d22189546438e24b3691d64871805961ecea7a45804c75a2960ed2b8710e"
+  },
+  "wps-office": {
+    "version": "12.1.2.29183.AK.preread.sw",
+    "entry": "opt/kingsoft/wps-office/office6/wps",
+    "sources": [
+      "https://pubwps-wps365-obs.wpscdn.cn/download/Linux/29183/wps-office_12.1.2.29183.AK.preread.sw.365_807310_arm64.deb"
+    ],
+    "sha256": "2148f6cc8e647f36600bb2072b41f197104c45841adfcc948171aa05b0d5c9bd"
+  }
+}

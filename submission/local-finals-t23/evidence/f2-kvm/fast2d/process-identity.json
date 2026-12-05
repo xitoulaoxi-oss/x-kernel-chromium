@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "browser_matches": [
+    176
+  ],
+  "renderer_matches": [
+    {
+      "pid": 1603,
+      "ancestry": [
+        1603,
+        207,
+        176
+      ],
+      "procfs": {
+        "Name": "chromium",
+        "State": "S (sleeping)",
+        "Pid": 1603,
+        "PPid": 207,
+        "Threads": 10
+      }
+    },
+    {
+      "pid": 280,
+      "ancestry": [
+        280,
+        207,
+        176
+      ],
+      "procfs": {
+        "Name": "chromium",
+        "State": "S (sleeping)",
+        "Pid": 280,
+        "PPid": 207,
+        "Threads": 11
+      }
+    }
+  ],
+  "rejected": [],
+  "note": "Role is from Chromium; PID, threads and parent chain are independently read from guest procfs. Z/X or zero-thread targets are rejected before injection."
+}

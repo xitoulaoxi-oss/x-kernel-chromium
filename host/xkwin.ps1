@@ -542,10 +542,12 @@ if (-not $Writable) { $argv += '-snapshot' }
 if ($Vnc) { $argv += @('-vnc', $Vnc) }
 $argv += $ExtraArg
 
-# Keep the exact command line in the evidence directory: it is a deliverable in
-# its own right ("杩愯鍛戒护" is explicitly required by the task book).
-($argv | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' ' |
-    Set-Content -LiteralPath $cmdFile -Encoding ascii
+# Start-Process joins the array with spaces. Use the same quoted tokens for
+# launch and evidence so paths such as "for github" reach QEMU intact.
+$launchArgs = @($argv | ForEach-Object {
+    if ($_ -match '\s' -and $_ -notmatch '^".*"$') { '"' + $_ + '"' } else { $_ }
+})
+($launchArgs -join ' ') | Set-Content -LiteralPath $cmdFile -Encoding ascii
 
 Write-Host '== xkwin (Windows-native guest harness) ==' -ForegroundColor Cyan
 Write-Host "  kernel  : $Kernel"
@@ -556,7 +558,7 @@ Write-Host "  qmp     : tcp 127.0.0.1:$qmpPort"
 Write-Host "  output  : $OutDir"
 Write-Host ''
 
-$proc = Start-Process -FilePath $Qemu -ArgumentList $argv -PassThru -NoNewWindow `
+$proc = Start-Process -FilePath $Qemu -ArgumentList $launchArgs -PassThru -NoNewWindow `
     -RedirectStandardOutput $qemuLog -RedirectStandardError $qemuErr
 
 $utf8 = [System.Text.UTF8Encoding]::new($false)
@@ -570,9 +572,8 @@ $script:buf = [System.Text.StringBuilder]::new()
 # The log is a byte stream, not a text stream: the guest's raw bytes are kept
 # exactly as received, including anything that is not valid UTF-8.
 $script:logRaw = [System.IO.FileStream]::new($consoleLog, [System.IO.FileMode]::Create, [System.IO.FileAccess]::Write, [System.IO.FileShare]::Read)
-# Set-StrictMode rejects reading an undefined variable, and QMP capabilities
-# must be negotiated exactly once per connection, so this is pre-declared.
-$script:qmpReady = $false
+$script:qmpReader = $null
+$script:qmpCommandId = 0
 $script:guestHttp = ''
 # Ceiling for a single-heredoc script transfer.
 #
@@ -859,36 +860,43 @@ function Save-Evidence {
     return $p
 }
 
-function Invoke-Qmp {
-    <#  Send one QMP command and read its reply.
-
-        The reply MUST be consumed before the next command is written.  Sending
-        `qmp_capabilities` and `screendump` back to back without reading in
-        between silently loses the screendump: QMP answers the first command and
-        the second is rejected while capabilities are still un-negotiated, which
-        looks exactly like "screendump is unsupported". #>
-    param([string]$Command, [int]$TimeoutMs = 8000)
-    if (-not $qmp) { return $null }
-    $s = $qmp.GetStream()
-    $s.ReadTimeout = $TimeoutMs
-    $b = $utf8.GetBytes($Command + "`n")
-    $s.Write($b, 0, $b.Length); $s.Flush()
-    $deadline = (Get-Date).AddMilliseconds($TimeoutMs)
-    $text = ''
-    $buf = New-Object byte[] 65536
-    while ((Get-Date) -lt $deadline) {
-        try {
-            if ($s.DataAvailable) {
-                $n = $s.Read($buf, 0, $buf.Length)
-                if ($n -gt 0) { $text += $utf8.GetString($buf, 0, $n) }
-                # One complete reply line is enough for every command used here.
-                if ($text -match '\}\s*\r?\n') { break }
-            } else {
-                Start-Sleep -Milliseconds 50
-            }
-        } catch { break }
+function Read-QmpLine {
+    param([int]$TimeoutMs)
+    $read = $script:qmpReader.ReadLineAsync()
+    if (-not $read.Wait($TimeoutMs)) {
+        # An unfinished line cannot be assigned to another request.
+        $qmp.Close()
+        throw "QMP reply timed out after ${TimeoutMs}ms"
     }
-    return $text
+    if ($null -eq $read.Result) { throw 'QMP connection closed' }
+    return $read.Result
+}
+
+function Invoke-Qmp {
+    # Read the reply for this request, allowing unsolicited events between replies.
+    param([string]$Command, [int]$TimeoutMs = 8000)
+    if (-not $qmp -or -not $script:qmpReader) { return $null }
+    $request = ConvertFrom-Json -InputObject $Command -ErrorAction Stop
+    $id = ++$script:qmpCommandId
+    $request | Add-Member -NotePropertyName id -NotePropertyValue $id -Force
+    $bytes = $utf8.GetBytes(($request | ConvertTo-Json -Depth 20 -Compress) + "`n")
+    $stream = $qmp.GetStream()
+    $stream.WriteTimeout = $TimeoutMs
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    $stream.Write($bytes, 0, $bytes.Length)
+    while ($timer.ElapsedMilliseconds -lt $TimeoutMs) {
+        $remaining = [int]($TimeoutMs - $timer.ElapsedMilliseconds)
+        $line = Read-QmpLine -TimeoutMs ([Math]::Max(1, $remaining))
+        $reply = ConvertFrom-Json -InputObject $line -ErrorAction Stop
+        if ($reply.PSObject.Properties['event']) { continue }
+        if (-not $reply.PSObject.Properties['id'] -or $reply.id -ne $id) {
+            $qmp.Close()
+            throw 'QMP reply did not match the request ID'
+        }
+        return $line
+    }
+    $qmp.Close()
+    throw "QMP reply timed out after ${TimeoutMs}ms"
 }
 
 function Send-QmpKey {
@@ -904,15 +912,7 @@ function Send-QmpKey {
     foreach ($n in ($Spec -split '\+')) {
         $q = $n.Trim().ToLowerInvariant()
         if (-not $q) { continue }
-        switch ($q) {
-            'win'     { $q = 'meta_l' }
-            'super'   { $q = 'meta_l' }
-            'enter'   { $q = 'ret' }
-            'return'  { $q = 'ret' }
-            'space'   { $q = 'spc' }
-            'escape'  { $q = 'esc' }
-            'delete'  { $q = 'delete' }
-        }
+        $q = ConvertTo-QmpKeyCode $q
         $keys += ('{"type":"qcode","data":"' + $q + '"}')
     }
     if ($keys.Count -eq 0) { return $null }
@@ -1014,39 +1014,33 @@ function Send-QmpMouseButton {
 
 function Send-QmpMouseClick {
     param([int]$X, [int]$Y, [int]$Step = 4, [int]$StepMs = 12)
-    [void](Send-QmpMouseRel -Dx -4000 -Dy -4000)
+    Assert-QmpInputReply (Send-QmpMouseRel -Dx -4000 -Dy -4000) 'mouse reset'
     Start-Sleep -Milliseconds 150
     $left = [Math]::Max(0, $X)
     $top = [Math]::Max(0, $Y)
     while ($left -gt 0 -or $top -gt 0) {
         $sx = [Math]::Min($Step, $left)
         $sy = [Math]::Min($Step, $top)
-        [void](Send-QmpMouseRel -Dx $sx -Dy $sy)
+        Assert-QmpInputReply (Send-QmpMouseRel -Dx $sx -Dy $sy) 'mouse movement'
         $left -= $sx
         $top -= $sy
         Start-Sleep -Milliseconds $StepMs
     }
     Start-Sleep -Milliseconds 120
-    [void](Send-QmpMouseButton -Down $true)
-    Start-Sleep -Milliseconds 90
-    [void](Send-QmpMouseButton -Down $false)
+    try {
+        Assert-QmpInputReply (Send-QmpMouseButton -Down $true) 'mouse button down'
+        Start-Sleep -Milliseconds 90
+    } finally {
+        Assert-QmpInputReply (Send-QmpMouseButton -Down $false) 'mouse button up'
+    }
 }
 
 function Send-QmpText {
     <#  Type printable ASCII through the virtio keyboard, one real key at a time. #>
     param([string]$Text, [int]$HoldMs = 40)
-    $map = @{
-        ' ' = 'spc'; '-' = 'minus'; '.' = 'dot'; ',' = 'comma'; '/' = 'slash';
-        '_' = 'shift+minus'; ':' = 'shift+semicolon'; '=' = 'equal';
-        '!' = 'shift+1'; '?' = 'shift+slash'; '@' = 'shift+2'
-    }
-    foreach ($ch in $Text.ToCharArray()) {
-        $s = [string]$ch
-        if ($s -cmatch '^[a-z0-9]$') { $spec = $s }
-        elseif ($s -cmatch '^[A-Z]$') { $spec = 'shift+' + $s.ToLowerInvariant() }
-        elseif ($map.ContainsKey($s)) { $spec = $map[$s] }
-        else { continue }
-        [void](Send-QmpKey -Spec $spec -HoldMs $HoldMs)
+    $keys = @(Get-QmpTextKeys $Text)
+    foreach ($spec in $keys) {
+        Assert-QmpInputReply (Send-QmpKey -Spec $spec -HoldMs $HoldMs) "type key $spec"
         Start-Sleep -Milliseconds 40
     }
 }
@@ -1688,12 +1682,6 @@ function Invoke-ScreenDump {
     if (Test-Path -LiteralPath $png) { Remove-Item -LiteralPath $png -Force }
     $tReq = [DateTime]::UtcNow
     try {
-        # Negotiate once, then screenshot.  QEMU does not accept screendump
-        # before qmp_capabilities, so the order here is load-bearing.
-        if (-not $script:qmpReady) {
-            [void](Invoke-Qmp -Command '{"execute":"qmp_capabilities"}')
-            $script:qmpReady = $true
-        }
         # The filename goes into a JSON string, so backslashes must be escaped
         # (an unescaped `D:\x-...` is exactly the "stray 'D'" QMP reports) and
         # any double quote must not terminate the string early.
@@ -1841,6 +1829,11 @@ try {
 $script:serialState = New-SerialState
     $client.NoDelay = $true
     $qmp = Wait-Port -Port $qmpPort -TimeoutSec 30 -Proc $proc
+    $qmp.NoDelay = $true
+    $script:qmpReader = [System.IO.StreamReader]::new($qmp.GetStream(), $utf8, $false, 4096, $true)
+    $greeting = ConvertFrom-Json -InputObject (Read-QmpLine -TimeoutMs 8000) -ErrorAction Stop
+    if (-not $greeting.PSObject.Properties['QMP']) { throw 'Expected a QMP greeting' }
+    Assert-QmpInputReply (Invoke-Qmp -Command '{"execute":"qmp_capabilities"}') 'capability negotiation'
     Write-Host '  connected to guest console and QMP.' -ForegroundColor Green
 
     if (-not (Wait-Console -Pattern 'kylin-x:.*[#$]' -TimeoutSec $BootTimeoutSec)) {
@@ -2303,7 +2296,7 @@ $script:serialState = New-SerialState
             continue
         }
         if ($spec.StartsWith('type=')) {
-            $text = $spec.Substring(5)
+            $text = Get-StepText $spec.Substring(5)
             Write-Host "`n=== type '$text' ===" -ForegroundColor Cyan
             Send-QmpText -Text $text
             Start-Sleep -Seconds $wait
@@ -2314,6 +2307,7 @@ $script:serialState = New-SerialState
         Write-Host "`n=== key: $spec  (then ${wait}s) ===" -ForegroundColor Cyan
         $reply = Send-QmpKey -Spec $spec
         Save-Evidence ("run-key-{0:d2}-{1}.txt" -f $i, $tag) ($reply + "`n") | Out-Null
+        Assert-QmpInputReply $reply "key $spec"
         $end = (Get-Date).AddSeconds($wait)
         while ((Get-Date) -lt $end) { Read-Available -QuietMs 500 -MaxMs 2000 }
         Get-ScreenShot -Name ("{0:d2}-after-key-{1}" -f $i, $tag) | Out-Null
@@ -2582,6 +2576,7 @@ $script:serialState = New-SerialState
     if ($proc) { $proc.WaitForExit(5000) | Out-Null }
     if ($client) { $client.Close() }
     if ($qmp) { $qmp.Close() }
+    if ($script:qmpReader) { $script:qmpReader.Dispose() }
     $script:logRaw.Close()
     Write-Host "  console transcript : $consoleLog"
     Write-Host "  evidence directory : $OutDir"

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "reviewed_on": "2026-11-28",
+  "expires_on": "2026-12-28",
+  "apps": [
+    {
+      "app_id": "org.gimp.GIMP",
+      "name": "GNU Image Manipulation Program",
+      "arm64": true,
+      "method": "website",
+      "website": "https://gimp.org/",
+      "cached_on": ""
+    }
+  ]
+}

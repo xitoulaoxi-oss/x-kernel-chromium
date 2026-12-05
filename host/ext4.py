@@ -31,6 +31,7 @@ S_IFLNK = 0o120000
 INCOMPAT_64BIT = 0x80
 INCOMPAT_EXTENTS = 0x40
 INCOMPAT_FILETYPE = 0x2
+EXTENT_INIT_MAX = 0x8000
 RO_COMPAT_HUGE_FILE = 0x8
 RO_COMPAT_EXTRA_ISIZE = 0x20
 
@@ -320,8 +321,8 @@ class Ext4:
         return ino
 
     # ------------------------------------------------------------ block mapping
-    def _extent_blocks(self, i_block: bytes) -> list[int]:
-        """Walk an ext4 extent tree rooted in i_block (60 bytes).
+    def _extent_blocks(self, i_block: bytes, size: int) -> list[int]:
+        """Map logical blocks in an ext4 extent tree, with holes marked as 0.
 
         ON-DISK LAYOUT. The two entry kinds are 12 bytes each but are NOT the
         same field order -- mixing them up silently yields absurd block numbers:
@@ -336,7 +337,7 @@ class Ext4:
 
             struct ext4_extent {                 // 12 bytes, only at depth 0
                 __le32 ee_block;
-                __le16 ee_len;                   // 0x8000 = unwritten
+                __le16 ee_len;                   // > 0x8000 denotes unwritten
                 __le16 ee_start_hi;              // hi BEFORE lo
                 __le32 ee_start_lo;
             };                                   //  -> struct "<IHHI"
@@ -348,7 +349,9 @@ class Ext4:
                 __le16 ei_unused;
             };                                   //  -> struct "<IIHH"
         """
-        out: list[int] = []
+        block_size = self.sb.block_size
+        blocks = (size + block_size - 1) // block_size
+        out = [0] * blocks
 
         def walk(node: bytes, depth: int):
             magic, entries, _max_entries, node_depth, _gen = struct.unpack_from("<HHHHI", node, 0)
@@ -361,12 +364,12 @@ class Ext4:
                 if o + 12 > len(node):
                     break
                 if depth == 0:
-                    _ee_block, ee_len, ee_start_hi, ee_start_lo = struct.unpack_from("<IHHI", node, o)
-                    length = ee_len & 0x7FFF
-                    if length == 0:
+                    logical, ee_len, ee_start_hi, ee_start_lo = struct.unpack_from("<IHHI", node, o)
+                    if not 0 < ee_len <= EXTENT_INIT_MAX or logical >= blocks:
                         continue
+                    length = min(ee_len, blocks - logical)
                     start = (ee_start_hi << 32) | ee_start_lo
-                    out.extend(range(start, start + length))
+                    out[logical : logical + length] = range(start, start + length)
                 else:
                     _ei_block, leaf_lo, leaf_hi, _unused = struct.unpack_from("<IIHH", node, o)
                     child = (leaf_hi << 32) | leaf_lo
@@ -417,7 +420,7 @@ class Ext4:
 
     def file_blocks(self, ino: Inode) -> list[int]:
         if ino.flags & 0x80000 or (self.sb.has_extents and ino.i_block[:2] == b"\x0a\xf3"):
-            return self._extent_blocks(ino.i_block)
+            return self._extent_blocks(ino.i_block, ino.size)
         return self._classic_blocks(ino.i_block, ino.size)
 
     # ------------------------------------------------------------------- data

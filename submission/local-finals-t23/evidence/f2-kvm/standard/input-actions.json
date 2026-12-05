@@ -1,0 +1,35 @@
+[
+  {
+    "selector": "#run",
+    "estimated_screen_xy": [
+      166,
+      364
+    ],
+    "observed_client_xy": [
+      156,
+      195
+    ]
+  },
+  {
+    "selector": "#kb",
+    "estimated_screen_xy": [
+      230,
+      530
+    ],
+    "observed_client_xy": [
+      220,
+      361
+    ]
+  },
+  {
+    "selector": "#nav",
+    "estimated_screen_xy": [
+      224,
+      686
+    ],
+    "observed_client_xy": [
+      214,
+      517
+    ]
+  }
+]

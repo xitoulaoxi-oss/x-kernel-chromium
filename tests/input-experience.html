@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Chromium input probe</title>
+<style>
+  body { font: 20px system-ui; margin: 0; min-height: 2600px; background: linear-gradient(#e6efff, #cce6ee); }
+  main { position: fixed; inset: 12px; }
+  #text { width: 60%; font: inherit; }
+  #echo { display: block; min-height: 28px; }
+  #targets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 16px; }
+  button, #handle, #drop { border: 2px solid #26527c; background: #fff; min-height: 52px; font: inherit; }
+  #drag { display: flex; gap: 25%; margin-top: 25px; }
+  #handle, #drop { width: 28%; display: grid; place-items: center; user-select: none; }
+</style>
+<main>
+  <h1>Chromium input probe</h1>
+  <label for="text">Keyboard input</label>
+  <input id="text" autocomplete="off" spellcheck="false">
+  <output id="echo" aria-live="off"></output>
+  <div id="targets"><button id="left">Left</button><button id="center">Center</button><button id="right">Right</button></div>
+  <div id="drag"><div id="handle">Drag from here</div><div id="drop">Release here</div></div>
+</main>
+<script>
+  const field = document.querySelector('#text');
+  const echo = document.querySelector('#echo');
+  const records = [];
+  let origin = null;
+  let drag = null;
+  let keydown = null;
+  let traceFirstKey = false;
+  const publish = record => {
+    records.push(record);
+    if (window.reportInput) window.reportInput(JSON.stringify(record));
+  };
+  const point = e => ({ x: e.screenX, y: e.screenY, client_x: e.clientX, client_y: e.clientY });
+  function locate(e) {
+    if (e.isTrusted) origin = [e.screenX - e.clientX, e.screenY - e.clientY];
+  }
+  addEventListener('mousemove', locate);
+  addEventListener('mousedown', locate);
+  field.addEventListener('keydown', e => {
+    if (e.isTrusted && !e.repeat) {
+      keydown = { key: e.key, at: e.timeStamp, handled: performance.now() };
+      if (traceFirstKey && e.key === 'a') performance.mark('xk-first-keydown');
+    }
+  });
+  field.addEventListener('input', e => {
+    if (!e.isTrusted) return;
+    const down = keydown;
+    keydown = null;
+    const inputHandled = performance.now();
+    const traceThisKey = traceFirstKey && down?.key === 'a';
+    if (traceThisKey) {
+      traceFirstKey = false;
+      performance.mark('xk-first-input');
+    }
+    echo.textContent = field.value;
+    const value = field.value;
+    const inputTime = performance.now();
+    requestAnimationFrame(() => {
+      const raf = performance.now();
+      if (traceThisKey) performance.mark('xk-first-raf');
+      publish({ type: 'echo', value, keydown: down, input_handled_ms: inputHandled,
+                raf_clock_ms: raf, event_to_raf_ms: raf - inputTime });
+    });
+  });
+  addEventListener('click', e => {
+    if (e.isTrusted) publish({ type: 'click', target: e.target.id, ...point(e) });
+  });
+  addEventListener('wheel', e => {
+    if (e.isTrusted) publish({ type: 'wheel', dx: e.deltaX, dy: e.deltaY, delta_mode: e.deltaMode, ...point(e) });
+  }, {passive: true});
+  addEventListener('mousedown', e => {
+    if (e.isTrusted && e.button === 0 && e.target.id === 'handle') drag = { from: point(e), moves: 0 };
+  });
+  addEventListener('mousemove', e => {
+    if (e.isTrusted && drag && (e.buttons & 1)) drag.moves++;
+  });
+  addEventListener('mouseup', e => {
+    if (e.isTrusted && drag && e.button === 0) {
+      publish({ type: 'drag', ...drag, target: e.target.id, to: point(e) });
+      drag = null;
+    }
+  });
+  window.inputProbe = {
+    records,
+    traceFirstKey() { traceFirstKey = true; return true; },
+    layout() {
+      const rects = {};
+      for (const id of ['text', 'left', 'center', 'right', 'handle', 'drop']) {
+        const r = document.getElementById(id).getBoundingClientRect();
+        rects[id] = {left: r.left, top: r.top, width: r.width, height: r.height};
+      }
+      return {origin, rects, scroll_y: scrollY, value: field.value, focused: document.activeElement.id,
+              clock_ms: performance.now(),
+              dpr: devicePixelRatio, inner: [innerWidth, innerHeight], outer: [outerWidth, outerHeight],
+              window: [screenX, screenY], screen: [screen.width, screen.height]};
+    }
+  };
+</script>

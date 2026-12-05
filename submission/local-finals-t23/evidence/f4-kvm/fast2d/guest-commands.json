@@ -1,0 +1,509 @@
+[
+  {
+    "direction": "tx",
+    "text": "wget -q -O /tmp/xk-f2-tail-gpuoff3.sh http://10.0.2.2:39469/f2-tail-gpuoff3.sh",
+    "seq": 1,
+    "at_utc": "2026-11-27T20:58:58.214994+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 1,
+    "at_utc": "2026-11-27T20:58:58.263650+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "wget -q -O /tmp/xk-xknewwindow http://10.0.2.2:39469/xknewwindow",
+    "seq": 2,
+    "at_utc": "2026-11-27T20:58:58.263680+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 2,
+    "at_utc": "2026-11-27T20:58:58.316481+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "chmod +x /tmp/xk-xknewwindow",
+    "seq": 3,
+    "at_utc": "2026-11-27T20:58:58.316514+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 3,
+    "at_utc": "2026-11-27T20:58:58.349716+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "printf '#!/bin/sh\\nexec nc -w 20 127.0.0.1 9222\\n' >/tmp/xk-f2-relay.sh && chmod +x /tmp/xk-f2-relay.sh && (setsid nc -lk -p 9223 -e /tmp/xk-f2-relay.sh </dev/null >/tmp/xk-f2-relay.log 2>&1 &)",
+    "seq": 4,
+    "at_utc": "2026-11-27T20:58:58.349744+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 4,
+    "at_utc": "2026-11-27T20:58:58.391975+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "sh /tmp/xk-f2-tail-gpuoff3.sh",
+    "seq": 5,
+    "at_utc": "2026-11-27T20:58:58.424183+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 5,
+    "at_utc": "2026-11-27T20:59:11.963862+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "echo T25_CHROMIUM_\"BEGIN\"; cat /tmp/w.log; echo T25_CHROMIUM_\"END\"; echo T25_KERNEL_\"BEGIN\"; dmesg 2>&1; echo T25_KERNEL_\"END\"",
+    "seq": 6,
+    "at_utc": "2026-11-27T20:59:12.009838+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 6,
+    "at_utc": "2026-11-27T20:59:12.131891+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "DISPLAY=:0 XAUTHORITY=/run/x11/auth xset s off -dpms",
+    "seq": 7,
+    "at_utc": "2026-11-27T20:59:12.310542+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 7,
+    "at_utc": "2026-11-27T20:59:12.353013+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 8,
+    "at_utc": "2026-11-27T20:59:12.354308+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 8,
+    "at_utc": "2026-11-27T20:59:12.525089+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 9,
+    "at_utc": "2026-11-27T21:00:12.785155+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 9,
+    "at_utc": "2026-11-27T21:00:12.964885+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 10,
+    "at_utc": "2026-11-27T21:01:12.478484+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 10,
+    "at_utc": "2026-11-27T21:01:12.636263+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 11,
+    "at_utc": "2026-11-27T21:02:12.849317+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 11,
+    "at_utc": "2026-11-27T21:02:13.010239+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 12,
+    "at_utc": "2026-11-27T21:03:12.532739+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 12,
+    "at_utc": "2026-11-27T21:03:12.683431+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 13,
+    "at_utc": "2026-11-27T21:04:12.927302+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 13,
+    "at_utc": "2026-11-27T21:04:13.067349+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 14,
+    "at_utc": "2026-11-27T21:05:12.586791+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 14,
+    "at_utc": "2026-11-27T21:05:12.726047+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 15,
+    "at_utc": "2026-11-27T21:06:12.925017+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 15,
+    "at_utc": "2026-11-27T21:06:13.092977+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 16,
+    "at_utc": "2026-11-27T21:07:12.645899+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 16,
+    "at_utc": "2026-11-27T21:07:12.812687+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 17,
+    "at_utc": "2026-11-27T21:08:13.014918+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 17,
+    "at_utc": "2026-11-27T21:08:13.187413+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 18,
+    "at_utc": "2026-11-27T21:09:12.413982+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 18,
+    "at_utc": "2026-11-27T21:09:12.596235+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 19,
+    "at_utc": "2026-11-27T21:10:12.806638+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 19,
+    "at_utc": "2026-11-27T21:10:12.941669+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 20,
+    "at_utc": "2026-11-27T21:11:12.485139+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 20,
+    "at_utc": "2026-11-27T21:11:12.673206+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 21,
+    "at_utc": "2026-11-27T21:12:12.877517+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 21,
+    "at_utc": "2026-11-27T21:12:12.987400+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 22,
+    "at_utc": "2026-11-27T21:13:12.501430+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 22,
+    "at_utc": "2026-11-27T21:13:12.677695+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 23,
+    "at_utc": "2026-11-27T21:14:12.858904+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 23,
+    "at_utc": "2026-11-27T21:14:13.007073+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 24,
+    "at_utc": "2026-11-27T21:15:12.544938+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 24,
+    "at_utc": "2026-11-27T21:15:12.723480+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 25,
+    "at_utc": "2026-11-27T21:16:12.967471+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 25,
+    "at_utc": "2026-11-27T21:16:13.134043+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 26,
+    "at_utc": "2026-11-27T21:17:12.646728+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 26,
+    "at_utc": "2026-11-27T21:17:12.818225+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 27,
+    "at_utc": "2026-11-27T21:18:13.002532+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 27,
+    "at_utc": "2026-11-27T21:18:13.110777+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 28,
+    "at_utc": "2026-11-27T21:19:12.609689+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 28,
+    "at_utc": "2026-11-27T21:19:12.777149+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 29,
+    "at_utc": "2026-11-27T21:20:12.627056+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 29,
+    "at_utc": "2026-11-27T21:20:12.819425+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 30,
+    "at_utc": "2026-11-27T21:21:12.630385+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 30,
+    "at_utc": "2026-11-27T21:21:12.802638+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 31,
+    "at_utc": "2026-11-27T21:22:12.662835+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 31,
+    "at_utc": "2026-11-27T21:22:12.840954+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 32,
+    "at_utc": "2026-11-27T21:23:12.393041+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 32,
+    "at_utc": "2026-11-27T21:23:12.562245+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 33,
+    "at_utc": "2026-11-27T21:24:12.378335+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 33,
+    "at_utc": "2026-11-27T21:24:12.545591+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 34,
+    "at_utc": "2026-11-27T21:25:12.400728+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 34,
+    "at_utc": "2026-11-27T21:25:12.541234+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 35,
+    "at_utc": "2026-11-27T21:26:12.659089+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 35,
+    "at_utc": "2026-11-27T21:26:12.800165+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 36,
+    "at_utc": "2026-11-27T21:27:12.388170+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 36,
+    "at_utc": "2026-11-27T21:27:12.565020+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 37,
+    "at_utc": "2026-11-27T21:28:12.399876+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 37,
+    "at_utc": "2026-11-27T21:28:12.553732+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "export DISPLAY=:0 XAUTHORITY=/run/x11/auth; wins=$(xprop -root _NET_CLIENT_LIST | grep -o '0x[0-9a-f]*' | wc -l); x=$(ps w | grep -c '[X]org'); j=$(ps w | grep -c '[j]wm'); c=$(ps w | grep -c '[c]hromium'); m=$(free -m | awk '/Mem:/{print $3}'); echo T25_HB \"$wins $x $j $c $m $(awk '{print $22}' /proc/179/stat)\"; cat /proc/uptime; xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW",
+    "seq": 38,
+    "at_utc": "2026-11-27T21:29:12.389005+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 38,
+    "at_utc": "2026-11-27T21:29:12.542268+00:00",
+    "rc": 0,
+    "status": "ok"
+  },
+  {
+    "direction": "tx",
+    "text": "echo T25_CHROMIUM_\"BEGIN\"; cat /tmp/w.log; echo T25_CHROMIUM_\"END\"; echo T25_KERNEL_\"BEGIN\"; dmesg 2>&1; echo T25_KERNEL_\"END\"",
+    "seq": 39,
+    "at_utc": "2026-11-27T21:29:12.753151+00:00"
+  },
+  {
+    "direction": "rx",
+    "seq": 39,
+    "at_utc": "2026-11-27T21:29:13.094213+00:00",
+    "rc": 0,
+    "status": "ok"
+  }
+]

@@ -82,8 +82,7 @@ kernel/target/
 /artifacts/*.symtab
 
 # ---------------------------------------------------------------------------
-# Curated publication (2026-11-14): keep code, kernel and the T22 delivery
-# core; keep working logs, task books and re-creatable evidence local.
+# Source publication: keep working logs, task books and re-creatable evidence local.
 # ---------------------------------------------------------------------------
 *.log
 *.stdout.txt
@@ -92,11 +91,7 @@ kernel/target/
 /artifacts/
 /evidence/
 
-/submission/local-finals-t20/
-/submission/local-finals-t22/measure/
-/submission/local-finals-t22/evidence/
-/submission/local-finals-t22/media/
-/submission/local-finals-t22/diagnostics/
+/submission/local-finals-t23/kernel/*.bin
 
 /docs/20261111/
 /docs/FINALS_LOCAL_TASKBOOK.md

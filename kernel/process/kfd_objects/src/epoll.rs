@@ -668,6 +668,11 @@ impl Epoll {
         let mut registrations = PollRegistrations::new();
         {
             let mut poll_context = registrations.context(&context);
+            if !allow_restore {
+                // Preserve the restored waiter through another deferred wake
+                // while suppressing duplicate edge-triggered events.
+                poll_context.retain_registrations();
+            }
             interest
                 .register_poll(&file, &mut poll_context, registered_events)
                 .map_err(map_register_error)?;
@@ -685,8 +690,8 @@ impl Epoll {
             interest_waker.finish_register(current, queue_current_events, queue_registered_wake);
         // One-shot sources detach the waiter when they wake during defer. ET
         // rearm intentionally ignores that wake as a readiness edge, but must
-        // restore a live registration once. A second deferred wake (test
-        // files that wake on every register) stops here to avoid a loop.
+        // restore a live registration once. The restored registrations
+        // survive wakes until replaced or released by their owner.
         if needs_restore && allow_restore {
             return self.register_waker_only_inner(
                 interest,

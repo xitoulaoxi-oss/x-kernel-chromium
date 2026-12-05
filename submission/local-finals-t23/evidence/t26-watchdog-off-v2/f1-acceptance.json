@@ -1,0 +1,90 @@
+{
+  "run_id": "t23-kvm-fast-2d-20261201T122953Z-7ebc6944",
+  "verdict": "PASS",
+  "runner_rc": 0,
+  "checks": {
+    "fresh_sample": true,
+    "t22_profile": true,
+    "page_and_renderer": true,
+    "screenshot": true,
+    "metrics": true,
+    "pss": true,
+    "r55_memory": true,
+    "shutdown": true,
+    "accelerator": true,
+    "launch_mode": true,
+    "assets_after": true
+  },
+  "metrics": {
+    "first_frame_s": 6.24,
+    "page_load_ms": 449.8,
+    "renderer_create_s": 5.642,
+    "peak_pss_kb": 401279
+  },
+  "runner_reasons": [],
+  "memory_gate": {
+    "valid": true,
+    "reasons": [],
+    "samples": 127,
+    "first": 1796128193.0,
+    "last": 1796128322.0,
+    "max_gap_s": 2.0,
+    "peak_used_bytes": 1113706496.0,
+    "start": 1796128193.0,
+    "end": 1796128323.0,
+    "memreport": null,
+    "bytes": 9565
+  },
+  "shutdown": {
+    "qmp_quit": true,
+    "qmp_quit_sent": true,
+    "qmp_quit_ack": true,
+    "query_kvm": {
+      "enabled": true,
+      "present": true
+    },
+    "accelerator_verified": true,
+    "shutdown_s": 0.066,
+    "within_5s": true,
+    "exit_code": 0,
+    "status_before_quit": {
+      "status": "running",
+      "running": true
+    },
+    "qmp_events": [
+      {
+        "timestamp": {
+          "seconds": 1796128324,
+          "microseconds": 60677
+        },
+        "event": "SHUTDOWN",
+        "data": {
+          "guest": false,
+          "reason": "host-qmp-quit"
+        }
+      }
+    ]
+  },
+  "startup_signature": {
+    "category": "COMPLETED",
+    "markers": {
+      "chromium_launched": true,
+      "window_poll_returned": true,
+      "cdp_started": true,
+      "cdp_facts": true,
+      "driver_finished": true
+    },
+    "window_polls": [],
+    "cdp_blocks": [],
+    "chrome_log_last": "[158:195:1201/122958.687927:ERROR:dbus/bus.cc:408] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "network_service_observed": null,
+    "ensure_connected_last": false,
+    "chromium_segfault_pids": []
+  },
+  "observed_launch_mode": "fast-2d",
+  "asset_sha256": {
+    "kernel": "7fd6cd1d0525626721d08ea50384cde3636b4e2d69ecb865d46c99a2eb568146",
+    "disk": "ef542a4fbadc5ef24b6e4d9868b5995e5a9e11a88901e10a9b6eb3b0c0934101",
+    "page": "831cf28f3748940b450d1da325aa39a2dcaea2fee15b0532bf4111144d176b38"
+  }
+}

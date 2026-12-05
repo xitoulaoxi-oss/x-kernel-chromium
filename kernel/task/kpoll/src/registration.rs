@@ -71,7 +71,7 @@ impl PollRegistration {
     ///
     /// Returns `true` when cancellation removed a queued waiter. A `false`
     /// result means the source was dropped or had already detached the waiter
-    /// for wake-up, in which case one late wake may still occur.
+    /// for wake-up. A notification already in progress may still occur.
     pub fn cancel(mut self) -> bool {
         self.unregister()
     }
@@ -110,6 +110,7 @@ impl PollRegistrations {
         PollContext {
             waker: context.waker(),
             registrations: &mut self.registrations,
+            retain: false,
         }
     }
 
@@ -142,6 +143,7 @@ impl Default for PollRegistrations {
 pub struct PollContext<'a> {
     waker: &'a Waker,
     registrations: &'a mut RegistrationList,
+    retain: bool,
 }
 
 impl Drop for PollContext<'_> {
@@ -152,6 +154,13 @@ impl Drop for PollContext<'_> {
 }
 
 impl PollContext<'_> {
+    /// Keeps this round's subscriptions live across source wakes until the
+    /// registration owner is cleared or dropped. Use for a bounded rearm
+    /// that must keep a subscription after a wake during registration.
+    pub fn retain_registrations(&mut self) {
+        self.retain = true;
+    }
+
     /// Registers against a captured source without retaining it across the wait.
     ///
     /// An expired source succeeds without allocating or cloning the waker. It
@@ -180,7 +189,11 @@ impl PollContext<'_> {
         self.registrations
             .try_reserve(1)
             .map_err(|_| PollRegisterError::NoMemory)?;
-        let registration = source.register(self.waker)?;
+        let registration = if self.retain {
+            source.register_retained(self.waker)?
+        } else {
+            source.register(self.waker)?
+        };
         self.registrations.push(registration);
         Ok(())
     }

@@ -364,6 +364,36 @@ fn layout_plan_keeps_interpreter_outside_main_image() {
 }
 
 #[def_test]
+#[cfg(target_arch = "aarch64")]
+fn layout_plan_accepts_high_arm64_load_segment() {
+    let mut segments = basic_segments().to_vec();
+    segments.push(TestSegment {
+        flags: 6,
+        offset: 0,
+        virtual_address: 0x48e2_0000,
+        file_size: 0,
+        memory_size: 0x1000,
+        alignment: 0x10000,
+    });
+    let executable_data = test_elf(3, current_machine(), 0x100, &segments);
+    let executable = parse_image(&executable_data).expect("large ARM64 executable must be valid");
+    let interpreter_data = test_elf(3, current_machine(), 0x100, &basic_segments());
+    let interpreter = parse_image(&interpreter_data).expect("interpreter must be valid");
+
+    let plan = ExecLayoutPlan::new(&executable, Some(&interpreter))
+        .expect("large ARM64 executable and interpreter must fit below the heap");
+    let main_range = executable
+        .load_range(plan.executable_bias())
+        .expect("planned main image range");
+    let interpreter_range = interpreter
+        .load_range(plan.interpreter_bias().expect("planned interpreter bias"))
+        .expect("planned interpreter range");
+    assert!(main_range.end > 0x4000_0000);
+    assert!(main_range.end <= interpreter_range.start);
+    assert!(interpreter_range.end <= kaddr_layout::USER_HEAP_BASE);
+}
+
+#[def_test]
 fn layout_plan_aligns_position_independent_bias() {
     let segments = [TestSegment {
         flags: 5,

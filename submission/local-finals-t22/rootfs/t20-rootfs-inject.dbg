@@ -1,9 +1,0 @@
-mkdir /usr/share/kiosk/official
-rm /usr/share/kiosk/official/index.html
-write index.html /usr/share/kiosk/official/index.html
-rm /usr/share/kiosk/official/interaction.html
-write interaction.html /usr/share/kiosk/official/interaction.html
-rm /usr/share/kiosk/official/layout.html
-write layout.html /usr/share/kiosk/official/layout.html
-rm /etc/kiosk/url
-write kiosk-url /etc/kiosk/url

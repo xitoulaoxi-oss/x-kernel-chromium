@@ -26,12 +26,12 @@ def run_case(out,hold):
     thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     direct={}
     try:
-        direct=fixture.page_probe.probe(f'http://127.0.0.1:{server.server_port}','file:///index.html','js',timeout=3)
+        direct=fixture.page_probe.probe(f'http://127.0.0.1:{server.server_port}',fixture.FIXTURE_URL,'js',timeout=3)
         command=f"printf '#!/bin/sh\\nexec nc -w 20 10.0.2.2 {server.server_port}\\n' > /tmp/xk-cdp-forward.sh; echo MOCK_BACKEND_READY"
         args=['powershell','-NoProfile','-ExecutionPolicy','Bypass','-File',str(ROOT/'host/xkwin.ps1'),
               '-EnableGuestCdp','-Kernel','artifacts/kernel-procfs.bin',
               '-Disk',r'D:\x-kernel-dsh-bridge\delivered\agentos-disk.img',
-              '-Command',command,'-PageProbeMode','js','-ExpectedPageUrl','file:///index.html',
+              '-Command',command,'-PageProbeMode','js','-ExpectedPageUrl',fixture.FIXTURE_URL,
               '-CommandTimeoutSec','30','-AfterScriptWait','0','-OutDir',str(out)]
         with (out/'driver.log').open('wb') as log:
             result=subprocess.run(args,cwd=ROOT,stdout=log,stderr=log,timeout=90)

@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "browser_pids": [
+    174
+  ],
+  "renderer_pids": [
+    1617,
+    276
+  ],
+  "browser_uuid": "7fe6c7a5-6e63-4c2c-862d-4b0135fe54e6",
+  "process_info": [
+    {
+      "type": "browser",
+      "id": 174,
+      "cpuTime": 0
+    },
+    {
+      "type": "renderer",
+      "id": 1617,
+      "cpuTime": 0
+    },
+    {
+      "type": "renderer",
+      "id": 276,
+      "cpuTime": 0
+    },
+    {
+      "type": "network.mojom.NetworkService",
+      "id": 247,
+      "cpuTime": 0
+    },
+    {
+      "type": "storage.mojom.StorageService",
+      "id": 253,
+      "cpuTime": 0
+    },
+    {
+      "type": "GPU",
+      "id": 344,
+      "cpuTime": 0
+    }
+  ]
+}

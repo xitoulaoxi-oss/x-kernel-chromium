@@ -1,0 +1,137 @@
+{
+  "result": "PASS",
+  "run_directory": "/tmp/xk-t26-runs/finals-fast2d/t23-kvm-fast-2d-20261128T043318Z-7f63eb84",
+  "console_log": "/tmp/xk-t26-runs/finals-fast2d/t23-kvm-fast-2d-20261128T043318Z-7f63eb84/measure/probes/t23-kvm-fast-2d-20261128T043318Z-7f63eb84/console.log",
+  "acceptance": {
+    "run_id": "t23-kvm-fast-2d-20261128T043318Z-7f63eb84",
+    "verdict": "PASS",
+    "runner_rc": 0,
+    "checks": {
+      "fresh_sample": true,
+      "t22_profile": true,
+      "page_and_renderer": true,
+      "screenshot": true,
+      "metrics": true,
+      "pss": true,
+      "r55_memory": true,
+      "shutdown": true,
+      "accelerator": true,
+      "launch_mode": true,
+      "assets_after": true
+    },
+    "metrics": {
+      "first_frame_s": 10.235,
+      "page_load_ms": 1122.1,
+      "renderer_create_s": 9.751,
+      "peak_pss_kb": 401355
+    },
+    "runner_reasons": [],
+    "memory_gate": {
+      "valid": true,
+      "reasons": [],
+      "samples": 125,
+      "first": 1795840398.0,
+      "last": 1795840527.0,
+      "max_gap_s": 2.0,
+      "peak_used_bytes": 1118081024.0,
+      "start": 1795840398.0,
+      "end": 1795840528.0,
+      "memreport": null,
+      "bytes": 9410
+    },
+    "shutdown": {
+      "qmp_quit": true,
+      "qmp_quit_sent": true,
+      "qmp_quit_ack": true,
+      "query_kvm": {
+        "enabled": true,
+        "present": true
+      },
+      "accelerator_verified": true,
+      "shutdown_s": 0.066,
+      "within_5s": true,
+      "exit_code": 0,
+      "status_before_quit": {
+        "status": "running",
+        "running": true
+      },
+      "qmp_events": [
+        {
+          "timestamp": {
+            "seconds": 1795840529,
+            "microseconds": 491700
+          },
+          "event": "SHUTDOWN",
+          "data": {
+            "guest": false,
+            "reason": "host-qmp-quit"
+          }
+        }
+      ]
+    },
+    "startup_signature": {
+      "category": "COMPLETED",
+      "markers": {
+        "chromium_launched": true,
+        "window_poll_returned": true,
+        "cdp_started": true,
+        "cdp_facts": true,
+        "driver_finished": true
+      },
+      "window_polls": [],
+      "cdp_blocks": [],
+      "chrome_log_last": "[188:233:1128/043326.248459:ERROR:dbus/bus.cc:408] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+      "network_service_observed": null,
+      "ensure_connected_last": false,
+      "chromium_segfault_pids": []
+    },
+    "observed_launch_mode": "fast-2d",
+    "asset_sha256": {
+      "kernel": "2010954435a89490579fd81654a49a8682ff75394e340ac96f889eb201e3befc",
+      "disk": "ef542a4fbadc5ef24b6e4d9868b5995e5a9e11a88901e10a9b6eb3b0c0934101",
+      "page": "831cf28f3748940b450d1da325aa39a2dcaea2fee15b0532bf4111144d176b38"
+    }
+  },
+  "checks_passed": 11,
+  "checks_total": 11,
+  "pss_round_count": 6,
+  "pss_rounds": [
+    "PSS_ROUND round=1 members=12 incomplete=0 total_pss_kb=401355 peak_kb=401355 list= 142:jwm:st6363875:rss11788:pss11666 188:chromium:st6363958:rss140936:pss139777 213:chrome_crashpad:st6364066:rss1304:pss1300 218:chrome_crashpad:st6364068:rss1156:pss1152 222:chromium:st6364071:rss31204:pss15896 223:chromium:st6364072:rss31204:pss8218 266:chromium:st6364208:rss49156:pss28805 268:chromium:st6364211:rss40572:pss40447 276:chromium:st6364220:rss36632:pss13736 305:chromium:st6364264:rss76984:pss52564 350:chromium:st6364380:rss61956:pss38758 68:Xorg:st6363564:rss52060:pss49036",
+    "PSS_ROUND round=2 members=11 incomplete=0 total_pss_kb=371266 peak_kb=401355 list= 142:jwm:st6363875:rss11788:pss11666 188:chromium:st6363958:rss141308:pss140508 213:chrome_crashpad:st6364066:rss1304:pss1300 218:chrome_crashpad:st6364068:rss1156:pss1152 222:chromium:st6364071:rss31204:pss15896 223:chromium:st6364072:rss31212:pss10769 266:chromium:st6364208:rss48564:pss28559 268:chromium:st6364211:rss40764:pss40640 276:chromium:st6364220:rss36656:pss16290 305:chromium:st6364264:rss77000:pss55450 68:Xorg:st6363564:rss52060:pss49036",
+    "PSS_ROUND round=3 members=11 incomplete=0 total_pss_kb=371266 peak_kb=401355 list= 142:jwm:st6363875:rss11788:pss11666 188:chromium:st6363958:rss141308:pss140508 213:chrome_crashpad:st6364066:rss1304:pss1300 218:chrome_crashpad:st6364068:rss1156:pss1152 222:chromium:st6364071:rss31204:pss15896 223:chromium:st6364072:rss31212:pss10769 266:chromium:st6364208:rss48564:pss28559 268:chromium:st6364211:rss40764:pss40640 276:chromium:st6364220:rss36656:pss16290 305:chromium:st6364264:rss77000:pss55450 68:Xorg:st6363564:rss52060:pss49036",
+    "PSS_ROUND round=4 members=11 incomplete=0 total_pss_kb=370270 peak_kb=401355 list= 142:jwm:st6363875:rss11788:pss11666 188:chromium:st6363958:rss140680:pss139880 213:chrome_crashpad:st6364066:rss1304:pss1300 218:chrome_crashpad:st6364068:rss1156:pss1152 222:chromium:st6364071:rss31204:pss15904 223:chromium:st6364072:rss31212:pss10774 266:chromium:st6364208:rss48360:pss28363 268:chromium:st6364211:rss40692:pss40568 276:chromium:st6364220:rss36532:pss16175 305:chromium:st6364264:rss77000:pss55452 68:Xorg:st6363564:rss52060:pss49036",
+    "PSS_ROUND round=5 members=11 incomplete=0 total_pss_kb=370290 peak_kb=401355 list= 142:jwm:st6363875:rss11788:pss11666 188:chromium:st6363958:rss140676:pss139876 213:chrome_crashpad:st6364066:rss1304:pss1300 218:chrome_crashpad:st6364068:rss1156:pss1152 222:chromium:st6364071:rss31204:pss15904 223:chromium:st6364072:rss31212:pss10774 266:chromium:st6364208:rss48360:pss28363 268:chromium:st6364211:rss40692:pss40568 276:chromium:st6364220:rss36532:pss16175 305:chromium:st6364264:rss77024:pss55476 68:Xorg:st6363564:rss52060:pss49036",
+    "PSS_ROUND round=6 members=11 incomplete=0 total_pss_kb=370278 peak_kb=401355 list= 142:jwm:st6363875:rss11788:pss11666 188:chromium:st6363958:rss140676:pss139876 213:chrome_crashpad:st6364066:rss1304:pss1300 218:chrome_crashpad:st6364068:rss1156:pss1152 222:chromium:st6364071:rss31204:pss15904 223:chromium:st6364072:rss31212:pss10774 266:chromium:st6364208:rss48360:pss28363 268:chromium:st6364211:rss40692:pss40568 276:chromium:st6364220:rss36520:pss16163 305:chromium:st6364264:rss77024:pss55476 68:Xorg:st6363564:rss52060:pss49036"
+  ],
+  "pss_all_rounds_complete": true,
+  "smaps_rollup_pss_present": true,
+  "baseline_smoke": {
+    "first_frame_s": 9.358,
+    "page_load_ms": 532.3,
+    "renderer_create_s": 8.908,
+    "peak_pss_kb": 401579,
+    "source": "archived Kylin t25-smoke acceptance.json (11/11 PASS)"
+  },
+  "delta_vs_baseline_smoke": {
+    "first_frame_s": 0.8769999999999989,
+    "page_load_ms": 589.8,
+    "renderer_create_s": 0.843,
+    "peak_pss_kb": -224
+  },
+  "baseline_formal_t25_fast2d_median": {
+    "first_frame_s": 7.57,
+    "page_load_ms": 487.0,
+    "renderer_create_s": 7.183,
+    "peak_pss_kb": 401571
+  },
+  "delta_vs_formal_median": {
+    "first_frame_s": 2.664999999999999,
+    "page_load_ms": 635.0999999999999,
+    "renderer_create_s": 2.5679999999999996,
+    "peak_pss_kb": -216
+  },
+  "kernel_sha256": "2010954435a89490579fd81654a49a8682ff75394e340ac96f889eb201e3befc",
+  "disk_sha256": "ef542a4fbadc5ef24b6e4d9868b5995e5a9e11a88901e10a9b6eb3b0c0934101",
+  "disk_used_read_only": true,
+  "temporary_package": "/tmp/xk-t26-bench/finals-fast2d"
+}

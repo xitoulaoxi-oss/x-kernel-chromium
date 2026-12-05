@@ -1,93 +1,142 @@
 # x-kernel Chromium Runtime
 
-在 AArch64 QEMU（纯 TCG）上运行 x-kernel、Xorg、JWM 与 Chromium 的完整运行时与性能工程仓库。
+面向 AArch64 平台运行 x-kernel、Xorg、JWM 与 Chromium 的系统构建、跨层优化与自动化评测仓库，支持 ARM64 Linux（KVM / TCG）与 Windows / Linux x86_64（QEMU TCG）。
 
-本仓库包含：x-kernel 内核源码与构建切片、客机/宿主观测工具链、官方测试页、T22 交付包（**永久回退基准**）及其实测证据摘要。
+当前正式跑分使用 **T26 Watchdog Off v2**，保留 Crashpad 与 ext4 日志缓冲分配回退。麒麟 ARM64 KVM 上完整验收 7/7，每轮 11/11。[当前交付说明](submission/README.md) · [验收数据](submission/local-finals-t23/evidence/t26-watchdog-off-v2/comparison.json)。
 
-- 项目概论与得分点拆解：[OVERVIEW-20261111.md](OVERVIEW-20261111.md)
-- 构建说明：[docs/building.md](docs/building.md)
-- 性能口径与限制：[docs/performance.md](docs/performance.md)
-- 运行与验收：[tests/USAGE.md](tests/USAGE.md)
-- 历史验证证据：[evidence/README.md](evidence/README.md)
+## 仓库根目录目录
 
-## 当前状态（2026-11-14）
+| 路径 | 内容与用途 |
+| --- | --- |
+| `kernel/` | x-kernel Rust 内核源码、KVM/TCG 平台适配与调度/虚拟内存/IPC 模块 |
+| `build/` | 内核构建配置与启动链驱动脚本（含 `standard/` 优化脚本与 `Fast2D` 脚本） |
+| `guest/` | 客机 Xorg、JWM、输入初始化与 CDP 观测探针 |
+| `host/` | 宿主启动调度器（`t23_linux_host.py`、`mode_staging.py`）、QMP 采集与门校验 |
+| `pages/` | 指定评测 HTML 页面 |
+| `tests/` | F2 功能门禁、F4 30 分钟长稳、交互体验回归与一键交付验收套件 |
+| `submission/` | T26 跑分源码、正式评测页、补丁与验收证据 |
+| `patches/` | 上游社区补丁存档与状态记录 |
+| `rootfs/` | 客机根文件系统构建脚本与基础配置 |
+| `docs/` | 构建指南、性能指标、Linux/KVM 使用说明与实验总结 |
+| `evidence/` | 历史阶段性实测证据归档 |
+| [OVERVIEW-20261111.md](OVERVIEW-20261111.md) | 项目技术路线、各阶段实验演进与全量实测汇总 |
 
-| 项 | 状态 |
-|---|---|
-| 功能链路 | X11 + JWM + Chromium 在 QEMU 内启动并加载官方页；窗口、输入、CDP 取证可用 |
-| 永久回退基准 | `submission/local-finals-t22`（2026-11-13 起，`PERMANENT_BASELINE`） |
-| T22 验收 | 严格合格线 6/6 PASS；见 `submission/local-finals-t22/T22-ACCEPTANCE.json` |
-| T22 vs T20（同机 5+5 交错） | 首帧 **+13.41%**、页面 **+6.62%**、renderer **+5.66%**、首绘 **+7.02%**、PSS 持平 |
-| 冷启动稳定性 | **未闭合**：20 次冷启动仅 10 次取得完整样本，启动停滞根因仍在定位 |
-| 官方 before/after | T22 上未重测；不宣称官方得分、名次、资格线或 15% 档 |
+## T23 历史基准摘要
 
-性能数字只代表上述批次的本机实测，不构成对评测环境的承诺。失败场次全部保留在证据中，未做替换或补场。
-
-## T22 交付包（永久回退基准）
-
-`submission/local-finals-t22/` 由 T20 完整复制而来，**唯一代码改动**是
-`build/20261111/renderer/xk-main43.sh`：把同步的 net 预热改为后台并行
-（`x1-input` 前移 + `&` + `wait`），使字体/Chromium 页缓存预热与 Xorg/JWM 启动重叠。
-逐行差异见 `submission/local-finals-t22/T22-DRIVER-DIFF.txt`。
-
-| 资产 | 路径 | SHA-256 |
-|---|---|---|
-| 内核切片 | `submission/local-finals-t22/kernel/xk-pss-slice-12.bin` | `8e40daac8abb50cdfc50060ac0a7cf77b97cced3f17b4b4fdb320de88e4afe27` |
-| 官方页 | `submission/local-finals-t22/pages/index.html` | `831cf28f3748940b450d1da325aa39a2dcaea2fee15b0532bf4111144d176b38` |
-| 交付清单 | `submission/local-finals-t22/manifest.json` | 见文件内逐项哈希 |
-
-> **客机磁盘镜像（`disk.img`，2 GiB）不随仓库分发**，由赛题方提供；运行时通过 `-Disk <image-path>` 指定。
-> `measure/`、`evidence/`、`media/`、`diagnostics/` 为本地运行产物与截图/录像，同样不进入仓库。
-
-T20 包保留为历史基准与回退目标（manifest 哈希 `9be08aa7…adca838c` 未变）；评测指向 T22 即使用并行预热版本，指回 T20 即回到基准。
-
-## 目录
-
-| 路径 | 用途 |
-|---|---|
-| `kernel/` | x-kernel 完整源码（Rust）、平台支持与许可证 |
-| `build/` | 内核构建切片与 T22/T20 启动链脚本（`build/20261111/renderer/`） |
-| `host/`、`guest/` | 宿主验收/观测工具，客机配置与探针 |
-| `tests/`、`pages/` | 回归用例、一键入口、官方测试页 |
-| `submission/local-finals-t22/` | **永久回退基准**：启动链、内核、页面、清单与验收 |
-| `patches/`、`rootfs/` | 上游补丁与镜像配置 |
-| `docs/` | 架构、构建、性能、可观测性与限制说明 |
-| `evidence/` | 精简验收证据、失败样本与来源哈希 |
+- **稳定性与功能闭环**：内核合入 epoll 恢复注册修复，同机交错冷启动 **36/36**（同配置基线 29/36，Fisher `p=0.005667`）；F2 单会话功能链 **14/14**（双窗口、键盘、鼠标、JS、CSS）；F4 长稳 **30 分钟（1800.86 s）10/10 轮次加载零崩溃**；受控双窗口（`pos 0` / `pos 1`）键入 32/32、点击 18/18（误差 `0.0 px`）、拖拽 3/3 与滚轮交互全通过。
+- **双模式性能优化**（相对首个可运行基线 D6-001，保留全部原始失败分母）：
+  - **`Fast2D` 默认测量模式**（独立接口 `-Fast2D` / `--fast-2d`，面向指定 2D 评测页面）：页面加载改善 **+44.83%**，首帧改善 **+27.23%**。
+  - **`standard` 通用兼容模式**（不带参数直接启动）：通过启动阶段有界状态轮询替代固定等待，首帧点估改善 **+23.345%**（配对 95% CI `[22.406%, 24.363%]`），页面加载改善 **+12.036%**，renderer 创建 **+2.642%**；峰值 PSS 约 **425 MB**，整客机内存峰值 **~1.14 GB**（`< 1.5 GB`）。
+- **社区贡献与可观测性**：上游 3 个 PR 已合入 x-kernel 主线（`!1039`、`!1050`、`!1059`）；提供崩溃上下文、卡顿诊断与 V8 内存泄漏三类可复用诊断工具链。
 
 ## 快速开始
 
-依赖：Windows PowerShell 5.1、Python 3.11+、QEMU 8.0+（AArch64，纯 TCG，禁用 KVM/HVF）。
+完整 QEMU 运行环境使用独立的 T26 Watchdog Off v2 运行包。源码目录下的命令需要在相应位置提供客机镜像和当前内核，参见[交付说明](submission/README.md)。
+
+Windows PowerShell（需 Python 3.11+、Pillow 与 `qemu-system-aarch64`）：
 
 ```powershell
-# 功能与加载验收（镜像路径由赛题方提供）
-powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-finals.ps1 -Mode preflight -Disk "<image-path>" -Kernel submission/local-finals-t22/kernel/xk-pss-slice-12.bin
-powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-finals.ps1 -Mode smoke -Disk "<image-path>"
-powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-finals.ps1 -Mode load -Disk "<image-path>"
+# 默认测量模式（单独接口 -Fast2D，面向指定 2D 评测页面）
+powershell -NoProfile -ExecutionPolicy Bypass -File submission/local-finals-t23/run.ps1 -Fast2D -CheckOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File submission/local-finals-t23/run.ps1 -Fast2D
+
+# 通用兼容模式（standard）
+powershell -NoProfile -ExecutionPolicy Bypass -File submission/local-finals-t23/run.ps1 -CheckOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File submission/local-finals-t23/run.ps1
+```
+
+Linux / ARM64 KVM 与 x86_64 WSL2 TCG（详看 [docs/t23-linux-kvm.md](docs/t23-linux-kvm.md)）：
+
+```bash
+# ARM64 KVM 目标机（默认测量模式，单独接口 --fast-2d）
+python3 -B submission/local-finals-t23/host/t23_linux_host.py --accel kvm --fast-2d --check-only
+python3 -B submission/local-finals-t23/host/t23_linux_host.py --accel kvm --fast-2d
+
+# ARM64 KVM 通用兼容模式（standard）
+python3 -B submission/local-finals-t23/host/t23_linux_host.py --accel kvm --check-only
+python3 -B submission/local-finals-t23/host/t23_linux_host.py --accel kvm
+
+# x86_64 WSL2 TCG 复现
+python3 -B submission/local-finals-t23/host/t23_linux_host.py --accel tcg --gic-version 2 --fast-2d --check-only
+```
+
+### ARM64 Linux 一键拉起 QEMU 与性能测试
+
+在目标机的 `XKernel-T26-Finals` 解压目录执行。启动器在界面或跑分进程启动前读取自身允许使用的 CPU，优先选择容量更高的物理核心。容量数据缺失时用标称最高频率比较，同一优先级按 CPU 编号排序。缺少 `taskset` 或允许使用的 CPU 数不超过 vCPU 数时，沿用当前亲和性。
+
+图形启动器的「绑核」按钮在启动按钮旁。Fast2D KVM 完整跑分默认开启，Niri 与 Standard 可按需开启。使用 `--pin-cpu` 显式启用，或用 `--no-pin-cpu` 关闭。可将 `--run-cli` 换成 `--dry-run` 预览目标机选出的 CPU。
+
+启动器在执行以下两条一键命令前共用这段实现。
+
+```python
+import os
+from pathlib import Path
+import shutil
+
+
+def cpu_affinity_prefix(vcpus):
+    """Choose vcpus host CPUs from the launcher's current affinity mask."""
+    taskset = shutil.which("taskset")
+    cpu_root = Path("/sys/devices/system/cpu")
+    try:
+        allowed = sorted(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        return []
+    if not taskset or len(allowed) <= vcpus:
+        return []
+
+    def cpu_attribute(cpu, name):
+        try:
+            return (cpu_root / f"cpu{cpu}" / name).read_text().strip()
+        except OSError:
+            return ""
+
+    for metric in ("cpu_capacity", "cpufreq/cpuinfo_max_freq"):
+        values = {cpu: cpu_attribute(cpu, metric) for cpu in allowed}
+        if all(value.isdecimal() for value in values.values()):
+            allowed.sort(key=lambda cpu: (-int(values[cpu]), cpu))
+            break
+
+    cores = {}
+    siblings = []
+    for cpu in allowed:
+        core = cpu_attribute(cpu, "topology/thread_siblings_list") or str(cpu)
+        if core in cores:
+            siblings.append(cpu)
+        else:
+            cores[core] = cpu
+    selected = sorted((list(cores.values()) + siblings)[:vcpus])
+    return [taskset, "-c", ",".join(map(str, selected))]
 ```
 
 ```bash
-# WSL2 Ubuntu：从源码构建内核
-bash build/build-kernel.sh
+# 在一键拉起 QEMU 界面之前自动检测并绑定宿主 CPU
+./start-launcher.sh --run-cli --mode niri --pin-cpu
 ```
 
-T22 交付包自带启动器与验收脚本：
-
-```powershell
-cd submission/local-finals-t22
-powershell -NoProfile -ExecutionPolicy Bypass -File run.ps1
-python final_acceptance_t22.py
+```bash
+# 在一键性能测试之前自动检测并绑定宿主 CPU
+./start-launcher.sh --run-cli --mode t25 --t25-mode fast2d --t25-accel kvm --pin-cpu
 ```
 
-DOM 取证在 QEMU snapshot 内按需开启客机 CDP 并记录策略变化；禁止在可写原镜像模式使用该调整。窗口色数只作辅助判据，页面 URL、完成状态与实际检查结果必须同时满足。失败返回非零并保留日志。
+#### 宿主 GPU 档位
 
-## 边界
+Niri 的「宿主 GPU 档位」默认是「系统默认」。选择「性能」后，启动器在 QEMU 打开显卡时识别对应设备，并临时切到驱动支持的性能策略，沿用系统原有的频率上下限。退出时恢复启动前的策略。运行日志显示检测结果和实测频率。缺少调频接口或写权限时，演示仍按系统策略启动。
 
-1. 不声称官方得分、资格线、名次、15% 档或现场结论。
-2. 不声称冷启动已稳定；启动停滞根因未闭合。
-3. `renderer_from_chromium_s` 为宿主观察口径（`W1 started` → nonce 匹配 `XK_RENDERER_READY`），不可与早期工具链的绝对值直接比较。
-4. 性能中位数只在完整准入样本上计算，失败率以全部尝试为分母，二者分栏报告。
-5. 上游贡献见 [docs/upstream.md](docs/upstream.md)。
+```bash
+# 一键拉起 QEMU 界面，并启用自动绑核和宿主 GPU 性能档
+./start-launcher.sh --run-cli --mode niri --pin-cpu --gpu-mode performance
+```
+
+## 文档导航
+
+- 技术概论：[OVERVIEW-20261111.md](OVERVIEW-20261111.md)
+- 构建说明：[docs/building.md](docs/building.md)
+- 性能指标：[docs/t23-current-numbers.md](docs/t23-current-numbers.md) · [docs/performance.md](docs/performance.md)
+- 运行与验收：[docs/verification.md](docs/verification.md) · [tests/USAGE.md](tests/USAGE.md)
+- 上游贡献：[docs/upstream.md](docs/upstream.md)
+- 历史证据：[evidence/README.md](evidence/README.md)
 
 ## 许可
 
-[Apache-2.0](LICENSE)。第三方来源与声明见 [NOTICE](NOTICE) 与 [kernel/LICENSE](kernel/LICENSE)。
+[Apache-2.0](LICENSE)。第三方组件与声明见 [NOTICE](NOTICE) 与 [kernel/LICENSE](kernel/LICENSE)。

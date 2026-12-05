@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument('--dir', default='submission/local-finals-t20')
+    ap.add_argument('--dir', default='submission/local-archive/local-finals-t20')
     args = ap.parse_args()
     docdir = ROOT / args.dir
     texts = {p.name: p.read_text(encoding='utf-8') for p in docdir.glob('*.md')}

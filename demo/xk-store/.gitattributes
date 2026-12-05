@@ -1,0 +1,5 @@
+official-curated.json -text
+official-packages.json -text
+official-curated.pub.pem -text
+flathub-verified.json -text
+*.sig binary

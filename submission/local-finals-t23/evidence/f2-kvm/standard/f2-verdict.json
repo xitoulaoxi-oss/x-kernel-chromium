@@ -1,0 +1,134 @@
+{
+  "schema": "xk-f2-verdict/1",
+  "session": "/home/kylin/t25-kylin-overnight/runs/f2-kvm/001-t25-standard/measure/probes/001-t25-standard/f2",
+  "items": [
+    {
+      "item": "index page complete (DOM/URL/title)",
+      "pass": true,
+      "evidence": "step-01-page.json",
+      "detail": null
+    },
+    {
+      "item": "interaction T1-T6 (DOM/event/number/timer/JSON/Promise)",
+      "pass": true,
+      "evidence": "step-02-js.json",
+      "detail": {
+        "T1": true,
+        "T2": true,
+        "T3": true,
+        "T4": true,
+        "T5": true,
+        "T6": true
+      }
+    },
+    {
+      "item": "keyboard echo (real key events -> form field)",
+      "pass": true,
+      "evidence": "step-03-input.json",
+      "detail": "hello x-kernel"
+    },
+    {
+      "item": "mouse click -> navigation to layout page",
+      "pass": true,
+      "evidence": "step-04-css.json",
+      "detail": "file:///usr/share/kiosk/official/layout.html"
+    },
+    {
+      "item": "layout C1-C6 (geometry/layout checks)",
+      "pass": true,
+      "evidence": "step-04-css.json",
+      "detail": {
+        "C1": true,
+        "C2": true,
+        "C3": true,
+        "C4": true,
+        "C5": true,
+        "C6": true
+      }
+    },
+    {
+      "item": "layout geometry compared against Linux reference",
+      "pass": true,
+      "evidence": "css-layout.json",
+      "detail": null
+    },
+    {
+      "item": "browser/renderer roles from Chromium SystemInfo",
+      "pass": true,
+      "evidence": "browser-processes.json",
+      "detail": null
+    },
+    {
+      "item": "roles joined to guest procfs (ppid chain, live threads)",
+      "pass": true,
+      "evidence": "process-identity.json",
+      "detail": null
+    },
+    {
+      "item": "two windows present",
+      "pass": true,
+      "evidence": "console.log _NET_CLIENT_LIST",
+      "detail": [
+        "0x40000a",
+        "0x400003"
+      ]
+    },
+    {
+      "item": "same live browser and active-window A -> B -> A",
+      "pass": true,
+      "evidence": "console.log, tx-trace.jsonl, browser-role-order.json, browser-processes.json",
+      "detail": {
+        "ok": true,
+        "browser_pid": 174,
+        "windows": {
+          "0x40000a": [
+            174,
+            3591803
+          ],
+          "0x400003": [
+            174,
+            3591803
+          ]
+        },
+        "active_sequence": [
+          "0x40000a",
+          "0x400003",
+          "0x40000a"
+        ]
+      }
+    },
+    {
+      "item": "active window is one of them after switching",
+      "pass": true,
+      "evidence": "console.log _NET_ACTIVE_WINDOW",
+      "detail": [
+        "0x400003",
+        "0x40000a",
+        "0x40000a"
+      ]
+    },
+    {
+      "item": "alt+tab screenshots captured",
+      "pass": true,
+      "evidence": "01-after-key-alttab.png,02-after-key-alttab.png",
+      "detail": 2
+    },
+    {
+      "item": "final frame is not blank",
+      "pass": true,
+      "evidence": "zz-final.stats.json",
+      "detail": 866
+    },
+    {
+      "item": "no harness error",
+      "pass": true,
+      "evidence": "harness-error.txt",
+      "detail": ""
+    }
+  ],
+  "passed": 14,
+  "total": 14,
+  "ok": true,
+  "same_session": true,
+  "note": "Every item is read from this one session directory; no cross-session stitching."
+}

@@ -1,0 +1,13 @@
+{
+  "events": [
+    {
+      "y": 120,
+      "trusted": true
+    }
+  ],
+  "y": 16,
+  "before": 0,
+  "ok": true,
+  "wheel_fix_flag": true,
+  "fast2d_flag_matches": true
+}

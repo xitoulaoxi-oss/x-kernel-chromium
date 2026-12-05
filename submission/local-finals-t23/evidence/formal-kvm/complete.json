@@ -1,0 +1,19 @@
+{
+  "qemu_remaining": [],
+  "merge_allowed": false,
+  "blocks_done": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "valid_pairs": {
+    "t24-standard__t25-standard": 5,
+    "d6__t24-standard": 5,
+    "d6__t25-standard": 5,
+    "t24-fast2d__t25-fast2d": 5,
+    "d6__t24-fast2d": 5,
+    "d6__t25-fast2d": 5
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "host": "kylin-arm",
+  "machine": "virt,gic-version=host",
+  "cpu": "host",
+  "ram": "4G",
+  "vcpus": 4,
+  "qemu_version": "QEMU emulator version 11.1.3",
+  "accelerator": "kvm",
+  "platform": "Linux kylin-pc 5.4.18-171-generic #165r2 SMP Mon Nov 2 04:19:31 CET 2026 aarch64 aarch64 aarch64 GNU/Linux",
+  "python": "3.8.10 (default, Sep 19 2025, 03:26:57) \n[GCC 9.3.0]",
+  "plan": [
+    [
+      1,
+      [
+        "d6",
+        "t24-standard",
+        "t25-standard",
+        "t24-fast2d",
+        "t25-fast2d"
+      ]
+    ],
+    [
+      2,
+      [
+        "t24-standard",
+        "t25-standard",
+        "t24-fast2d",
+        "t25-fast2d",
+        "d6"
+      ]
+    ],
+    [
+      3,
+      [
+        "t25-standard",
+        "t24-fast2d",
+        "t25-fast2d",
+        "d6",
+        "t24-standard"
+      ]
+    ],
+    [
+      4,
+      [
+        "t24-fast2d",
+        "t25-fast2d",
+        "d6",
+        "t24-standard",
+        "t25-standard"
+      ]
+    ],
+    [
+      5,
+      [
+        "t25-fast2d",
+        "d6",
+        "t24-standard",
+        "t25-standard",
+        "t24-fast2d"
+      ]
+    ],
+    [
+      6,
+      [
+        "t25-fast2d",
+        "t24-fast2d",
+        "t25-standard",
+        "t24-standard",
+        "d6"
+      ]
+    ],
+    [
+      7,
+      [
+        "d6",
+        "t25-fast2d",
+        "t24-fast2d",
+        "t25-standard",
+        "t24-standard"
+      ]
+    ],
+    [
+      8,
+      [
+        "t24-standard",
+        "d6",
+        "t25-fast2d",
+        "t24-fast2d",
+        "t25-standard"
+      ]
+    ]
+  ],
+  "merge_allowed": false,
+  "stage": "formal",
+  "candidate": "candidate-t25",
+  "control": "candidate-t24",
+  "min_valid_pairs": 5,
+  "d6_attempts_per_block": 2,
+  "manifest_sha256": {
+    "baseline-t23": "388dfc00a4546021f5de9f11438bfd05c0d33756d7a68d8a77a358d5d8ad6213",
+    "candidate-t24": "23319cc858117e437900b5db313849f6a2e8a0af1ea79646b92f85b894391efe",
+    "candidate-t25": "0863cb4b78ffa66b431c0281dfd114583f57807ebc6567ba3cbafbaecba678ee"
+  },
+  "net_t0_clock_sha256": "ad88f3bc03d51f81193021b618a1f84eb4a7987d9171d233aa1acb89929a43c8",
+  "probe": {
+    "qmp_quit": true,
+    "qmp_quit_sent": true,
+    "qmp_quit_ack": true,
+    "query_kvm": {
+      "enabled": true,
+      "present": true
+    },
+    "accelerator_verified": true,
+    "shutdown_s": 0.062,
+    "within_5s": true,
+    "exit_code": 0,
+    "status_before_quit": {
+      "status": "prelaunch",
+      "running": false
+    },
+    "qmp_events": [
+      {
+        "timestamp": {
+          "seconds": 1795809118,
+          "microseconds": 806609
+        },
+        "event": "SHUTDOWN",
+        "data": {
+          "guest": false,
+          "reason": "host-qmp-quit"
+        }
+      }
+    ]
+  }
+}

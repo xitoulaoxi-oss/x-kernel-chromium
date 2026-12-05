@@ -1,0 +1,119 @@
+{
+  "url": "file:///usr/share/kiosk/official/interaction.html",
+  "title": "JavaScript \u4ea4\u4e92\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+  "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 JavaScript \u4ea4\u4e92",
+  "ready_state": "complete",
+  "time_origin": 1795812808869.6,
+  "page_load_end_ms": 1795812808931.5,
+  "dom_content_loaded_ms": 1795812808909.9001,
+  "keyboard_value": "hello x-kernel",
+  "keyboard_echo": "\u56de\u663e\u533a\uff1ahello x-kernel",
+  "rows": {
+    "T1": {
+      "pass": true,
+      "text": "\u901a\u8fc7"
+    },
+    "T2": {
+      "pass": true,
+      "text": "\u901a\u8fc7\uff083/3\uff09"
+    },
+    "T3": {
+      "pass": true,
+      "text": "\u901a\u8fc7\uff08\u5f97 2550\uff09"
+    },
+    "T4": {
+      "pass": true,
+      "text": "\u901a\u8fc7\uff08802ms\uff09"
+    },
+    "T5": {
+      "pass": true,
+      "text": "\u901a\u8fc7"
+    },
+    "T6": {
+      "pass": true,
+      "text": "\u901a\u8fc7"
+    },
+    "C1": "not_applicable",
+    "C2": "not_applicable",
+    "C3": "not_applicable",
+    "C4": "not_applicable",
+    "C5": "not_applicable",
+    "C6": "not_applicable"
+  },
+  "verdict_pass": true,
+  "body_sha256": "6a2602457be7c3e2caf15adb78e6f539b89680717fa8bd6128d8069feab84b7f",
+  "body_length": 597,
+  "navigation_id": "52D332430EB9F75715574D3B993762B6:1795812808869.6",
+  "target_id": "52D332430EB9F75715574D3B993762B6",
+  "expected_url": "file:///usr/share/kiosk/official/interaction.html",
+  "mode": "input",
+  "expected_body_sha256": null,
+  "page_kind": "interaction",
+  "verdict": true,
+  "ok": true,
+  "expected_text": "hello x-kernel",
+  "target_status": "TARGET_SELECTED",
+  "target_selection": {
+    "status": "TARGET_SELECTED",
+    "matches": [
+      {
+        "description": "",
+        "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@4b8153ab58d3c3f4c9f7e4baad9616ecf80db5fa/inspector.html?ws=127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6",
+        "id": "52D332430EB9F75715574D3B993762B6",
+        "title": "JavaScript \u4ea4\u4e92\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "type": "page",
+        "url": "file:///usr/share/kiosk/official/interaction.html",
+        "webSocketDebuggerUrl": "ws://127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6"
+      }
+    ],
+    "target": {
+      "description": "",
+      "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@4b8153ab58d3c3f4c9f7e4baad9616ecf80db5fa/inspector.html?ws=127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6",
+      "id": "52D332430EB9F75715574D3B993762B6",
+      "title": "JavaScript \u4ea4\u4e92\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+      "type": "page",
+      "url": "file:///usr/share/kiosk/official/interaction.html",
+      "webSocketDebuggerUrl": "ws://127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6"
+    },
+    "candidates": [
+      {
+        "description": "",
+        "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@4b8153ab58d3c3f4c9f7e4baad9616ecf80db5fa/inspector.html?ws=127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6",
+        "id": "52D332430EB9F75715574D3B993762B6",
+        "title": "JavaScript \u4ea4\u4e92\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "type": "page",
+        "url": "file:///usr/share/kiosk/official/interaction.html",
+        "webSocketDebuggerUrl": "ws://127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6"
+      }
+    ],
+    "attempts": [
+      {
+        "at": "2026-11-27T20:53:35.723405+00:00",
+        "targets": [
+          {
+            "description": "",
+            "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@4b8153ab58d3c3f4c9f7e4baad9616ecf80db5fa/inspector.html?ws=127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6",
+            "id": "52D332430EB9F75715574D3B993762B6",
+            "title": "JavaScript \u4ea4\u4e92\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+            "type": "page",
+            "url": "file:///usr/share/kiosk/official/interaction.html",
+            "webSocketDebuggerUrl": "ws://127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6"
+          }
+        ],
+        "selection": "TARGET_SELECTED"
+      }
+    ],
+    "elapsed_s": 0.0
+  },
+  "endpoint_evidence": {
+    "version": {
+      "Browser": "Chrome/142.0.7444.59",
+      "Protocol-Version": "1.3",
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+      "V8-Version": "14.2.231.14",
+      "WebKit-Version": "537.36 (@4b8153ab58d3c3f4c9f7e4baad9616ecf80db5fa)",
+      "webSocketDebuggerUrl": "ws://127.0.0.1:57355/devtools/browser/7fe6c7a5-6e63-4c2c-862d-4b0135fe54e6"
+    },
+    "version_error": null
+  }
+}

@@ -1,0 +1,33 @@
+format-version = 6
+package = "entry"
+guest-ip = "10.0.2.15"
+gateway = "10.0.2.2"
+unittest = false
+build-id = "5adf2557c15355e96d9aa0e0200fa8ee5f80309d6691a088e1a060959ede5afe"
+
+[build-info]
+arch = "aarch64"
+platform = "kplat-aarch64"
+target = "aarch64-unknown-none-softfloat"
+build-mode = "release"
+build-machine = "xitoulaoxi@xitoulaoxi-desktop"
+default-log-level = "warn"
+backtrace = false
+nr-cpus-max = 4
+vmm-enabled = false
+config-sha256 = "763cad5c1cf7a0db42ce4caa22256a21e36c6a00e4a4e624389fe9c453135da9"
+git-commit = "unknown"
+git-dirty = "unknown"
+build-time = "2026-12-01T12:29:27.396415013Z"
+
+[kernel-elf]
+path = "kernel.elf"
+size = 237961544
+
+[kernel-debug-elf]
+path = "kernel.debug.elf"
+size = 237961544
+
+[kernel-image]
+path = "kernel.bin"
+size = 8560250

@@ -1,0 +1,2071 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 303781d..4aa5115 100755
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -4075,6 +4075,7 @@ dependencies = [
+  "klogger",
+  "kprocess",
+  "ksignal",
++ "kspin",
+  "ksync",
+  "ktask",
+  "ktime_types",
+diff --git a/arch/kcpu/src/aarch64/ctx.rs b/arch/kcpu/src/aarch64/ctx.rs
+old mode 100755
+new mode 100644
+index c4a3c2e..ac8938d
+--- a/arch/kcpu/src/aarch64/ctx.rs
++++ b/arch/kcpu/src/aarch64/ctx.rs
+@@ -175,6 +175,26 @@ impl FpState {
+     }
+ }
+ 
++impl FpState {
++    /// Captures the current CPU FP/SIMD state into a fresh snapshot.
++    ///
++    /// With `fp-simd` enabled this reads the live V0-V31, FPCR and FPSR
++    /// registers; without it the snapshot is zeroed. Used by ptrace stop
++    /// reporting to expose the target thread's floating-point context.
++    #[cfg(feature = "fp-simd")]
++    pub fn save_current() -> FpState {
++        let mut state = FpState::default();
++        state.save();
++        state
++    }
++
++    /// Zero fallback when FP/SIMD support is compiled out.
++    #[cfg(not(feature = "fp-simd"))]
++    pub fn save_current() -> FpState {
++        FpState::default()
++    }
++}
++
+ /// Saved hardware states of a task.
+ ///
+ /// The context usually includes:
+diff --git a/arch/kcpu/src/aarch64/userspace.rs b/arch/kcpu/src/aarch64/userspace.rs
+old mode 100755
+new mode 100644
+index 0f33fea..07bbd17
+--- a/arch/kcpu/src/aarch64/userspace.rs
++++ b/arch/kcpu/src/aarch64/userspace.rs
+@@ -94,6 +94,31 @@ impl UserContext {
+         self.tpidr as _
+     }
+ 
++    /// Returns the general-purpose user registers (x0..x30).
++    pub const fn x(&self) -> &[u64; 31] {
++        &self.tf.x
++    }
++
++    /// Returns the user stack pointer (`SP_EL0`) as a raw `u64`.
++    pub const fn sp_u64(&self) -> u64 {
++        self.sp
++    }
++
++    /// Returns the user program counter (`ELR_EL1`) as a raw `u64`.
++    pub const fn ip_u64(&self) -> u64 {
++        self.tf.elr
++    }
++
++    /// Returns the saved process status register (`SPSR_EL1`) as a raw `u64`.
++    pub const fn spsr_u64(&self) -> u64 {
++        self.tf.spsr
++    }
++
++    /// Returns the software thread ID register (`TPIDR_EL0`) as a raw `u64`.
++    pub const fn tls_u64(&self) -> u64 {
++        self.tpidr
++    }
++
+     /// Saves user-restorable state that is not carried by signal `mcontext_t`.
+     pub fn save_user_restorable(&self) -> UserRestorableContext {
+         UserRestorableContext { tpidr: self.tpidr }
+diff --git a/arch/khal/src/lib.rs b/arch/khal/src/lib.rs
+old mode 100755
+new mode 100644
+index 6ca9a29..994b565
+--- a/arch/khal/src/lib.rs
++++ b/arch/khal/src/lib.rs
+@@ -92,6 +92,8 @@ pub mod context {
+     };
+ }
+ 
++#[cfg(any(target_arch = "aarch64", target_arch = "riscv64"))]
++pub use kcpu::FpState;
+ pub use kcpu::{instrs as asm, userspace as uspace};
+ #[cfg(feature = "smp")]
+ pub use kplat::boot::final_init_ap as final_init_secondary;
+diff --git a/core/ksyscall/docs/design.md b/core/ksyscall/docs/design.md
+old mode 100755
+new mode 100644
+index c81a5f9..ec8dfff
+--- a/core/ksyscall/docs/design.md
++++ b/core/ksyscall/docs/design.md
+@@ -373,3 +373,16 @@ maintains no separate clock state and does not change clock or suspend semantics
+ The uptime regression brackets `sysinfo` with actual `clock_gettime(CLOCK_BOOTTIME)`
+ reads and compares the rounded ABI values, without using the implementation
+ helper as the expected-value source.
++## Ptrace and remote-memory syscall adapters
++
++The ARM64 ptrace adapter supports attach, seize, interrupt, continue, detach,
++regset reads, signal-info reads, word peeks, options, and event messages. Regset
++serialization emits Linux `user_pt_regs`, `user_fpsimd_state`, and
++`NT_ARM_TLS` layouts from the target-thread stop snapshot.
++
++`process_vm_readv` validates iovec counts and signed lengths in the caller,
++authorizes the target process, then streams between local and remote vectors in
++bounded chunks through the live target MM. `wait4` scans attached stopped
++tracees before ordinary children and reports Linux stopped status. The procfs
++`mem` and `auxv` files reuse the same authorized process capability, with
++`mem` issuing offset-aware demand-paged reads.
+diff --git a/core/ksyscall/docs/security.md b/core/ksyscall/docs/security.md
+old mode 100755
+new mode 100644
+index 0990461..1937d1e
+--- a/core/ksyscall/docs/security.md
++++ b/core/ksyscall/docs/security.md
+@@ -227,3 +227,17 @@ policy and FD-table locking remain separate concerns.
+ `sysinfo` saturates uptime conversion rather than wrapping into a negative ABI
+ value; the existing zero-initialized carrier and checked user-memory write
+ remain unchanged.
++## Ptrace and remote-read authorization
++
++`PTRACE_ATTACH`, `PTRACE_SEIZE`, and `process_vm_readv` check the caller/target
++identity or the target's explicit `PR_SET_PTRACER` policy before registering a
++tracer or reading memory. Once attached, only the recorded tracer can access
++registers, signal information, or `PTRACE_PEEKDATA`. User `iovec` counts are
++limited to 1024, negative lengths are rejected, address arithmetic is checked,
++and flag bits outside the supported zero value fail.
++
++Regset output copies only `min(iov_len, regset_size)` bytes and writes the
++updated length through the checked user pointer. Returned registers are the
++real captured stop state. `process_vm_readv` returns a partial count after
++progress and an error before progress, preventing a malformed later iovec from
++discarding bytes already copied.
+diff --git a/core/ksyscall/src/dispatch.rs b/core/ksyscall/src/dispatch.rs
+old mode 100755
+new mode 100644
+index 94207c7..ee88c2c
+--- a/core/ksyscall/src/dispatch.rs
++++ b/core/ksyscall/src/dispatch.rs
+@@ -427,11 +427,9 @@ pub fn handle_syscall(uctx: &mut UserContext) -> UserThreadRuntimeAction {
+         // up (no renderer is forked, no window is created, the log stops at
+         // 764 bytes).  See `kfd_objects::inotify` for the object.
+         Sysno::inotify_init1 => sys_inotify_init1(uctx.arg0() as _),
+-        Sysno::inotify_add_watch => sys_inotify_add_watch(
+-            uctx.arg0() as _,
+-            uctx.arg1().into(),
+-            uctx.arg2() as _,
+-        ),
++        Sysno::inotify_add_watch => {
++            sys_inotify_add_watch(uctx.arg0() as _, uctx.arg1().into(), uctx.arg2() as _)
++        }
+         Sysno::inotify_rm_watch => sys_inotify_rm_watch(uctx.arg0() as _, uctx.arg1() as _),
+ 
+         // pidfd
+@@ -594,6 +592,15 @@ pub fn handle_syscall(uctx: &mut UserContext) -> UserThreadRuntimeAction {
+         Sysno::exit => sys_exit(uctx.arg0() as _),
+         Sysno::exit_group => sys_exit_group(uctx.arg0() as _),
+         Sysno::wait4 => sys_waitpid(uctx.arg0() as _, uctx.arg1() as _, uctx.arg2() as _),
++        Sysno::ptrace => sys_ptrace(uctx.arg0() as _, uctx.arg1() as _, uctx.arg2(), uctx.arg3()),
++        Sysno::process_vm_readv => sys_process_vm_readv(
++            uctx.arg0() as _,
++            uctx.arg1(),
++            uctx.arg2(),
++            uctx.arg3(),
++            uctx.arg4(),
++            uctx.arg5() as _,
++        ),
+         Sysno::getsid => sys_getsid(uctx.arg0() as i32),
+         Sysno::setsid => sys_setsid(),
+         Sysno::getpgid => sys_getpgid(uctx.arg0() as i32),
+diff --git a/core/ksyscall/src/task/ctl.rs b/core/ksyscall/src/task/ctl.rs
+old mode 100755
+new mode 100644
+index 9c39c1a..4ed3062
+--- a/core/ksyscall/src/task/ctl.rs
++++ b/core/ksyscall/src/task/ctl.rs
+@@ -22,6 +22,7 @@ const CAPABILITY_VERSION_3: u32 = 0x20080522;
+ const CAP_LAST_CAP: usize = 40;
+ const SECCOMP_MODE_STRICT: usize = 1;
+ const SECCOMP_MODE_FILTER: usize = 2;
++const PR_SET_PTRACER_OPTION: u32 = 0x5961_6d61;
+ 
+ fn validate_cap_header(header_ptr: UserPtr<__user_cap_header_struct>) -> KResult<()> {
+     let mut header = header_ptr.read_vm()?;
+@@ -77,6 +78,7 @@ pub(crate) fn sys_get_mempolicy(
+ /// - PR_CAPBSET_READ: return whether a capability is in the bounding set
+ /// - PR_GET_KEEPCAPS / PR_SET_KEEPCAPS: query or set the keep-capabilities flag
+ /// - PR_MCE_KILL: set the machine check exception policy
++/// - PR_SET_PTRACER: install a ptrace admission policy for this process
+ /// - PR_SET_MM options: set various memory management options (start/end code/data/brk/stack)
+ ///
+ /// Many options below are answered with static defaults: this kernel has no
+@@ -173,6 +175,19 @@ pub(crate) fn sys_prctl(
+         // (`SUID_DUMP_USER` semantics observed by user space as dumpable=1).
+         PR_GET_DUMPABLE => return Ok(1),
+         PR_SET_DUMPABLE => {}
++        PR_SET_PTRACER_OPTION => {
++            let policy = match arg2 {
++                0 => kprocess::TracerPolicy::Legacy,
++                usize::MAX => kprocess::TracerPolicy::Any,
++                pid => {
++                    let pid = u32::try_from(pid).map_err(|_| KError::InvalidInput)?;
++                    kprocess::TracerPolicy::Only(pid)
++                }
++            };
++            kprocess::current_user_thread()
++                .process()
++                .set_tracer_policy(policy);
++        }
+         // securebits are not tracked; nothing is set.
+         PR_GET_SECUREBITS => return Ok(0),
+         PR_SET_SECUREBITS => {}
+diff --git a/core/ksyscall/src/task/execve.rs b/core/ksyscall/src/task/execve.rs
+old mode 100755
+new mode 100644
+index a40f0a3..e482c36
+--- a/core/ksyscall/src/task/execve.rs
++++ b/core/ksyscall/src/task/execve.rs
+@@ -105,7 +105,8 @@ pub(super) fn exec_owned(
+         envs,
+         cred,
+     ))?;
+-    let exec_update = kprocess::ProcessExecUpdate::new(absolute_path.clone(), Arc::new(args));
++    let exec_update = kprocess::ProcessExecUpdate::new(absolute_path.clone(), Arc::new(args))
++        .with_auxv_bytes(prepared.auxv_bytes().to_vec());
+     #[cfg(unittest)]
+     let (prepared, exec_update) = if let Some(probe) = probe.as_deref_mut() {
+         probe.attach_failure_probes(prepared, exec_update)
+diff --git a/core/ksyscall/src/task/mod.rs b/core/ksyscall/src/task/mod.rs
+old mode 100755
+new mode 100644
+index 1813e38..f086c43
+--- a/core/ksyscall/src/task/mod.rs
++++ b/core/ksyscall/src/task/mod.rs
+@@ -22,6 +22,7 @@ mod ids;
+ mod job;
+ mod limits;
+ mod pidfd;
++mod ptrace;
+ mod restart;
+ mod rusage;
+ mod sched;
+@@ -32,5 +33,6 @@ mod wait;
+ 
+ pub(crate) use self::{
+     clone::*, clone3::*, cpu_time::*, credentials::*, ctl::*, execve::*, exit::*, ids::*, job::*,
+-    limits::*, pidfd::*, restart::*, rusage::*, sched::*, signal::*, thread::*, umask::*, wait::*,
++    limits::*, pidfd::*, ptrace::*, restart::*, rusage::*, sched::*, signal::*, thread::*,
++    umask::*, wait::*,
+ };
+diff --git a/core/ksyscall/src/task/ptrace.rs b/core/ksyscall/src/task/ptrace.rs
+new file mode 100644
+index 0000000..82f4fcc
+--- /dev/null
++++ b/core/ksyscall/src/task/ptrace.rs
+@@ -0,0 +1,342 @@
++// SPDX-License-Identifier: Apache-2.0
++// Copyright 2025 KylinSoft Co., Ltd. <https://www.kylinos.cn/>
++// See LICENSES for license details.
++
++//! Linux ptrace diagnostics and remote process-memory reads.
++
++use alloc::vec::Vec;
++use core::mem::size_of;
++
++use kerrno::{KError, KResult};
++use kprocess::{AsThread, Pid, PtraceRegsSnapshot, Thread, Tid};
++use ksignal::Signo;
++use ktask::KtaskRef;
++use osvm::write_vm_mem;
++use posix_types::{IoVec, UserConstPtr, UserPtr};
++
++const PTRACE_PEEKTEXT: u32 = 1;
++const PTRACE_PEEKDATA: u32 = 2;
++const PTRACE_CONT: u32 = 7;
++const PTRACE_ATTACH: u32 = 16;
++const PTRACE_DETACH: u32 = 17;
++const PTRACE_SETOPTIONS: u32 = 0x4200;
++const PTRACE_GETEVENTMSG: u32 = 0x4201;
++const PTRACE_GETSIGINFO: u32 = 0x4202;
++const PTRACE_GETREGSET: u32 = 0x4204;
++const PTRACE_SEIZE: u32 = 0x4206;
++const PTRACE_INTERRUPT: u32 = 0x4207;
++
++const NT_PRSTATUS: usize = 1;
++const NT_FPREGSET: usize = 2;
++const NT_ARM_TLS: usize = 0x401;
++
++const IOV_MAX: usize = 1024;
++const SIGINFO_SIZE: usize = 128;
++const SI_USER: i32 = 0;
++
++fn ptrace_target(tid: i32) -> KResult<KtaskRef> {
++    if tid <= 0 {
++        return Err(KError::NoSuchProcess);
++    }
++    kprocess::scheduler::task_by_tid(tid as Tid)
++}
++
++fn build_user_siginfo(signo: i32, sender_pid: u32, sender_uid: u32) -> [u8; SIGINFO_SIZE] {
++    let mut bytes = [0u8; SIGINFO_SIZE];
++    bytes[0..4].copy_from_slice(&(signo as u32).to_ne_bytes());
++    bytes[4..8].copy_from_slice(&0u32.to_ne_bytes());
++    bytes[8..12].copy_from_slice(&(SI_USER as u32).to_ne_bytes());
++    bytes[16..20].copy_from_slice(&sender_pid.to_ne_bytes());
++    bytes[20..24].copy_from_slice(&sender_uid.to_ne_bytes());
++    bytes
++}
++
++fn require_tracer(target: &Thread, tracer_pid: Pid) -> KResult<()> {
++    if target.is_ptraced_by(tracer_pid) {
++        Ok(())
++    } else {
++        Err(KError::NoSuchProcess)
++    }
++}
++
++fn begin_trace(
++    caller: &Thread,
++    target_task: &KtaskRef,
++    is_seized: bool,
++    options: u32,
++) -> KResult<()> {
++    let target = target_task.as_thread();
++    if core::ptr::eq(caller, target) {
++        return Err(KError::OperationNotPermitted);
++    }
++    kprocess::ptrace::check_ptrace_access(caller, target)?;
++    let siginfo = build_user_siginfo(
++        Signo::SIGSTOP as i32,
++        caller.pid(),
++        caller.real_cred().ruid(),
++    );
++    target.begin_ptrace_trace(
++        caller.pid(),
++        is_seized,
++        !is_seized,
++        Signo::SIGSTOP as i32,
++        siginfo,
++    )?;
++    if is_seized {
++        target.set_ptrace_options(caller.pid(), options)?;
++    }
++    kprocess::ptrace::wake_tracer(caller.pid());
++    if !is_seized {
++        kprocess::ptrace::interrupt_tracee(target.tid())?;
++    }
++    Ok(())
++}
++
++fn interrupt_trace(caller: &Thread, target: &Thread) -> KResult<()> {
++    require_tracer(target, caller.pid())?;
++    let siginfo = build_user_siginfo(
++        Signo::SIGTRAP as i32,
++        caller.pid(),
++        caller.real_cred().ruid(),
++    );
++    target.request_ptrace_stop(Signo::SIGTRAP as i32, siginfo)?;
++    kprocess::ptrace::interrupt_tracee(target.tid())?;
++    kprocess::ptrace::wake_tracer(caller.pid());
++    Ok(())
++}
++
++fn resume_or_detach(caller_pid: Pid, target: &Thread, should_detach: bool) -> KResult<()> {
++    require_tracer(target, caller_pid)?;
++    if should_detach {
++        target.detach_ptrace(caller_pid)?;
++    } else {
++        target.resume_ptrace(caller_pid)?;
++    }
++    kprocess::ptrace::interrupt_tracee(target.tid())?;
++    Ok(())
++}
++
++fn read_user_regset(target: &Thread, tracer_pid: Pid, note: usize) -> KResult<Vec<u8>> {
++    let regs = target
++        .ptrace_regs(tracer_pid)
++        .ok_or(KError::NoSuchProcess)?;
++    match note {
++        NT_PRSTATUS => Ok(serialize_user_pt_regs(regs)),
++        NT_FPREGSET => Ok(serialize_user_fpsimd_state(regs)),
++        NT_ARM_TLS => Ok(regs.tpidr.to_ne_bytes().to_vec()),
++        _ => Err(KError::InvalidInput),
++    }
++}
++
++fn serialize_user_pt_regs(regs: PtraceRegsSnapshot) -> Vec<u8> {
++    let mut bytes = Vec::with_capacity(31 * size_of::<u64>() + 3 * size_of::<u64>());
++    for reg in regs.x {
++        bytes.extend_from_slice(&reg.to_ne_bytes());
++    }
++    bytes.extend_from_slice(&regs.sp.to_ne_bytes());
++    bytes.extend_from_slice(&regs.pc.to_ne_bytes());
++    bytes.extend_from_slice(&regs.pstate.to_ne_bytes());
++    bytes
++}
++
++fn serialize_user_fpsimd_state(regs: PtraceRegsSnapshot) -> Vec<u8> {
++    let mut bytes = Vec::with_capacity(32 * size_of::<u128>() + 16);
++    for reg in regs.vregs {
++        bytes.extend_from_slice(&reg.to_ne_bytes());
++    }
++    bytes.extend_from_slice(&regs.fpsr.to_ne_bytes());
++    bytes.extend_from_slice(&regs.fpcr.to_ne_bytes());
++    bytes.extend_from_slice(&[0u8; 8]);
++    bytes
++}
++
++fn get_regset(target: &Thread, tracer_pid: Pid, note: usize, data: usize) -> KResult<isize> {
++    let iovec_ptr = UserPtr::<IoVec>::from(data)
++        .check_non_null()
++        .ok_or(KError::BadAddress)?;
++    let mut iovec = iovec_ptr.read_vm()?;
++    let requested = usize::try_from(iovec.iov_len).map_err(|_| KError::InvalidInput)?;
++    let output = read_user_regset(target, tracer_pid, note)?;
++    let copied = requested.min(output.len());
++    if copied != 0 {
++        let base = UserPtr::<u8>::from(iovec.iov_base.cast::<u8>() as usize)
++            .check_non_null()
++            .ok_or(KError::BadAddress)?;
++        base.write_vm_slice(&output[..copied])?;
++    }
++    iovec.iov_len = copied as isize;
++    let length_ptr = UserPtr::<isize>::from(data + core::mem::offset_of!(IoVec, iov_len));
++    length_ptr.write_vm(iovec.iov_len)?;
++    Ok(0)
++}
++
++fn peek_word(target: &Thread, tracer_pid: Pid, addr: usize, data: usize) -> KResult<isize> {
++    require_tracer(target, tracer_pid)?;
++    let mut bytes = [0u8; size_of::<u64>()];
++    let read = kprocess::ptrace::read_process_memory(target, addr, &mut bytes)?;
++    if read != bytes.len() {
++        return Err(KError::BadAddress);
++    }
++    if data != 0 {
++        write_vm_mem(data as *mut u8, &bytes)?;
++    }
++    Ok(u64::from_ne_bytes(bytes) as isize)
++}
++
++/// Implements the ARM64 Linux `ptrace(2)` compatibility subset used by Crashpad.
++///
++/// # Errors
++///
++/// Returns Linux-shaped errors for invalid request IDs, inaccessible targets,
++/// malformed user pointers, and threads without a prepared ptrace stop.
++pub(crate) fn sys_ptrace(request: u32, pid: i32, addr: usize, data: usize) -> KResult<isize> {
++    let target_task = ptrace_target(pid)?;
++    let caller = kprocess::current_user_thread();
++    let target = target_task.as_thread();
++
++    match request {
++        PTRACE_ATTACH => begin_trace(&caller, &target_task, false, 0).map(|()| 0),
++        PTRACE_SEIZE => begin_trace(&caller, &target_task, true, data as u32).map(|()| 0),
++        PTRACE_INTERRUPT => interrupt_trace(&caller, target).map(|()| 0),
++        PTRACE_CONT => resume_or_detach(caller.pid(), target, false).map(|()| 0),
++        PTRACE_DETACH => resume_or_detach(caller.pid(), target, true).map(|()| 0),
++        PTRACE_GETREGSET => {
++            require_tracer(target, caller.pid())?;
++            get_regset(target, caller.pid(), addr, data)
++        }
++        PTRACE_GETSIGINFO => {
++            require_tracer(target, caller.pid())?;
++            let siginfo = target
++                .ptrace_siginfo(caller.pid())
++                .ok_or(KError::NoSuchProcess)?;
++            write_vm_mem(data as *mut u8, &siginfo)?;
++            Ok(0)
++        }
++        PTRACE_PEEKTEXT | PTRACE_PEEKDATA => peek_word(target, caller.pid(), addr, data),
++        PTRACE_SETOPTIONS => {
++            require_tracer(target, caller.pid())?;
++            target.set_ptrace_options(caller.pid(), data as u32)?;
++            Ok(0)
++        }
++        PTRACE_GETEVENTMSG => {
++            require_tracer(target, caller.pid())?;
++            write_vm_mem(data as *mut u8, &0u64.to_ne_bytes())?;
++            Ok(0)
++        }
++        _ => Err(KError::InvalidInput),
++    }
++}
++
++fn iov_len(iov: &IoVec) -> KResult<usize> {
++    usize::try_from(iov.iov_len).map_err(|_| KError::InvalidInput)
++}
++
++fn total_iov_len(iovs: &[IoVec]) -> KResult<usize> {
++    iovs.iter().try_fold(0usize, |total, iov| {
++        total.checked_add(iov_len(iov)?).ok_or(KError::InvalidInput)
++    })
++}
++
++fn load_iovs(addr: usize, count: usize) -> KResult<Vec<IoVec>> {
++    if count > IOV_MAX {
++        return Err(KError::InvalidInput);
++    }
++    let iovs = IoVec::load_from_user(UserConstPtr::from(addr), count)?;
++    for iov in &iovs {
++        let _ = iov_len(iov)?;
++    }
++    Ok(iovs)
++}
++
++fn copy_remote_iovecs(local: &[IoVec], remote: &[IoVec], target: &Thread) -> KResult<usize> {
++    let transfer_limit = total_iov_len(local)?.min(total_iov_len(remote)?);
++    if transfer_limit == 0 {
++        return Ok(0);
++    }
++
++    let mut transfer = [0u8; 4096];
++    let (mut local_index, mut local_offset) = (0usize, 0usize);
++    let (mut remote_index, mut remote_offset) = (0usize, 0usize);
++    let mut transferred = 0usize;
++
++    while transferred < transfer_limit {
++        while local_index < local.len() && local_offset == iov_len(&local[local_index])? {
++            local_index += 1;
++            local_offset = 0;
++        }
++        while remote_index < remote.len() && remote_offset == iov_len(&remote[remote_index])? {
++            remote_index += 1;
++            remote_offset = 0;
++        }
++        if local_index == local.len() || remote_index == remote.len() {
++            break;
++        }
++
++        let local_remaining = iov_len(&local[local_index])? - local_offset;
++        let remote_remaining = iov_len(&remote[remote_index])? - remote_offset;
++        let chunk_len = local_remaining
++            .min(remote_remaining)
++            .min(transfer_limit - transferred)
++            .min(transfer.len());
++        let remote_addr = (remote[remote_index].iov_base as usize)
++            .checked_add(remote_offset)
++            .ok_or(KError::BadAddress)?;
++        let read = match kprocess::ptrace::read_process_memory(
++            target,
++            remote_addr,
++            &mut transfer[..chunk_len],
++        ) {
++            Ok(read) => read,
++            Err(error) if transferred == 0 => return Err(error),
++            Err(_) => break,
++        };
++        if read == 0 {
++            break;
++        }
++
++        let local_addr = (local[local_index].iov_base as usize)
++            .checked_add(local_offset)
++            .ok_or(KError::BadAddress)?;
++        if let Err(error) = write_vm_mem(local_addr as *mut u8, &transfer[..read]) {
++            if transferred == 0 {
++                return Err(error.into());
++            }
++            break;
++        }
++        transferred += read;
++        local_offset += read;
++        remote_offset += read;
++        if read < chunk_len {
++            break;
++        }
++    }
++    Ok(transferred)
++}
++
++/// Implements `process_vm_readv(2)` for Crashpad remote memory inspection.
++///
++/// # Errors
++///
++/// Rejects nonzero flags, oversized or negative iovecs, inaccessible targets,
++/// and malformed local buffers. Partial successful transfers return their byte
++/// count, matching Linux.
++pub(crate) fn sys_process_vm_readv(
++    pid: i32,
++    local_iov: usize,
++    local_iov_count: usize,
++    remote_iov: usize,
++    remote_iov_count: usize,
++    flags: u64,
++) -> KResult<isize> {
++    if flags != 0 || pid <= 0 {
++        return Err(KError::InvalidInput);
++    }
++    let local = load_iovs(local_iov, local_iov_count)?;
++    let remote = load_iovs(remote_iov, remote_iov_count)?;
++    let process = kprocess::scheduler::target_process(pid as Pid)?;
++    let target_task = kprocess::scheduler::representative_task(&process)?;
++    let target = target_task.as_thread();
++    let caller = kprocess::current_user_thread();
++    kprocess::ptrace::check_ptrace_access(&caller, target)?;
++    Ok(copy_remote_iovecs(&local, &remote, target)? as isize)
++}
+diff --git a/core/ksyscall/src/task/wait.rs b/core/ksyscall/src/task/wait.rs
+old mode 100755
+new mode 100644
+index de90ef1..f0ac92f
+--- a/core/ksyscall/src/task/wait.rs
++++ b/core/ksyscall/src/task/wait.rs
+@@ -78,6 +78,14 @@ impl WaitPid {
+     }
+ }
+ 
++fn tracee_matches(selector: WaitPid, tid: u32, tgid: Pid, pgid: Pid) -> bool {
++    match selector {
++        WaitPid::Any => true,
++        WaitPid::Pid(pid) => tid == pid || tgid == pid,
++        WaitPid::Pgid(wanted_pgid) => pgid == wanted_pgid,
++    }
++}
++
+ #[cfg(unittest)]
+ fn wait_options_match_child(child: &Process, options: WaitOptions) -> bool {
+     if options.contains(WaitOptions::WALL) {
+@@ -123,6 +131,41 @@ enum WaitScanResult {
+     NoMatchingChild,
+ }
+ 
++fn scan_ptrace_stop(
++    proc: &Arc<Process>,
++    selector: WaitPid,
++    exit_code: *mut i32,
++    options: WaitOptions,
++) -> KResult<Option<isize>> {
++    let tracer_pid = proc.pid();
++    for stop in kprocess::ptrace::stopped_tracees(tracer_pid) {
++        if !tracee_matches(selector, stop.tid, stop.tgid, stop.pgid) {
++            continue;
++        }
++        let stop_signo = if options.contains(WaitOptions::WNOWAIT) {
++            stop.signo
++        } else {
++            let Some(stop_signo) =
++                kprocess::ptrace::mark_tracee_stop_reported(tracer_pid, stop.tid)
++            else {
++                continue;
++            };
++            stop_signo
++        };
++        if let Some(exit_code) = exit_code.check_non_null() {
++            exit_code.write_vm(((stop_signo & 0xff) << 8) | 0x7f)?;
++        }
++        return Ok(Some(stop.tid as isize));
++    }
++    Ok(None)
++}
++
++fn has_matching_tracee(proc: &Arc<Process>, selector: WaitPid) -> bool {
++    kprocess::ptrace::tracee_processes(proc.pid())
++        .into_iter()
++        .any(|tracee| tracee_matches(selector, tracee.tid, tracee.tgid, tracee.pgid))
++}
++
+ fn scan_waitable_child(
+     proc: &Arc<Process>,
+     selector: WaitPid,
+@@ -193,11 +236,25 @@ fn wait_on_matching_children(
+ ) -> KResult<isize> {
+     let current = current();
+ 
+-    let check_children = || match scan_waitable_child(proc, selector, exit_code, options)? {
+-        WaitScanResult::Ready(pid) => Ok(Some(pid)),
+-        WaitScanResult::NoMatchingChild => Err(KError::from(LinuxError::ECHILD)),
+-        WaitScanResult::NoWaitableChild if options.contains(WaitOptions::WNOHANG) => Ok(Some(0)),
+-        WaitScanResult::NoWaitableChild => Ok(None),
++    let check_children = || {
++        if let Some(tracee) = scan_ptrace_stop(proc, selector, exit_code, options)? {
++            return Ok(Some(tracee));
++        }
++        match scan_waitable_child(proc, selector, exit_code, options)? {
++            WaitScanResult::Ready(pid) => Ok(Some(pid)),
++            WaitScanResult::NoMatchingChild if has_matching_tracee(proc, selector) => {
++                if options.contains(WaitOptions::WNOHANG) {
++                    Ok(Some(0))
++                } else {
++                    Ok(None)
++                }
++            }
++            WaitScanResult::NoMatchingChild => Err(KError::from(LinuxError::ECHILD)),
++            WaitScanResult::NoWaitableChild if options.contains(WaitOptions::WNOHANG) => {
++                Ok(Some(0))
++            }
++            WaitScanResult::NoWaitableChild => Ok(None),
++        }
+     };
+ 
+     let mut registrations = PollRegistrations::new();
+diff --git a/fs/filesystems/procfs/docs/design.md b/fs/filesystems/procfs/docs/design.md
+old mode 100755
+new mode 100644
+index fcf2996..6658266
+--- a/fs/filesystems/procfs/docs/design.md
++++ b/fs/filesystems/procfs/docs/design.md
+@@ -196,3 +196,12 @@ The provider applies existing last-user cleanup rules without holding the
+ process-binding lock. Mount iterators release their retained `Path` and mount
+ references through ordinary ownership cleanup. Procfs adds no custom teardown
+ state machine.
++## Crashpad diagnostic nodes
++
++Each task directory now exposes read-only `auxv` and `mem`. `auxv` returns the
++raw ELF auxiliary-vector bytes retained by the process's last committed exec.
++`mem` passes the file offset directly to a demand-paged remote read, so `pread`
++at an arbitrary guest virtual address does not alter ordinary file position.
++Both nodes retain weak task identity and acquire a fresh live MM capability per
++read. Linux-style `Uid`/`Gid` tabs and the empty `Groups` field satisfy proc
++status consumers, while an empty maps pathname retains its field separator.
+diff --git a/fs/filesystems/procfs/docs/security.md b/fs/filesystems/procfs/docs/security.md
+old mode 100755
+new mode 100644
+index 0c16bef..2b8a361
+--- a/fs/filesystems/procfs/docs/security.md
++++ b/fs/filesystems/procfs/docs/security.md
+@@ -167,3 +167,12 @@ interleave with the slot scan; this remains an advisory metadata snapshot.
+ Nonleader exec does not gain an accounting-only leader alias. Its current
+ identity/publication gap also limits Linux-exact task-directory counts after
+ exec; the advisory count cannot prove identity takeover or authorize a TID.
++## `mem` and `auxv` read boundary
++
++Reading either node resolves the current caller and target and applies
++`check_read_real_creds_access`; an already-open node cannot bypass the check on
++a later read. `mem` is read-only, converts the 64-bit offset to the target
++platform's address width with checked conversion, and lets `MmSpace::read_remote`
++enforce address-space and page-fault rules. The node never dereferences a user
++address directly. `auxv` returns only the stored raw ABI vector and cannot
++extend task lifetime.
+diff --git a/fs/filesystems/procfs/src/task_nodes/root.rs b/fs/filesystems/procfs/src/task_nodes/root.rs
+index 0e959b0..bf6e7ce 100755
+--- a/fs/filesystems/procfs/src/task_nodes/root.rs
++++ b/fs/filesystems/procfs/src/task_nodes/root.rs
+@@ -29,8 +29,8 @@ use kvfs::{
+     CommandFile, Dentry, FileOperations, InodeOperations, InodeSymlinkOperations, LookupFlags,
+     LookupIntent, MagicLinkOps, Metadata, MetadataUpdate, NodeFlags, NodePermission, NodeType,
+     ResolvedObject, SeqFileInode, SeqIterator, SimpleDir, SimpleDirLookup, SimpleDirOps,
+-    SimpleFile, SimpleFileOperation, SimpleFs, SimpleFsNode, VfsError, VfsFile, VfsInode,
+-    VfsResult,
++    SimpleFile, SimpleFileOperation, SimpleFileOps, SimpleFs, SimpleFsNode, VfsError, VfsFile,
++    VfsInode, VfsResult,
+ };
+ 
+ #[cfg(feature = "tee")]
+@@ -341,9 +341,9 @@ fn format_task_status(
+     // count.
+     let rss_kb = stat.map_or(0, |stat| (stat.rss.max(0) as u64) * 4);
+     format!(
+-        "Name:\t{}\nState:\t{} ({})\nTgid:\t{}\nPid:\t{}\nPPid:\t{}\nUid:\t{} {} {} \
+-         {}\nGid:\t{} {} {} {}\nCpus_allowed:\t1\nCpus_allowed_list:\t0\nMems_allowed:\t1\n\
+-         Mems_allowed_list:\t0\nVmSize:\t{} kB\nVmRSS:\t{} kB\nThreads:\t{}\n",
++        "Name:\t{}\nState:\t{} ({})\nTgid:\t{}\nPid:\t{}\nPPid:\t{}\nUid:\t{}\t{}\t{}\t\
++         {}\nGid:\t{}\t{}\t{}\t{}\nGroups:\t \nCpus_allowed:\t1\nCpus_allowed_list:\t0\n\
++         Mems_allowed:\t1\nMems_allowed_list:\t0\nVmSize:\t{} kB\nVmRSS:\t{} kB\nThreads:\t{}\n",
+         name,
+         state,
+         state_name,
+@@ -493,6 +493,9 @@ fn render_maps_line(item: &MapsEntry) -> String {
+             line.push(' ');
+         }
+         line.push_str(path);
++    } else {
++        // Linux keeps the empty pathname column separated from the inode.
++        line.push(' ');
+     }
+ 
+     line.push('\n');
+@@ -823,6 +826,35 @@ fn task_namespace_link_target(kind: &str, task: &KtaskRef) -> VfsResult<String>
+     }
+ }
+ 
++fn read_authorized_task(task_weak: &WeakKtaskRef) -> VfsResult<KtaskRef> {
++    let task = upgrade_task(task_weak)?;
++    let current_task = current();
++    let reader = current_task
++        .try_as_thread()
++        .ok_or(VfsError::NoSuchProcess)?;
++    kprocess::ptrace::check_read_real_creds_access(reader, task.as_thread())?;
++    Ok(task)
++}
++
++struct ProcessMemoryFile {
++    task: WeakKtaskRef,
++}
++
++impl SimpleFileOps for ProcessMemoryFile {
++    fn read_all(&self) -> VfsResult<Cow<'_, [u8]>> {
++        Err(VfsError::InvalidInput)
++    }
++
++    fn read_at(&self, _file: &VfsFile, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
++        if buf.is_empty() {
++            return Ok(0);
++        }
++        let task = read_authorized_task(&self.task)?;
++        let address = usize::try_from(offset).map_err(|_| VfsError::BadAddress)?;
++        kprocess::ptrace::read_process_memory(task.as_thread(), address, buf)
++    }
++}
++
+ struct ThreadNsDir {
+     fs: Arc<SimpleFs>,
+     task: WeakKtaskRef,
+@@ -890,6 +922,8 @@ impl SimpleDirOps for ThreadDir {
+                 "ns",
+                 "cmdline",
+                 "comm",
++                "auxv",
++                "mem",
+                 "exe",
+                 "fd",
+             ]
+@@ -1400,6 +1434,34 @@ impl SimpleDirOps for ThreadDir {
+                     }),
+                 ),
+             ),
++            "auxv" => lookup.file(
++                name,
++                SimpleFile::new_regular_with_permission(
++                    fs.clone(),
++                    NodePermission::OWNER_READ
++                        | NodePermission::GROUP_READ
++                        | NodePermission::OTHER_READ,
++                    {
++                        let task_weak = task_weak.clone();
++                        move || {
++                            let task = read_authorized_task(&task_weak)?;
++                            Ok(task.as_thread().process().auxv_bytes().as_ref().clone())
++                        }
++                    },
++                ),
++            ),
++            "mem" => lookup.file(
++                name,
++                SimpleFile::new_regular_with_permission(
++                    fs.clone(),
++                    NodePermission::OWNER_READ
++                        | NodePermission::GROUP_READ
++                        | NodePermission::OTHER_READ,
++                    ProcessMemoryFile {
++                        task: task_weak.clone(),
++                    },
++                ),
++            ),
+             "exe" => lookup.file(
+                 name,
+                 SimpleFile::new(fs.clone(), NodeType::Symlink, {
+diff --git a/fs/kvfs/docs/design.md b/fs/kvfs/docs/design.md
+old mode 100755
+new mode 100644
+index 03d0ae1..e2ea2e8
+--- a/fs/kvfs/docs/design.md
++++ b/fs/kvfs/docs/design.md
+@@ -961,3 +961,10 @@ changing the position. Seeking beyond EOF is allowed and reading there returns
+ zero. Tests cover differently sized generations, EOF, backward seeks and
+ invalid offsets. Snapshot operations do not advertise `CAN_WRITE`: write-mode
+ writes fail with `InvalidInput`; read-only writes fail with `BadFileDescriptor`.
++## Offset-aware simple-file reads
++
++`SimpleFileOps::read_at` is the generated-file read primitive. Its default
++adapts `read_all` by slicing at the requested offset, preserving existing
++generated and snapshot files. Dynamic procfs nodes can override it when content
++depends on the offset, allowing `/proc/<pid>/mem` to perform remote reads for
++`read` and `pread` without materializing the whole address space.
+diff --git a/fs/kvfs/docs/security.md b/fs/kvfs/docs/security.md
+old mode 100755
+new mode 100644
+index b1f3b87..0f51749
+--- a/fs/kvfs/docs/security.md
++++ b/fs/kvfs/docs/security.md
+@@ -489,3 +489,10 @@ this cost in access and resource policy.
+ 再获取 invalidate shared 并重采样 EOF，才发布后续窗口。
+ 并发 pread 可改变同一打开描述的历史，但不能绕过初始化、身份复核或截断保护。
+ 独立打开不共享策略状态，dup/fork 的同一打开描述引用共享状态。
++## Dynamic simple-file offsets
++
++The default `read_at` checks the requested offset against generated content
++length before converting or slicing. Dynamic implementations receive the exact
++64-bit offset and remain responsible for their own authorization and checked
++address conversion. Sequential iterator reads keep the existing partial-read
++behavior; a backing error after progress returns the completed byte count.
+diff --git a/fs/kvfs/src/simple_file.rs b/fs/kvfs/src/simple_file.rs
+old mode 100755
+new mode 100644
+index 2bf7425..ffdc1f7
+--- a/fs/kvfs/src/simple_file.rs
++++ b/fs/kvfs/src/simple_file.rs
+@@ -25,6 +25,16 @@ pub trait SimpleFileOps: Send + Sync + 'static {
+     /// Reads all content in the file.
+     fn read_all(&self) -> VfsResult<Cow<'_, [u8]>>;
+ 
++    /// Reads initialized file bytes at one explicit offset.
++    ///
++    /// The default adapts [`Self::read_all`] for generated files. Dynamic
++    /// files may override this method when their content depends on the
++    /// requested offset.
++    fn read_at(&self, _file: &VfsFile, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
++        let data = self.read_all()?;
++        read_generated_bytes(&data, buf, offset)
++    }
++
+     /// Handles one scalar write; read-only files reject it by default.
+     fn write(&self, _file: &VfsFile, _data: &[u8], _offset: u64) -> VfsResult<usize> {
+         Err(VfsError::BadFileDescriptor)
+@@ -319,9 +329,8 @@ impl FileOperations for GeneratedFileOperations {
+         true
+     }
+ 
+-    fn read(&self, _file: &VfsFile, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
+-        let data = self.0.read_all()?;
+-        read_generated_bytes(&data, buf, offset)
++    fn read(&self, file: &VfsFile, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
++        self.0.read_at(file, buf, offset)
+     }
+ 
+     fn write(&self, file: &VfsFile, buf: &[u8], offset: u64) -> VfsResult<usize> {
+diff --git a/mm/memspace/docs/design.md b/mm/memspace/docs/design.md
+old mode 100755
+new mode 100644
+index e739e6d..a20d254
+--- a/mm/memspace/docs/design.md
++++ b/mm/memspace/docs/design.md
+@@ -284,3 +284,10 @@ dirty tracking.
+ - `PageTableMut::finish()` 是释放 detached frames 前的 TLB finalization boundary。
+ - `VmAreaSet` 清空后，VMA metadata 和 runtime references 一起释放。
+ - File/anon object view guards 随 runtime/object 引用释放并注销 view。
++## Remote diagnostic reads
++
++`MmSpace::read_remote` walks 4 KiB pages under the address-space lock. If a
++page-table entry is missing, it invokes the same VMA fault dispatcher used by
++user faults before querying the entry again. Copying stops at the first
++genuinely unmapped page after progress, matching Linux partial-read behavior.
++The method never creates a writable mapping and does not alter VMA metadata.
+diff --git a/mm/memspace/docs/security.md b/mm/memspace/docs/security.md
+old mode 100755
+new mode 100644
+index 6a3fd50..de32226
+--- a/mm/memspace/docs/security.md
++++ b/mm/memspace/docs/security.md
+@@ -166,3 +166,11 @@
+ - [ ] Unsupported Linux semantics 是否显式返回错误而不是静默降级。
+ - [ ] 新增地址空间 observer 是否只持有 `MmPin` 或普通 `Arc`，不误用
+   `MmUserHandle` 延长用户映射生命周期。
++## Remote read trust boundary
++
++Remote reads originate only after the syscall or procfs caller has authorized
++the target. `read_remote` bounds-checks the requested user range, resolves
++each 4 KiB page through the live page table, and revalidates the mapping after
++a demand fault. Output copies are bounded by the caller-provided kernel slice.
++The method cannot expose kernel virtual addresses or create a mapping, but it
++can materialize a resident page from an authorized user VMA.
+diff --git a/mm/memspace/src/aspace.rs b/mm/memspace/src/aspace.rs
+index 10779dd..c9fbb3e 100755
+--- a/mm/memspace/src/aspace.rs
++++ b/mm/memspace/src/aspace.rs
+@@ -587,14 +587,17 @@ impl MmSpace {
+     /// except `count_missing` which counts present 4 KiB pages whose frame has
+     /// no mapcount entry. DEVICE/UNCACHED page-table entries are excluded just
+     /// as `mapcount::add/sub` does, so PSS and mapcount describe one object.
+-    pub fn pss_region(&self, start: usize, end: usize)
+-        -> (u64, u64, u64, u64, u64) {
++    pub fn pss_region(&self, start: usize, end: usize) -> (u64, u64, u64, u64, u64) {
+         let (mut rss, mut pss, mut shared, mut private, mut missing) =
+             (0u64, 0u64, 0u64, 0u64, 0u64);
+         self.pgtbl.for_each_present_leaf(|va, pa, flags, size| {
+-            if va < start || va >= end { return; }
++            if va < start || va >= end {
++                return;
++            }
+             // PagingFlags::DEVICE = 1<<4, UNCACHED = 1<<5 (page_table/defs.rs).
+-            if flags.bits() & 0x30 != 0 { return; }
++            if flags.bits() & 0x30 != 0 {
++                return;
++            }
+             let n = (size as usize) / PAGE_SIZE_4K;
+             let base_pfn = pa.as_usize() >> 12;
+             for k in 0..n {
+@@ -604,8 +607,11 @@ impl MmSpace {
+                     missing += 1;
+                 } else {
+                     pss += (PAGE_SIZE_4K as u64) / u64::from(c);
+-                    if c > 1 { shared += PAGE_SIZE_4K as u64; }
+-                    else { private += PAGE_SIZE_4K as u64; }
++                    if c > 1 {
++                        shared += PAGE_SIZE_4K as u64;
++                    } else {
++                        private += PAGE_SIZE_4K as u64;
++                    }
+                 }
+             }
+         });
+@@ -614,16 +620,19 @@ impl MmSpace {
+ 
+     /// Linux-compatible minimal `/proc/<pid>/smaps_rollup` body.
+     pub fn smaps_rollup(&self) -> String {
+-        let (rss, pss, shared, private, missing) =
+-            self.pss_region(0, 1usize << 48);
++        let (rss, pss, shared, private, missing) = self.pss_region(0, 1usize << 48);
+         // x-kernel has no per-page dirty tracking yet: all accounted bytes are
+         // reported Clean and both Dirty fields are 0. Rss/Pss are unaffected.
+         format!(
+-            "Rss:                {} kB\nPss:                {} kB\n\
+-             Shared_Clean:       {} kB\nShared_Dirty:       0 kB\n\
+-             Private_Clean:      {} kB\nPrivate_Dirty:      0 kB\n\
+-             XkCountMissing:     {} pages\n",
+-            rss / 1024, pss / 1024, shared / 1024, private / 1024, missing)
++            "Rss:                {} kB\nPss:                {} kB\nShared_Clean:       {} \
++             kB\nShared_Dirty:       0 kB\nPrivate_Clean:      {} kB\nPrivate_Dirty:      0 \
++             kB\nXkCountMissing:     {} pages\n",
++            rss / 1024,
++            pss / 1024,
++            shared / 1024,
++            private / 1024,
++            missing
++        )
+     }
+ 
+     /// Returns a mutable reference to the inner page table.
+@@ -1310,6 +1319,76 @@ impl MmSpace {
+         })
+     }
+ 
++    /// Reads remote memory, demand-paging lazily faulted pages on demand.
++    ///
++    /// A later hole returns the bytes copied so far, matching Linux partial
++    /// remote-read semantics. [`KError::BadAddress`] is returned only when the
++    /// first page cannot be resolved.
++    ///
++    /// # Errors
++    ///
++    /// Returns [`KError::BadAddress`] when the range leaves the user address
++    /// space or no byte can be mapped.
++    pub fn read_remote(&mut self, start: VirtAddr, buf: &mut [u8]) -> KResult<usize> {
++        if buf.is_empty() {
++            return Ok(0);
++        }
++        if !self.contains_range(start, buf.len()) {
++            return Err(KError::BadAddress);
++        }
++        let end = start + buf.len();
++        let pages =
++            PageIter4K::new(start.align_down_4k(), end.align_up_4k()).ok_or(KError::BadAddress)?;
++        let mut bytes_read = 0usize;
++
++        for vaddr in pages {
++            if bytes_read == buf.len() {
++                break;
++            }
++            let mut paddr = match self.pgtbl.query(vaddr) {
++                Ok((paddr, ..)) => paddr,
++                Err(_) => {
++                    let outcome =
++                        self.handle_page_fault(vaddr, PageFaultFlags::READ | PageFaultFlags::USER);
++                    if !outcome.is_resolved() {
++                        if bytes_read == 0 {
++                            return Err(KError::BadAddress);
++                        }
++                        break;
++                    }
++                    match self.pgtbl.query(vaddr) {
++                        Ok((paddr, ..)) => paddr,
++                        Err(_) if bytes_read == 0 => return Err(KError::BadAddress),
++                        Err(_) => break,
++                    }
++                }
++            };
++
++            let mut copy_size = (buf.len() - bytes_read).min(PAGE_SIZE_4K);
++            if vaddr == start.align_down_4k() {
++                let offset = start.align_offset_4k();
++                if offset != 0 {
++                    copy_size = copy_size.min(PAGE_SIZE_4K - offset);
++                    paddr += offset;
++                }
++            }
++
++            // SAFETY: `query` established a present page-table mapping and
++            // `p2v` makes its physical frame readable. `copy_size` is bounded
++            // by both the remaining output slice and the current 4 KiB page,
++            // and the kernel output buffer is disjoint from the user frame.
++            unsafe {
++                core::ptr::copy_nonoverlapping(
++                    p2v(paddr).as_ptr(),
++                    buf.as_mut_ptr().add(bytes_read),
++                    copy_size,
++                );
++            }
++            bytes_read += copy_size;
++        }
++        Ok(bytes_read)
++    }
++
+     /// To write data to the address space.
+     ///
+     /// # Arguments
+diff --git a/posix/process/Cargo.toml b/posix/process/Cargo.toml
+old mode 100755
+new mode 100644
+index 47caa45..e594477
+--- a/posix/process/Cargo.toml
++++ b/posix/process/Cargo.toml
+@@ -26,6 +26,7 @@ klogger.workspace = true
+ kprocess.workspace = true
+ kuaccess.workspace = true
+ ksignal.workspace = true
++kspin.workspace = true
+ ksync.workspace = true
+ ktask.workspace = true
+ ktime_types.workspace = true
+diff --git a/posix/process/src/runtime.rs b/posix/process/src/runtime.rs
+old mode 100755
+new mode 100644
+index f7f7021..72446f9
+--- a/posix/process/src/runtime.rs
++++ b/posix/process/src/runtime.rs
+@@ -12,9 +12,9 @@ use kerrno::{KError, KResult, LinuxError};
+ use khal::uspace::{ExceptionKind, ReturnReason, UserContext};
+ use kidentity::PidHandle;
+ use kprocess::{
+-    AsThread, CpuTimeState, Pid, Thread, Tid, UserThreadRuntimeAction, current_user_process,
+-    current_user_process_address_space, current_user_thread, poll_cpu_timers, process_exit,
+-    process_signals,
++    AsThread, CpuTimeState, Pid, PtraceRegsSnapshot, Thread, Tid, UserThreadRuntimeAction,
++    current_user_process, current_user_process_address_space, current_user_thread, poll_cpu_timers,
++    process_exit, process_signals,
+ };
+ use ksignal::{SignalInfo, SignalOsAction, SignalSet, Signo};
+ use ktask::{TaskInner, current};
+@@ -70,6 +70,7 @@ pub(crate) fn run_user_thread_loop(
+     info!("Enter user space: ip={:#x}, sp={:#x}", uctx.ip(), uctx.sp());
+ 
+     while !thr.is_exiting() {
++        wait_for_ptrace_stop(&thr, &mut uctx);
+         wait_for_group_sigstop(&thr, &mut uctx);
+         if thr.is_exiting() {
+             break;
+@@ -110,6 +111,28 @@ pub(crate) fn run_user_thread_loop(
+                         outcome,
+                         flags,
+                     );
++                    // If a tracer is attached, publish the fault siginfo and
++                    // stop for inspection instead of dying immediately. When
++                    // the tracer continues or detaches, deliver the signal.
++                    if thr.is_traced() {
++                        let code = if matches!(outcome, PageFaultOutcome::AccessDenied) {
++                            2 // SEGV_ACCERR
++                        } else {
++                            1 // SEGV_MAPERR
++                        };
++                        if thr
++                            .request_ptrace_stop(
++                                signo as i32,
++                                build_fault_siginfo(signo as i32, code, addr.as_usize() as u64),
++                            )
++                            .is_ok()
++                        {
++                            if let Some(tracer) = thr.ptrace_tracer() {
++                                kprocess::ptrace::wake_tracer(tracer);
++                            }
++                            wait_for_ptrace_stop(&thr, &mut uctx);
++                        }
++                    }
+                     raise_signal_fatal(SignalInfo::new_kernel(signo))
+                         .expect("Failed to send fatal fault signal");
+                 }
+@@ -185,7 +208,10 @@ pub(crate) fn run_user_thread_loop(
+ // without waiting for CONT so that group exit can proceed.
+ fn wait_for_group_sigstop(thr: &Thread, uctx: &mut UserContext) {
+     let manager = thr.signal_manager();
+-    while manager.process().group_sigstop_requested() && !thr.is_exiting() {
++    while manager.process().group_sigstop_requested()
++        && !thr.is_exiting()
++        && !thr.is_ptrace_stop_requested()
++    {
+         if manager.pending().has(Signo::SIGKILL) {
+             let _ = check_signals(thr, uctx, None);
+         } else {
+@@ -194,6 +220,69 @@ fn wait_for_group_sigstop(thr: &Thread, uctx: &mut UserContext) {
+     }
+ }
+ 
++fn siginfo_with_code(signo: i32, code: i32) -> [u8; 128] {
++    let mut bytes = [0u8; 128];
++    bytes[0..4].copy_from_slice(&(signo as u32).to_ne_bytes());
++    bytes[4..8].copy_from_slice(&0u32.to_ne_bytes());
++    bytes[8..12].copy_from_slice(&(code as u32).to_ne_bytes());
++    bytes
++}
++
++/// Builds the `_sigfault` arm of a Linux `siginfo_t`.
++fn build_fault_siginfo(signo: i32, code: i32, addr: u64) -> [u8; 128] {
++    let mut bytes = siginfo_with_code(signo, code);
++    bytes[16..24].copy_from_slice(&addr.to_ne_bytes());
++    bytes
++}
++
++/// Captures the live user trapframe plus the current FP/SIMD state.
++#[cfg(target_arch = "aarch64")]
++fn capture_ptrace_regs(uctx: &UserContext) -> PtraceRegsSnapshot {
++    let fp = {
++        let _pin = kspin::NoPreemptIrqSave::new();
++        khal::FpState::save_current()
++    };
++    PtraceRegsSnapshot {
++        x: *uctx.x(),
++        sp: uctx.sp_u64(),
++        pc: uctx.ip_u64(),
++        pstate: uctx.spsr_u64(),
++        tpidr: uctx.tls_u64(),
++        vregs: fp.regs,
++        fpsr: fp.fpsr,
++        fpcr: fp.fpcr,
++    }
++}
++
++#[cfg(not(target_arch = "aarch64"))]
++fn capture_ptrace_regs(_uctx: &UserContext) -> PtraceRegsSnapshot {
++    PtraceRegsSnapshot::default()
++}
++
++// A ptrace stop is requested by `PTRACE_ATTACH`/`PTRACE_SEIZE`/`PTRACE_INTERRUPT`
++// and cleared by `PTRACE_CONT`/`PTRACE_DETACH`. The target captures its real
++// user trapframe and FP/SIMD state once, publishes the stop, then polls until
++// the tracer releases it, the thread exits, or SIGKILL is pending.
++fn wait_for_ptrace_stop(thr: &Thread, uctx: &mut UserContext) {
++    let manager = thr.signal_manager();
++    loop {
++        if !thr.is_ptrace_stop_requested() || thr.is_exiting() {
++            return;
++        }
++        let snapshot = capture_ptrace_regs(uctx);
++        if thr.mark_ptrace_stopped(snapshot) {
++            if let Some(tracer) = thr.ptrace_tracer() {
++                kprocess::ptrace::wake_tracer(tracer);
++            }
++        }
++        if manager.pending().has(Signo::SIGKILL) {
++            let _ = check_signals(thr, uctx, None);
++            return;
++        }
++        ktask::sleep(ktime_types::TimeSpan::from_millis(10));
++    }
++}
++
+ /// Robust futex list node for robust mutexes.
+ #[repr(C)]
+ #[derive(Debug, Copy, Clone, AnyBitPattern)]
+@@ -374,6 +463,7 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
+         error!("tee_session_release_state on thread exit: {e:#010X?}");
+     }
+ 
++    kprocess::ptrace::release_tracee_on_exit(&thr);
+     thr.detach_cgroup();
+     let is_last_thread = process_exit::finish_thread_exit(process, &current(), exit_code);
+ 
+diff --git a/process/kexec/docs/design.md b/process/kexec/docs/design.md
+old mode 100755
+new mode 100644
+index 4f85360..7982c42
+--- a/process/kexec/docs/design.md
++++ b/process/kexec/docs/design.md
+@@ -236,3 +236,10 @@ interfaces in `src/loader.rs`; production loading has no injection selector.
+ File-private BSS page prefixes are capped at the actual executable size,
+ including when the BSS offset lies beyond EOF within the same page. The
+ remaining bytes are zero-filled rather than copied from the file cache.
++## Retained auxiliary vector
++
++Prepared exec images serialize the loader's `AuxEntry` sequence in target word
++width and native byte order and append `(AT_NULL, 0)`. The bytes are retained
++with the prepared image, transferred through `ProcessExecUpdate` only after the
++new MM is installed, and published on `Process`. Fork copies the current
++process's byte snapshot; a later exec replaces it with the new image's vector.
+diff --git a/process/kexec/docs/security.md b/process/kexec/docs/security.md
+old mode 100755
+new mode 100644
+index 7298f24..4cbf50c
+--- a/process/kexec/docs/security.md
++++ b/process/kexec/docs/security.md
+@@ -136,3 +136,10 @@ validation still apply, and nonempty declared file ranges must remain within EOF
+ File-private BSS page prefixes are capped at the actual executable size,
+ including when the BSS offset lies beyond EOF within the same page. The
+ remaining bytes are zero-filled rather than copied from the file cache.
++## Auxiliary-vector serialization
++
++The stored vector is derived from already validated ELF layout values and the
++credential snapshot used to prepare the image. It is serialized into owned bytes
++without user pointers or raw file data. The terminal NUL entry is loader-owned,
++so procfs readers always receive a bounded vector with a valid terminator. The
++snapshot cannot be mutated after publication.
+diff --git a/process/kexec/src/loader.rs b/process/kexec/src/loader.rs
+old mode 100755
+new mode 100644
+index cbec36b..526013b
+--- a/process/kexec/src/loader.rs
++++ b/process/kexec/src/loader.rs
+@@ -5,7 +5,7 @@
+ //! ELF loading for user programs.
+ 
+ use alloc::{borrow::ToOwned, string::String, sync::Arc, vec, vec::Vec};
+-use core::{ffi::CStr, iter};
++use core::{ffi::CStr, iter, mem::size_of};
+ 
+ use filemap::new_file_private_vma;
+ use kcred::Cred;
+@@ -239,6 +239,7 @@ pub struct PreparedExecImage {
+     interpreter: Option<PreparedElfImage>,
+     layout: ExecLayoutPlan,
+     stack_data: Vec<u8>,
++    auxv_bytes: Vec<u8>,
+     entry: VirtAddr,
+     user_sp: VirtAddr,
+     #[cfg(unittest)]
+@@ -268,6 +269,16 @@ impl PreparedExecImage {
+     }
+ }
+ 
++impl PreparedExecImage {
++    /// Returns the raw ELF auxiliary vector installed by this image.
++    ///
++    /// Entries use the target word width and native byte order and end with
++    /// the required `(AT_NULL, 0)` pair.
++    pub fn auxv_bytes(&self) -> &[u8] {
++        &self.auxv_bytes
++    }
++}
++
+ struct PreparedElfImage {
+     cache_entry: Arc<ElfCacheEntry>,
+     image: ValidatedElfImage,
+@@ -521,6 +532,7 @@ impl ElfLoader {
+         )?;
+         let entry = exec_entry(&executable, interpreter.as_ref(), &layout)?;
+         let auxv = initial_aux_vector(&executable.image, &layout, binprm.cred())?;
++        let auxv_bytes = serialize_aux_vector(&auxv);
+         let (user_sp, stack_data) = prepare_initial_stack(
+             binprm.args(),
+             binprm.envs(),
+@@ -532,6 +544,7 @@ impl ElfLoader {
+             interpreter,
+             layout,
+             stack_data,
++            auxv_bytes,
+             entry,
+             user_sp,
+             #[cfg(unittest)]
+@@ -540,6 +553,17 @@ impl ElfLoader {
+     }
+ }
+ 
++fn serialize_aux_vector(auxv: &[AuxEntry]) -> Vec<u8> {
++    let mut bytes = Vec::with_capacity((auxv.len() + 1) * 2 * size_of::<usize>());
++    for entry in auxv {
++        bytes.extend_from_slice(&(entry.get_type() as usize).to_ne_bytes());
++        bytes.extend_from_slice(&entry.value().to_ne_bytes());
++    }
++    bytes.extend_from_slice(&0usize.to_ne_bytes());
++    bytes.extend_from_slice(&0usize.to_ne_bytes());
++    bytes
++}
++
+ fn map_prepared_image(uspace: &mut MmSpace, prepared: &PreparedExecImage) -> KResult {
+     let executable_bias = prepared.layout.executable_bias();
+ 
+diff --git a/process/kprocess/docs/design.md b/process/kprocess/docs/design.md
+old mode 100755
+new mode 100644
+index a9f9cdb..4f6f43b
+--- a/process/kprocess/docs/design.md
++++ b/process/kprocess/docs/design.md
+@@ -371,3 +371,17 @@ held. Another test explicitly exits the leader before a sibling and checks that
+ only the leader remains until reap. These definitions exercise real member exit
+ and reap with never-run tasks; they do not execute an exec syscall or prove
+ identity takeover. Their execution must be checked against this head's CI.
++## Ptrace diagnostics and auxiliary-vector retention
++
++Each `Thread` owns a `SpinNoIrq<PtraceState>`. The state records tracer
++ownership, attach/seize mode, stop-request and wait-report phases, the 128-byte
++`siginfo_t`, options, and a real AArch64 register snapshot. The target captures
++GP registers, SP, PC, SPSR, `TPIDR_EL0`, and live FP/SIMD state when it reaches
++the user-loop stop gate. Waiting never holds the state lock across sleep.
++
++Tracer wait scans cover published attached threads rather than adding them to
++the ordinary parent-child list. A stop wake uses the tracer process's existing
++child-exit poll set. Thread exit clears ownership and wakes the tracer.
++`PR_SET_PTRACER` policy is stored on `Process` and inherited by fork. Committed
++exec also stores the loader-produced raw auxiliary vector on `Process`;
++forked children retain a snapshot of the current image's vector.
+diff --git a/process/kprocess/docs/security.md b/process/kprocess/docs/security.md
+old mode 100755
+new mode 100644
+index ebd58f3..39a05ad
+--- a/process/kprocess/docs/security.md
++++ b/process/kprocess/docs/security.md
+@@ -243,3 +243,17 @@ provide a production reuse path. Any future recycling policy must preserve leade
+ retention separately from replacement publication before changing that invariant.
+ The count is a slot scan, not a global counter or atomic snapshot. No new unsafe code or sleepable lock
+ is introduced, and directory metadata locks are not held across the query.
++## Ptrace state and tracer policy
++
++Attach and diagnostic read access require the existing real-credential check
++or an explicit `PR_SET_PTRACER_ANY`/exact-PID admission. Only the recorded
++tracer may inspect a stop, change options, resume, or detach it. State methods
++validate tracer identity under the per-thread spinlock; callers perform wake,
++interrupt, allocation, and sleeping operations after releasing it.
++
++Register and signal snapshots are copied from the target trap context and
++hardware state, never synthesized. A second tracer is rejected. Thread exit
++retains no tracing relationship and wakes its tracer through a live process
++lookup. The auxiliary vector contains loader-produced ABI words and no kernel
++pointers beyond the same process-visible values installed on the initial user
++stack.
+diff --git a/process/kprocess/src/lib.rs b/process/kprocess/src/lib.rs
+old mode 100755
+new mode 100644
+index acd6e62..a55a6dd
+--- a/process/kprocess/src/lib.rs
++++ b/process/kprocess/src/lib.rs
+@@ -105,7 +105,7 @@ pub use credentials::{current_cred, current_real_cred};
+ pub use pidfd::PidFd;
+ pub use posix_types::{Pid, Tid};
+ pub use process::{
+-    LiveAddressSpace, Process, ProcessExecUpdate, ProcessExitPublication, init_proc,
++    LiveAddressSpace, Process, ProcessExecUpdate, ProcessExitPublication, TracerPolicy, init_proc,
+ };
+ pub use process_group::ProcessGroup;
+ pub(crate) use process_group::ProcessGroupMemberSlot;
+@@ -120,10 +120,10 @@ pub use stat::TaskStat;
+ #[cfg(feature = "tee")]
+ pub use tee_task_iface::{TeeSessionCtxTrait, TeeTaCtx};
+ pub use thread::{
+-    AsThread, CpuTimeState, CurrentThread, NiceValue, PreparedUserClone, SchedulerParameters,
+-    Thread, current_fs_context, current_user_mm_id, current_user_process,
+-    current_user_process_address_space, current_user_process_fs_context, current_user_thread,
+-    current_user_tid, with_current_user_thread,
++    AsThread, CpuTimeState, CurrentThread, NiceValue, PreparedUserClone, PtraceRegsSnapshot,
++    PtraceState, SchedulerParameters, Thread, current_fs_context, current_user_mm_id,
++    current_user_process, current_user_process_address_space, current_user_process_fs_context,
++    current_user_thread, current_user_tid, with_current_user_thread,
+ };
+ pub use timer_delivery::{
+     dispatch_timer_delivery, init_timer_runtime, poll_cpu_timers, spawn_alarm_task,
+diff --git a/process/kprocess/src/process.rs b/process/kprocess/src/process.rs
+old mode 100755
+new mode 100644
+index 6d6bc72..35846be
+--- a/process/kprocess/src/process.rs
++++ b/process/kprocess/src/process.rs
+@@ -8,7 +8,10 @@ mod runtime_access;
+ mod thread_membership;
+ mod tree;
+ 
+-use alloc::sync::{Arc, Weak};
++use alloc::{
++    sync::{Arc, Weak},
++    vec::Vec,
++};
+ use core::fmt;
+ 
+ use exit::{AtomicProcessExitState, ProcessExitState};
+@@ -32,6 +35,23 @@ use crate::{
+     publication::PublishedProcessSlot,
+ };
+ 
++/// Yama-style ptracer admission policy installed by `PR_SET_PTRACER`.
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum TracerPolicy {
++    /// Legacy semantics: `check_read_real_creds_access` alone governs access.
++    Legacy,
++    /// `PR_SET_PTRACER_ANY`: any process may ptrace this one.
++    Any,
++    /// Only the given PID may ptrace this process.
++    Only(Pid),
++}
++
++impl Default for TracerPolicy {
++    fn default() -> Self {
++        Self::Legacy
++    }
++}
++
+ /// Stable process identity with parent/group relations, exit state and runtime capabilities.
+ pub struct Process {
+     /// Stable process-leader PID handle. Future PID namespace work should keep
+@@ -64,6 +84,10 @@ pub struct Process {
+     /// Published PID slot, retained so exit/reap can retire visibility without
+     /// taking the publication table lock inside `process_domain`.
+     pid_publication_slot: SpinNoIrq<Option<Weak<PublishedProcessSlot>>>,
++    /// Yama-style `PR_SET_PTRACER` admission policy.
++    tracer_policy: SpinNoIrq<TracerPolicy>,
++    /// Raw little-endian ELF auxiliary vector captured by the last successful exec.
++    auxv: SpinNoIrq<Arc<Vec<u8>>>,
+ }
+ 
+ impl Process {
+@@ -78,6 +102,27 @@ impl Process {
+         self.leader_task_number.root_nr()
+     }
+ 
++    /// Returns the `PR_SET_PTRACER` admission policy.
++    pub fn tracer_policy(&self) -> TracerPolicy {
++        *self.tracer_policy.lock()
++    }
++
++    /// Installs a `PR_SET_PTRACER` admission policy.
++    pub fn set_tracer_policy(&self, policy: TracerPolicy) {
++        *self.tracer_policy.lock() = policy;
++    }
++
++    /// Returns the raw ELF auxiliary vector for the current program image.
++    pub fn auxv_bytes(&self) -> Arc<Vec<u8>> {
++        self.auxv.lock().clone()
++    }
++
++    /// Publishes the raw ELF auxiliary vector for a committed program image.
++    pub(crate) fn set_auxv_bytes(&self, auxv: Vec<u8>) {
++        let auxv = Arc::new(auxv);
++        *self.auxv.lock() = auxv;
++    }
++
+     /// Returns the exit signal configured for this process.
+     pub fn exit_signal(&self) -> Option<Signo> {
+         let _domain = process_domain::read_lock();
+@@ -190,6 +235,12 @@ impl Process {
+         exit_signal: Option<Signo>,
+     ) -> Arc<Process> {
+         let pid = leader_task_number.root_nr();
++        let tracer_policy = parent
++            .as_ref()
++            .map_or(TracerPolicy::Legacy, |parent| parent.tracer_policy());
++        let auxv = parent
++            .as_ref()
++            .map_or_else(|| Arc::new(Vec::new()), |parent| parent.auxv_bytes());
+         let group = parent.as_ref().map_or_else(
+             || {
+                 let session = Session::new(pid);
+@@ -212,6 +263,8 @@ impl Process {
+             group_membership,
+             runtime_ref: SpinNoIrq::new(None),
+             pid_publication_slot: SpinNoIrq::new(None),
++            tracer_policy: SpinNoIrq::new(tracer_policy),
++            auxv: SpinNoIrq::new(auxv),
+         })
+     }
+ 
+diff --git a/process/kprocess/src/process/runtime_access.rs b/process/kprocess/src/process/runtime_access.rs
+old mode 100755
+new mode 100644
+index e340b1f..0b89277
+--- a/process/kprocess/src/process/runtime_access.rs
++++ b/process/kprocess/src/process/runtime_access.rs
+@@ -136,6 +136,7 @@ pub struct ProcessExecUpdate {
+     failure_hits: Option<Arc<AtomicUsize>>,
+     pub(super) exe_path: String,
+     pub(super) cmdline: Arc<Vec<String>>,
++    pub(super) auxv_bytes: Vec<u8>,
+     #[cfg(feature = "tee")]
+     pub(super) ta_head_bytes: Vec<u8>,
+ }
+@@ -148,6 +149,7 @@ impl ProcessExecUpdate {
+             failure_hits: None,
+             exe_path,
+             cmdline,
++            auxv_bytes: Vec::new(),
+             #[cfg(feature = "tee")]
+             ta_head_bytes: Vec::new(),
+         }
+@@ -160,6 +162,12 @@ impl ProcessExecUpdate {
+         self
+     }
+ 
++    /// Installs the raw ELF auxiliary vector for the committed image.
++    pub fn with_auxv_bytes(mut self, auxv_bytes: Vec<u8>) -> Self {
++        self.auxv_bytes = auxv_bytes;
++        self
++    }
++
+     /// Installs the TEE TA header bytes that should be applied on exec.
+     #[cfg(feature = "tee")]
+     pub fn with_ta_head_bytes(mut self, ta_head_bytes: Vec<u8>) -> Self {
+@@ -623,6 +631,7 @@ impl Process {
+         #[cfg(feature = "tee")]
+         runtime.clear_tee_runtime_private();
+         runtime.set_exec_metadata(update.exe_path, update.cmdline);
++        self.set_auxv_bytes(update.auxv_bytes);
+         #[cfg(unittest)]
+         if let Some(hits) = update.failure_hits {
+             hits.fetch_add(1, Ordering::Relaxed);
+diff --git a/process/kprocess/src/ptrace.rs b/process/kprocess/src/ptrace.rs
+old mode 100755
+new mode 100644
+index 34111ea..4e48be6
+--- a/process/kprocess/src/ptrace.rs
++++ b/process/kprocess/src/ptrace.rs
+@@ -4,12 +4,12 @@
+ 
+ //! Ptrace-style cross-task access checks.
+ 
+-use alloc::sync::Arc;
++use alloc::{sync::Arc, vec::Vec};
+ 
+ use kcred::Cred;
+ use kerrno::{KError, KResult};
+ 
+-use crate::Thread;
++use crate::{AsThread, Pid, Thread, Tid, TracerPolicy, lookup};
+ 
+ /// Checks whether `caller` may inspect `target` using Linux
+ /// `PTRACE_MODE_READ_REALCREDS` semantics.
+@@ -41,6 +41,129 @@ fn check_cross_process_read_real_creds_access(caller: &Cred, target: &Cred) -> K
+     }
+ }
+ 
++/// Authorizes `caller` to ptrace `target`, combining Linux
++/// `PTRACE_MODE_ATTACH_REALCREDS` semantics with the target's Yama
++/// `PR_SET_PTRACER` admission policy.
++pub fn check_ptrace_access(caller: &Thread, target: &Thread) -> KResult<()> {
++    match target.process().tracer_policy() {
++        TracerPolicy::Any => Ok(()),
++        TracerPolicy::Only(pid) if caller.pid() == pid => Ok(()),
++        TracerPolicy::Legacy | TracerPolicy::Only(_) => {
++            check_read_real_creds_access(caller, target)
++        }
++    }
++}
++
++/// A stopped tracee discovered by [`stopped_tracees`].
++#[derive(Debug, Clone, Copy)]
++pub struct PtraceStopInfo {
++    /// Thread ID of the stopped tracee.
++    pub tid: Tid,
++    /// Thread-group ID of the stopped tracee.
++    pub tgid: Pid,
++    /// Process-group ID of the stopped tracee.
++    pub pgid: Pid,
++    /// Signal number reported for this stop.
++    pub signo: i32,
++    /// Raw 128-byte `siginfo_t` snapshot for this stop.
++    pub siginfo: [u8; 128],
++}
++
++/// Identity of a live thread currently attached to one tracer.
++#[derive(Debug, Clone, Copy)]
++pub struct PtraceTraceeInfo {
++    /// Thread ID.
++    pub tid: Tid,
++    /// Thread-group ID.
++    pub tgid: Pid,
++    /// Process-group ID.
++    pub pgid: Pid,
++}
++
++/// Collects all live threads attached to `tracer_pid`, stopped or running.
++pub fn tracee_processes(tracer_pid: Pid) -> Vec<PtraceTraceeInfo> {
++    lookup::task_snapshot()
++        .into_iter()
++        .filter_map(|task| {
++            let thread = task.try_as_thread()?;
++            if !thread.is_ptraced_by(tracer_pid) {
++                return None;
++            }
++            let process = thread.process();
++            Some(PtraceTraceeInfo {
++                tid: thread.tid(),
++                tgid: process.pid(),
++                pgid: process.group().pgid(),
++            })
++        })
++        .collect()
++}
++
++/// Collects published threads stopped by `tracer_pid` and not yet reported.
++///
++/// `waitpid(2)` applies its selector and `WNOWAIT` policy to this list.
++pub fn stopped_tracees(tracer_pid: Pid) -> Vec<PtraceStopInfo> {
++    lookup::task_snapshot()
++        .into_iter()
++        .filter_map(|task| {
++            let thread = task.try_as_thread()?;
++            let signo = thread.ptrace_wait_state(tracer_pid)?;
++            let process = thread.process();
++            Some(PtraceStopInfo {
++                tid: thread.tid(),
++                tgid: process.pid(),
++                pgid: process.group().pgid(),
++                signo,
++                siginfo: thread.ptrace_siginfo(tracer_pid)?,
++            })
++        })
++        .collect()
++}
++
++/// Marks a stopped tracee's current stop as reported to its tracer.
++pub fn mark_tracee_stop_reported(tracer_pid: Pid, tid: Tid) -> Option<i32> {
++    lookup::task(tid)
++        .ok()?
++        .as_thread()
++        .mark_ptrace_stop_reported(tracer_pid)
++}
++
++/// Wakes a tracer's child-exit event after a tracee enters a ptrace stop.
++pub fn wake_tracer(tracer_pid: Pid) {
++    if let Ok(process) = lookup::published_process(tracer_pid) {
++        process.child_exit_event().wake();
++    }
++}
++
++/// Detaches a tracee from its tracer during thread exit and wakes the tracer.
++pub fn release_tracee_on_exit(thread: &Thread) {
++    if let Some(tracer_pid) = thread.release_ptrace_on_exit() {
++        wake_tracer(tracer_pid);
++    }
++}
++
++/// Interrupts the task backing `tid` so it reaches the next ptrace stop gate.
++///
++/// # Errors
++///
++/// Returns `NoSuchProcess` when `tid` is no longer published.
++pub fn interrupt_tracee(tid: Tid) -> KResult<()> {
++    lookup::task(tid)?.interrupt();
++    Ok(())
++}
++
++/// Reads up to `buf.len()` bytes from `target`'s user address space at
++/// `addr`, demand-paging lazily-faulted pages as needed.
++///
++/// Returns the number of bytes actually copied. The target need not be
++/// stopped; its address-space lock serializes the read against teardown.
++pub fn read_process_memory(target: &Thread, addr: usize, buf: &mut [u8]) -> KResult<usize> {
++    let aspace = target.process().address_space()?;
++    aspace
++        .lock()
++        .read_remote(memaddr::VirtAddr::from_usize(addr), buf)
++}
++
+ #[unittest::mod_test]
+ mod tests {
+     use kcred::Cred;
+diff --git a/process/kprocess/src/thread/core.rs b/process/kprocess/src/thread/core.rs
+old mode 100755
+new mode 100644
+index 01356cc..6bf1998
+--- a/process/kprocess/src/thread/core.rs
++++ b/process/kprocess/src/thread/core.rs
+@@ -7,7 +7,7 @@ use core::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
+ 
+ use kcgroup::{Cgroup, TaskCharge, TaskMembership};
+ use kcred::Cred;
+-use kerrno::KResult;
++use kerrno::{KError, KResult};
+ use ksignal::{SignalStack, api::ThreadSignalManager};
+ use kspin::{SpinNoIrq, SpinNoPreempt};
+ use ksync::{Mutex, RwLock};
+@@ -154,6 +154,75 @@ impl SchedulerState {
+     }
+ }
+ 
++/// A complete AArch64 register snapshot captured at a ptrace stop.
++///
++/// `user_pt_regs` maps `x`/`sp`/`pc`/`pstate`; `user_fpsimd_state` maps
++/// `vregs`/`fpsr`/`fpcr`; `NT_ARM_TLS` maps `tpidr`.
++#[derive(Debug, Clone, Copy)]
++pub struct PtraceRegsSnapshot {
++    /// General-purpose registers x0..x30.
++    pub x: [u64; 31],
++    /// User stack pointer (`SP_EL0`).
++    pub sp: u64,
++    /// User program counter (`ELR_EL1`).
++    pub pc: u64,
++    /// Saved process status register (`SPSR_EL1`).
++    pub pstate: u64,
++    /// Software thread ID register (`TPIDR_EL0`).
++    pub tpidr: u64,
++    /// 128-bit SIMD & FP registers V0..V31.
++    pub vregs: [u128; 32],
++    /// Floating-point status register.
++    pub fpsr: u32,
++    /// Floating-point control register.
++    pub fpcr: u32,
++}
++
++impl Default for PtraceRegsSnapshot {
++    fn default() -> Self {
++        Self {
++            x: [0; 31],
++            sp: 0,
++            pc: 0,
++            pstate: 0,
++            tpidr: 0,
++            vregs: [0; 32],
++            fpsr: 0,
++            fpcr: 0,
++        }
++    }
++}
++
++/// Per-thread ptrace tracing state.
++#[derive(Debug)]
++pub struct PtraceState {
++    tracer_pid: Option<Pid>,
++    is_stop_requested: bool,
++    is_stopped: bool,
++    is_stop_reported: bool,
++    stop_signo: i32,
++    siginfo: [u8; 128],
++    regs: Option<PtraceRegsSnapshot>,
++    is_seized: bool,
++    options: u32,
++}
++
++impl Default for PtraceState {
++    fn default() -> Self {
++        Self {
++            tracer_pid: None,
++            is_stop_requested: false,
++            is_stopped: false,
++            is_stop_reported: false,
++            stop_signo: 0,
++            siginfo: [0; 128],
++            regs: None,
++            is_seized: false,
++            options: 0,
++        }
++    }
++}
++
+ /// Task-bound user-thread state, credentials, signals and shared process runtime.
+ pub struct Thread {
+     task_number: Arc<kidentity::PidHandle>,
+@@ -174,6 +243,7 @@ pub struct Thread {
+     pub(super) restart_block: Mutex<RestartSlot>,
+     no_new_privileges: AtomicBool,
+     cgroup: TaskMembership,
++    ptrace: SpinNoIrq<PtraceState>,
+     #[cfg(feature = "tee")]
+     tee_session_ctx: Mutex<Option<Box<dyn TeeSessionCtxTrait>>>,
+ }
+@@ -225,6 +295,7 @@ impl Thread {
+             restart_block: Mutex::new(RestartSlot::empty()),
+             no_new_privileges: AtomicBool::new(no_new_privileges),
+             cgroup,
++            ptrace: SpinNoIrq::new(PtraceState::default()),
+             #[cfg(feature = "tee")]
+             tee_session_ctx: Mutex::new(None),
+         }))
+@@ -589,6 +660,194 @@ impl Thread {
+         self.process().pid()
+     }
+ 
++    /// Attaches this thread to `tracer_pid`.
++    ///
++    /// `PTRACE_ATTACH` requests an immediate stop; `PTRACE_SEIZE` records the
++    /// tracer without stopping until `request_ptrace_stop` runs.
++    ///
++    /// # Errors
++    ///
++    /// Returns `OperationNotPermitted` when another tracer already owns this
++    /// thread.
++    pub fn begin_ptrace_trace(
++        &self,
++        tracer_pid: Pid,
++        is_seized: bool,
++        is_stop_requested: bool,
++        stop_signo: i32,
++        siginfo: [u8; 128],
++    ) -> KResult<()> {
++        let mut state = self.ptrace.lock();
++        if state.tracer_pid.is_some() {
++            return Err(KError::OperationNotPermitted);
++        }
++        state.tracer_pid = Some(tracer_pid);
++        state.is_seized = is_seized;
++        state.options = 0;
++        if is_stop_requested {
++            state.is_stop_requested = true;
++            state.is_stopped = false;
++            state.is_stop_reported = false;
++            state.stop_signo = stop_signo;
++            state.siginfo = siginfo;
++            state.regs = None;
++        }
++        Ok(())
++    }
++
++    /// Requests a ptrace stop on a thread already attached to `tracer_pid`.
++    ///
++    /// # Errors
++    ///
++    /// Returns `NoSuchProcess` when no tracer owns this thread and
++    /// `InvalidInput` when the requested stop is already active.
++    pub fn request_ptrace_stop(&self, stop_signo: i32, siginfo: [u8; 128]) -> KResult<()> {
++        let mut state = self.ptrace.lock();
++        if state.tracer_pid.is_none() {
++            return Err(KError::NoSuchProcess);
++        }
++        if state.is_stop_requested {
++            return Err(KError::InvalidInput);
++        }
++        state.is_stop_requested = true;
++        state.is_stopped = false;
++        state.is_stop_reported = false;
++        state.stop_signo = stop_signo;
++        state.siginfo = siginfo;
++        state.regs = None;
++        Ok(())
++    }
++
++    /// Publishes the real register snapshot for a requested ptrace stop.
++    ///
++    /// Returns `true` exactly once for each stop request.
++    pub fn mark_ptrace_stopped(&self, regs: PtraceRegsSnapshot) -> bool {
++        let mut state = self.ptrace.lock();
++        if !state.is_stop_requested || state.is_stopped {
++            return false;
++        }
++        state.regs = Some(regs);
++        state.is_stopped = true;
++        state.is_stop_reported = false;
++        true
++    }
++
++    /// Resumes a tracee owned by `tracer_pid`.
++    ///
++    /// # Errors
++    ///
++    /// Returns `NoSuchProcess` unless `tracer_pid` is the current tracer.
++    pub fn resume_ptrace(&self, tracer_pid: Pid) -> KResult<()> {
++        let mut state = self.ptrace.lock();
++        if state.tracer_pid != Some(tracer_pid) {
++            return Err(KError::NoSuchProcess);
++        }
++        state.is_stop_requested = false;
++        state.is_stopped = false;
++        Ok(())
++    }
++
++    /// Detaches this tracee from `tracer_pid` and clears all stop state.
++    ///
++    /// # Errors
++    ///
++    /// Returns `NoSuchProcess` unless `tracer_pid` is the current tracer.
++    pub fn detach_ptrace(&self, tracer_pid: Pid) -> KResult<()> {
++        let mut state = self.ptrace.lock();
++        if state.tracer_pid != Some(tracer_pid) {
++            return Err(KError::NoSuchProcess);
++        }
++        *state = PtraceState::default();
++        Ok(())
++    }
++
++    /// Clears trace ownership during thread exit and returns the tracer PID.
++    pub fn release_ptrace_on_exit(&self) -> Option<Pid> {
++        let mut state = self.ptrace.lock();
++        let tracer_pid = state.tracer_pid.take();
++        *state = PtraceState::default();
++        tracer_pid
++    }
++
++    /// Returns whether `tracer_pid` currently owns this tracee.
++    pub fn is_ptraced_by(&self, tracer_pid: Pid) -> bool {
++        self.ptrace.lock().tracer_pid == Some(tracer_pid)
++    }
++
++    /// Returns the PID of the tracer currently owning this thread.
++    pub fn ptrace_tracer(&self) -> Option<Pid> {
++        self.ptrace.lock().tracer_pid
++    }
++
++    /// Returns whether this tracee was attached with `PTRACE_SEIZE`.
++    pub fn is_ptrace_seized(&self) -> bool {
++        self.ptrace.lock().is_seized
++    }
++
++    /// Returns whether a tracer has attached or seized this thread.
++    pub fn is_traced(&self) -> bool {
++        self.ptrace.lock().tracer_pid.is_some()
++    }
++
++    /// Returns whether execution should enter a requested ptrace stop.
++    pub fn is_ptrace_stop_requested(&self) -> bool {
++        self.ptrace.lock().is_stop_requested
++    }
++
++    /// Returns the register snapshot for a reported-or-pending stop.
++    pub fn ptrace_regs(&self, tracer_pid: Pid) -> Option<PtraceRegsSnapshot> {
++        let state = self.ptrace.lock();
++        (state.tracer_pid == Some(tracer_pid))
++            .then_some(state.regs)
++            .flatten()
++    }
++
++    /// Returns the raw `siginfo_t` payload for a reported-or-pending stop.
++    pub fn ptrace_siginfo(&self, tracer_pid: Pid) -> Option<[u8; 128]> {
++        let state = self.ptrace.lock();
++        (state.tracer_pid == Some(tracer_pid)).then_some(state.siginfo)
++    }
++
++    /// Returns a stopped status not yet reported to `tracer_pid`.
++    pub fn ptrace_wait_state(&self, tracer_pid: Pid) -> Option<i32> {
++        let state = self.ptrace.lock();
++        (state.tracer_pid == Some(tracer_pid) && state.is_stopped && !state.is_stop_reported)
++            .then_some(state.stop_signo)
++    }
++
++    /// Marks the current stop as reported for `waitpid(2)`.
++    ///
++    /// Returns the stop signal when this call transitioned the stop, or `None`
++    /// when another waiter won the report race.
++    pub fn mark_ptrace_stop_reported(&self, tracer_pid: Pid) -> Option<i32> {
++        let mut state = self.ptrace.lock();
++        if state.tracer_pid != Some(tracer_pid) || !state.is_stopped || state.is_stop_reported {
++            return None;
++        }
++        state.is_stop_reported = true;
++        Some(state.stop_signo)
++    }
++
++    /// Installs `PTRACE_O_*` options for the current tracer.
++    ///
++    /// # Errors
++    ///
++    /// Returns `NoSuchProcess` unless `tracer_pid` currently owns this tracee.
++    pub fn set_ptrace_options(&self, tracer_pid: Pid, options: u32) -> KResult<()> {
++        let mut state = self.ptrace.lock();
++        if state.tracer_pid != Some(tracer_pid) {
++            return Err(KError::NoSuchProcess);
++        }
++        state.options = options;
++        Ok(())
++    }
++
++    /// Returns the `PTRACE_O_*` options installed by `tracer_pid`.
++    pub fn ptrace_options(&self, tracer_pid: Pid) -> Option<u32> {
++        let state = self.ptrace.lock();
++        (state.tracer_pid == Some(tracer_pid)).then_some(state.options)
++    }
++
+     /// Settles the elapsed interval and returns sampled user and kernel CPU time.
+     ///
+     /// May sample another thread; serializes with scheduling and user/kernel
+diff --git a/process/kprocess/src/thread/mod.rs b/process/kprocess/src/thread/mod.rs
+old mode 100755
+new mode 100644
+index a82e2de..02b3557
+--- a/process/kprocess/src/thread/mod.rs
++++ b/process/kprocess/src/thread/mod.rs
+@@ -8,7 +8,10 @@ mod current;
+ mod restart;
+ mod task_ext;
+ 
+-pub use core::{CurrentThread, NiceValue, PreparedUserClone, SchedulerParameters, Thread};
++pub use core::{
++    CurrentThread, NiceValue, PreparedUserClone, PtraceRegsSnapshot, PtraceState,
++    SchedulerParameters, Thread,
++};
+ 
+ pub use cpu_time::CpuTimeState;
+ pub use current::{

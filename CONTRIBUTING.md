@@ -102,7 +102,7 @@ A network service that sets the three knobs retried on every rejection and
 flooded the serial console.  KEEPIDLE is wired to the smoltcp timer; the other
 two are recorded and read back, because smoltcp has no second knob.
 
-Verified: R37-MW4 sockopt rejected=0 (was 36); see evidence/sessions/...
+Verified: R37-MW4 sockopt rejected=0 (was 36).
 ```
 
 PR 描述请填完整模板，并勾选所有适用的检查项。CI 会做 Python/Shell 语法、补丁可解析性、

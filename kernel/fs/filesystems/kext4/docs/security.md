@@ -88,7 +88,8 @@ KExt4 的 KVFS operation 实现信任 KVFS 已经提供内核拥有的 path name
   checkpoint 覆盖后续 live journal 的恢复标志。
 - 缓存的 journal-superblock image 必须覆盖一个完整 journal block，且只能来自成功解码和
   checksum 校验的输入；每次内存更新必须重新解码生成下一份可信状态。journal write batch
-  不得超过 128 KiB，不得跨越 ring wrap 或 internal-journal 不连续 physical extent。批量写入
+  不得超过 128 KiB，不得跨越 ring wrap 或 internal-journal 不连续 physical extent。批量缓冲
+  申请失败时逐块写入，沿用提交顺序和设备错误传播。批量写入
   只改变请求粒度，不能合并 clean-journal activation flush 与 transaction 最终 durability
   flush，也不能省略没有 metadata commit 代为提供的同步 flush。
 - extent 局部更新必须同时刷新被修改叶子、祖先索引、inode root 和 metadata checksum；

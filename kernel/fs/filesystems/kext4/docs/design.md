@@ -258,7 +258,8 @@ clean journal 的首次 commit 会先持久化并 flush 非零 `s_start`，再�
 而不会错误地按空 journal 跳过扫描。
 
 同步 commit 会把 descriptor、data、revoke 和 commit block 聚合为不超过 128 KiB 的有界
-write batch；batch 在 journal ring wrap 和 internal-journal 不连续 physical extent 处拆分，
+write batch。缓冲按实际事务块数分配，无法取得连续页时按相同顺序逐块写入，提交和刷盘边界保持一致。
+batch 在 journal ring wrap 和 internal-journal 不连续 physical extent 处拆分，
 不会为了减少请求而跨越非连续磁盘映射。挂载时已校验的完整 journal-superblock block image
 由 `JournalSuperblock` 缓存，后续 sequence/start/feature 更新基于该 image 生成并重新解码，
 不在 commit 热路径重复读取 journal block 0。clean-journal activation flush 和 transaction

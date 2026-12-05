@@ -13,12 +13,14 @@ spec=importlib.util.spec_from_file_location('page_probe',Path(__file__).resolve(
 page_probe=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(page_probe)
 
+FIXTURE_URL = 'file:///interaction.html'
+
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
         if self.path=='/json/list':
-            body=json.dumps([{'id':'page-a','type':'page','url':'file:///index.html',
+            body=json.dumps([{'id':'page-a','type':'page','url':FIXTURE_URL,
                               'webSocketDebuggerUrl':'ws://127.0.0.1:9222/devtools/page/page-a'}]).encode()
             self.send_response(200);self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
             return
@@ -32,7 +34,7 @@ class Handler(BaseHTTPRequestHandler):
         payload=self.rfile.read(n)
         call=json.loads(bytes(v^mask[i%4] for i,v in enumerate(payload)))
         if call.get('method')!='Runtime.evaluate':return
-        value={'url':'file:///index.html','title':'test','ready_state':'complete',
+        value={'url':FIXTURE_URL,'title':'test','ready_state':'complete',
                'time_origin':123.45,'body_text':'actual DOM fixture', 'verdict_pass':True,
                'rows':{f'{p}{i}':{'pass':True,'text':'passed'} for p in ('T','C') for i in range(1,7)}}
         result=json.dumps({'id':call['id'],'result':{'result':{'value':value}}}).encode()
@@ -48,11 +50,13 @@ class TransportTests(unittest.TestCase):
     def tearDown(self):
         self.server.shutdown();self.server.server_close();self.thread.join(timeout=2)
     def test_http_and_websocket_semantic_roundtrip(self):
-        result=page_probe.probe(self.endpoint,'file:///index.html','js')
+        result=page_probe.probe(self.endpoint,FIXTURE_URL,'js')
         self.assertTrue(result['ok']);self.assertEqual(result['navigation_id'],'page-a:123.45')
         self.assertNotIn('body_text',result)
     def test_wrong_target_url_is_rejected(self):
-        with self.assertRaises(RuntimeError):page_probe.probe(self.endpoint,'file:///wrong.html','page')
+        result = page_probe.probe(self.endpoint, 'file:///wrong.html', 'page', target_id='page-a')
+        self.assertFalse(result['ok'])
+        self.assertEqual(result['target_status'], 'TARGET_URL_MISMATCH')
 
 
 if __name__=='__main__':unittest.main(verbosity=2)

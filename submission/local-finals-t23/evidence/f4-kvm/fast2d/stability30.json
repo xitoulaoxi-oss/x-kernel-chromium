@@ -1,0 +1,2653 @@
+{
+  "ok": true,
+  "merge_allowed": false,
+  "launch_mode": "fast2d",
+  "hold_expected_s": 1800,
+  "expected_reload_offsets_s": [
+    60,
+    180,
+    300,
+    420,
+    540,
+    660,
+    780,
+    900,
+    1020,
+    1140
+  ],
+  "heartbeat": [
+    {
+      "offset_s": 0,
+      "elapsed_s": 0.17855166298977565,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 10,
+      "vm_running": true,
+      "mem_used_mib": 682,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 60,
+      "elapsed_s": 60.619317504999344,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 690,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 120,
+      "elapsed_s": 120.29001370100013,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 690,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 180,
+      "elapsed_s": 180.66297030900023,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 691,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 240,
+      "elapsed_s": 240.34975465000025,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 690,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 300,
+      "elapsed_s": 300.73578097899735,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 691,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 360,
+      "elapsed_s": 360.37973427899124,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 420,
+      "elapsed_s": 420.7457453679963,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 693,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 480,
+      "elapsed_s": 480.4783385209885,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 540,
+      "elapsed_s": 540.8423518939962,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 600,
+      "elapsed_s": 600.2497620840004,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 660,
+      "elapsed_s": 660.6079871129914,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 720,
+      "elapsed_s": 720.3272711739992,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 691,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 780,
+      "elapsed_s": 780.6411254819977,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 840,
+      "elapsed_s": 840.3315779330005,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 691,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 900,
+      "elapsed_s": 900.6609412659891,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 693,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 960,
+      "elapsed_s": 960.3873858890001,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1020,
+      "elapsed_s": 1020.7869627939945,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 693,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1080,
+      "elapsed_s": 1080.4712717799994,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1140,
+      "elapsed_s": 1140.763389033993,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 693,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1200,
+      "elapsed_s": 1200.4464362349972,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1260,
+      "elapsed_s": 1260.4722191699984,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1320,
+      "elapsed_s": 1320.455598016997,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1380,
+      "elapsed_s": 1380.5049499609886,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1440,
+      "elapsed_s": 1440.214954155992,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1500,
+      "elapsed_s": 1500.2134261359897,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1560,
+      "elapsed_s": 1560.1940496839961,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1620,
+      "elapsed_s": 1620.4718489739898,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1680,
+      "elapsed_s": 1680.2186945119902,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1740,
+      "elapsed_s": 1740.2063879999914,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "offset_s": 1800,
+      "elapsed_s": 1800.2117027450004,
+      "windows": 2,
+      "xorg": 1,
+      "jwm": 1,
+      "chromium": 11,
+      "vm_running": true,
+      "mem_used_mib": 692,
+      "browser_stat22": 3624787,
+      "processes": [
+        {
+          "type": "browser",
+          "id": 179,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 1569,
+          "cpuTime": 0
+        },
+        {
+          "type": "renderer",
+          "id": 286,
+          "cpuTime": 0
+        },
+        {
+          "type": "GPU",
+          "id": 249,
+          "cpuTime": 0
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "id": 251,
+          "cpuTime": 0
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "id": 259,
+          "cpuTime": 0
+        },
+        {
+          "type": "on_device_model.mojom.OnDeviceModelService",
+          "id": 1655,
+          "cpuTime": 0
+        }
+      ],
+      "ok": true
+    }
+  ],
+  "loads": [
+    {
+      "offset_s": 60,
+      "sent_elapsed_s": 60.0357925369899,
+      "key": "Ctrl+R",
+      "verified_elapsed_s": 60.4320808880002,
+      "page": {
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "ready": "complete",
+        "time_origin_ms": 1795813212272.8,
+        "navigation_type": "reload",
+        "load_event_end_ms": 45.70000000298023,
+        "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+        "fcp_ms": 100
+      },
+      "screenshot": {
+        "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/reload-01.png",
+        "width": 1280,
+        "height": 800,
+        "sampled_pixels": 64000,
+        "colors": 839,
+        "dominant_fraction": 0.2955,
+        "blank": false,
+        "top_colors": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            18909
+          ],
+          [
+            [
+              244,
+              246,
+              248
+            ],
+            10617
+          ],
+          [
+            [
+              17,
+              17,
+              17
+            ],
+            10176
+          ],
+          [
+            [
+              23,
+              69,
+              107
+            ],
+            4331
+          ],
+          [
+            [
+              240,
+              243,
+              246
+            ],
+            3078
+          ],
+          [
+            [
+              211,
+              227,
+              253
+            ],
+            2047
+          ],
+          [
+            [
+              51,
+              51,
+              51
+            ],
+            1904
+          ],
+          [
+            [
+              237,
+              242,
+              250
+            ],
+            1735
+          ]
+        ],
+        "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+      },
+      "ok": true
+    },
+    {
+      "offset_s": 180,
+      "sent_elapsed_s": 180.10165747298743,
+      "key": "Ctrl+R",
+      "verified_elapsed_s": 180.49624226499873,
+      "page": {
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "ready": "complete",
+        "time_origin_ms": 1795813332337,
+        "navigation_type": "reload",
+        "load_event_end_ms": 39,
+        "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+        "fcp_ms": 96
+      },
+      "screenshot": {
+        "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/reload-02.png",
+        "width": 1280,
+        "height": 800,
+        "sampled_pixels": 64000,
+        "colors": 839,
+        "dominant_fraction": 0.2955,
+        "blank": false,
+        "top_colors": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            18909
+          ],
+          [
+            [
+              244,
+              246,
+              248
+            ],
+            10617
+          ],
+          [
+            [
+              17,
+              17,
+              17
+            ],
+            10176
+          ],
+          [
+            [
+              23,
+              69,
+              107
+            ],
+            4331
+          ],
+          [
+            [
+              240,
+              243,
+              246
+            ],
+            3078
+          ],
+          [
+            [
+              211,
+              227,
+              253
+            ],
+            2047
+          ],
+          [
+            [
+              51,
+              51,
+              51
+            ],
+            1904
+          ],
+          [
+            [
+              237,
+              242,
+              250
+            ],
+            1735
+          ]
+        ],
+        "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+      },
+      "ok": true
+    },
+    {
+      "offset_s": 300,
+      "sent_elapsed_s": 300.16080546598823,
+      "key": "Ctrl+R",
+      "verified_elapsed_s": 300.5742315309908,
+      "page": {
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "ready": "complete",
+        "time_origin_ms": 1795813452396.9,
+        "navigation_type": "reload",
+        "load_event_end_ms": 39,
+        "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+        "fcp_ms": 92
+      },
+      "screenshot": {
+        "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/reload-03.png",
+        "width": 1280,
+        "height": 800,
+        "sampled_pixels": 64000,
+        "colors": 839,
+        "dominant_fraction": 0.2955,
+        "blank": false,
+        "top_colors": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            18909
+          ],
+          [
+            [
+              244,
+              246,
+              248
+            ],
+            10617
+          ],
+          [
+            [
+              17,
+              17,
+              17
+            ],
+            10176
+          ],
+          [
+            [
+              23,
+              69,
+              107
+            ],
+            4331
+          ],
+          [
+            [
+              240,
+              243,
+              246
+            ],
+            3078
+          ],
+          [
+            [
+              211,
+              227,
+              253
+            ],
+            2047
+          ],
+          [
+            [
+              51,
+              51,
+              51
+            ],
+            1904
+          ],
+          [
+            [
+              237,
+              242,
+              250
+            ],
+            1735
+          ]
+        ],
+        "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+      },
+      "ok": true
+    },
+    {
+      "offset_s": 420,
+      "sent_elapsed_s": 420.22114144900115,
+      "key": "Ctrl+R",
+      "verified_elapsed_s": 420.571942095994,
+      "page": {
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "ready": "complete",
+        "time_origin_ms": 1795813572457.1,
+        "navigation_type": "reload",
+        "load_event_end_ms": 46.19999999552965,
+        "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+        "fcp_ms": 108
+      },
+      "screenshot": {
+        "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/reload-04.png",
+        "width": 1280,
+        "height": 800,
+        "sampled_pixels": 64000,
+        "colors": 839,
+        "dominant_fraction": 0.2955,
+        "blank": false,
+        "top_colors": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            18909
+          ],
+          [
+            [
+              244,
+              246,
+              248
+            ],
+            10617
+          ],
+          [
+            [
+              17,
+              17,
+              17
+            ],
+            10176
+          ],
+          [
+            [
+              23,
+              69,
+              107
+            ],
+            4331
+          ],
+          [
+            [
+              240,
+              243,
+              246
+            ],
+            3078
+          ],
+          [
+            [
+              211,
+              227,
+              253
+            ],
+            2047
+          ],
+          [
+            [
+              51,
+              51,
+              51
+            ],
+            1904
+          ],
+          [
+            [
+              237,
+              242,
+              250
+            ],
+            1735
+          ]
+        ],
+        "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+      },
+      "ok": true
+    },
+    {
+      "offset_s": 540,
+      "sent_elapsed_s": 540.2741672039992,
+      "key": "Ctrl+R",
+      "verified_elapsed_s": 540.66184448899,
+      "page": {
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "ready": "complete",
+        "time_origin_ms": 1795813692509.7,
+        "navigation_type": "reload",
+        "load_event_end_ms": 48.399999998509884,
+        "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+        "fcp_ms": 104
+      },
+      "screenshot": {
+        "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/reload-05.png",
+        "width": 1280,
+        "height": 800,
+        "sampled_pixels": 64000,
+        "colors": 839,
+        "dominant_fraction": 0.2955,
+        "blank": false,
+        "top_colors": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            18909
+          ],
+          [
+            [
+              244,
+              246,
+              248
+            ],
+            10617
+          ],
+          [
+            [
+              17,
+              17,
+              17
+            ],
+            10176
+          ],
+          [
+            [
+              23,
+              69,
+              107
+            ],
+            4331
+          ],
+          [
+            [
+              240,
+              243,
+              246
+            ],
+            3078
+          ],
+          [
+            [
+              211,
+              227,
+              253
+            ],
+            2047
+          ],
+          [
+            [
+              51,
+              51,
+              51
+            ],
+            1904
+          ],
+          [
+            [
+              237,
+              242,
+              250
+            ],
+            1735
+          ]
+        ],
+        "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+      },
+      "ok": true
+    },
+    {
+      "offset_s": 660,
+      "sent_elapsed_s": 660.084484698993,
+      "key": "Ctrl+R",
+      "verified_elapsed_s": 660.4535537129996,
+      "page": {
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "ready": "complete",
+        "time_origin_ms": 1795813812319.8,
+        "navigation_type": "reload",
+        "load_event_end_ms": 41.600000001490116,
+        "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+        "fcp_ms": 96
+      },
+      "screenshot": {
+        "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/reload-06.png",
+        "width": 1280,
+        "height": 800,
+        "sampled_pixels": 64000,
+        "colors": 839,
+        "dominant_fraction": 0.2955,
+        "blank": false,
+        "top_colors": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            18909
+          ],
+          [
+            [
+              244,
+              246,
+              248
+            ],
+            10617
+          ],
+          [
+            [
+              17,
+              17,
+              17
+            ],
+            10176
+          ],
+          [
+            [
+              23,
+              69,
+              107
+            ],
+            4331
+          ],
+          [
+            [
+              240,
+              243,
+              246
+            ],
+            3078
+          ],
+          [
+            [
+              211,
+              227,
+              253
+            ],
+            2047
+          ],
+          [
+            [
+              51,
+              51,
+              51
+            ],
+            1904
+          ],
+          [
+            [
+              237,
+              242,
+              250
+            ],
+            1735
+          ]
+        ],
+        "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+      },
+      "ok": true
+    },
+    {
+      "offset_s": 780,
+      "sent_elapsed_s": 780.1572622940002,
+      "key": "Ctrl+R",
+      "verified_elapsed_s": 780.5244440819952,
+      "page": {
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "ready": "complete",
+        "time_origin_ms": 1795813932392.7,
+        "navigation_type": "reload",
+        "load_event_end_ms": 41.600000001490116,
+        "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+        "fcp_ms": 104
+      },
+      "screenshot": {
+        "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/reload-07.png",
+        "width": 1280,
+        "height": 800,
+        "sampled_pixels": 64000,
+        "colors": 839,
+        "dominant_fraction": 0.2955,
+        "blank": false,
+        "top_colors": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            18909
+          ],
+          [
+            [
+              244,
+              246,
+              248
+            ],
+            10617
+          ],
+          [
+            [
+              17,
+              17,
+              17
+            ],
+            10176
+          ],
+          [
+            [
+              23,
+              69,
+              107
+            ],
+            4331
+          ],
+          [
+            [
+              240,
+              243,
+              246
+            ],
+            3078
+          ],
+          [
+            [
+              211,
+              227,
+              253
+            ],
+            2047
+          ],
+          [
+            [
+              51,
+              51,
+              51
+            ],
+            1904
+          ],
+          [
+            [
+              237,
+              242,
+              250
+            ],
+            1735
+          ]
+        ],
+        "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+      },
+      "ok": true
+    },
+    {
+      "offset_s": 900,
+      "sent_elapsed_s": 900.1466296209983,
+      "key": "Ctrl+R",
+      "verified_elapsed_s": 900.5058235009928,
+      "page": {
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "ready": "complete",
+        "time_origin_ms": 1795814052381.2,
+        "navigation_type": "reload",
+        "load_event_end_ms": 49.5,
+        "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+        "fcp_ms": 100
+      },
+      "screenshot": {
+        "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/reload-08.png",
+        "width": 1280,
+        "height": 800,
+        "sampled_pixels": 64000,
+        "colors": 839,
+        "dominant_fraction": 0.2955,
+        "blank": false,
+        "top_colors": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            18909
+          ],
+          [
+            [
+              244,
+              246,
+              248
+            ],
+            10617
+          ],
+          [
+            [
+              17,
+              17,
+              17
+            ],
+            10176
+          ],
+          [
+            [
+              23,
+              69,
+              107
+            ],
+            4331
+          ],
+          [
+            [
+              240,
+              243,
+              246
+            ],
+            3078
+          ],
+          [
+            [
+              211,
+              227,
+              253
+            ],
+            2047
+          ],
+          [
+            [
+              51,
+              51,
+              51
+            ],
+            1904
+          ],
+          [
+            [
+              237,
+              242,
+              250
+            ],
+            1735
+          ]
+        ],
+        "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+      },
+      "ok": true
+    },
+    {
+      "offset_s": 1020,
+      "sent_elapsed_s": 1020.2249395459949,
+      "key": "Ctrl+R",
+      "verified_elapsed_s": 1020.614394379998,
+      "page": {
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "ready": "complete",
+        "time_origin_ms": 1795814172460.1,
+        "navigation_type": "reload",
+        "load_event_end_ms": 46.70000000298023,
+        "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+        "fcp_ms": 104
+      },
+      "screenshot": {
+        "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/reload-09.png",
+        "width": 1280,
+        "height": 800,
+        "sampled_pixels": 64000,
+        "colors": 839,
+        "dominant_fraction": 0.2955,
+        "blank": false,
+        "top_colors": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            18909
+          ],
+          [
+            [
+              244,
+              246,
+              248
+            ],
+            10617
+          ],
+          [
+            [
+              17,
+              17,
+              17
+            ],
+            10176
+          ],
+          [
+            [
+              23,
+              69,
+              107
+            ],
+            4331
+          ],
+          [
+            [
+              240,
+              243,
+              246
+            ],
+            3078
+          ],
+          [
+            [
+              211,
+              227,
+              253
+            ],
+            2047
+          ],
+          [
+            [
+              51,
+              51,
+              51
+            ],
+            1904
+          ],
+          [
+            [
+              237,
+              242,
+              250
+            ],
+            1735
+          ]
+        ],
+        "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+      },
+      "ok": true
+    },
+    {
+      "offset_s": 1140,
+      "sent_elapsed_s": 1140.2715487449896,
+      "key": "Ctrl+R",
+      "verified_elapsed_s": 1140.649456485,
+      "page": {
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "ready": "complete",
+        "time_origin_ms": 1795814292505.7,
+        "navigation_type": "reload",
+        "load_event_end_ms": 46.400000005960464,
+        "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+        "fcp_ms": 108
+      },
+      "screenshot": {
+        "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/reload-10.png",
+        "width": 1280,
+        "height": 800,
+        "sampled_pixels": 64000,
+        "colors": 839,
+        "dominant_fraction": 0.2955,
+        "blank": false,
+        "top_colors": [
+          [
+            [
+              255,
+              255,
+              255
+            ],
+            18909
+          ],
+          [
+            [
+              244,
+              246,
+              248
+            ],
+            10617
+          ],
+          [
+            [
+              17,
+              17,
+              17
+            ],
+            10176
+          ],
+          [
+            [
+              23,
+              69,
+              107
+            ],
+            4331
+          ],
+          [
+            [
+              240,
+              243,
+              246
+            ],
+            3078
+          ],
+          [
+            [
+              211,
+              227,
+              253
+            ],
+            2047
+          ],
+          [
+            [
+              51,
+              51,
+              51
+            ],
+            1904
+          ],
+          [
+            [
+              237,
+              242,
+              250
+            ],
+            1735
+          ]
+        ],
+        "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+      },
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "browser_uuid": "59bea16b-dafe-484f-9403-831bb426fc3e",
+  "target_id": "17117A91D50AB9369F8562CC2A6279B2",
+  "initial_page": {
+    "url": "file:///usr/share/kiosk/official/index.html",
+    "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+    "ready": "complete",
+    "time_origin_ms": 1795813013904.8,
+    "navigation_type": "navigate",
+    "load_event_end_ms": 498.8999999985099,
+    "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+    "fcp_ms": 584
+  },
+  "browser_pid": 179,
+  "initial_screendump": {
+    "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/initial.png",
+    "width": 1280,
+    "height": 800,
+    "sampled_pixels": 64000,
+    "colors": 839,
+    "dominant_fraction": 0.2955,
+    "blank": false,
+    "top_colors": [
+      [
+        [
+          255,
+          255,
+          255
+        ],
+        18909
+      ],
+      [
+        [
+          244,
+          246,
+          248
+        ],
+        10617
+      ],
+      [
+        [
+          17,
+          17,
+          17
+        ],
+        10176
+      ],
+      [
+        [
+          23,
+          69,
+          107
+        ],
+        4331
+      ],
+      [
+        [
+          240,
+          243,
+          246
+        ],
+        3078
+      ],
+      [
+        [
+          211,
+          227,
+          253
+        ],
+        2047
+      ],
+      [
+        [
+          51,
+          51,
+          51
+        ],
+        1904
+      ],
+      [
+        [
+          237,
+          242,
+          250
+        ],
+        1735
+      ]
+    ],
+    "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+  },
+  "hold_start_utc": "2026-11-27T20:59:12.353038+00:00",
+  "hold_elapsed_s": 1800.2145709509932,
+  "final_screendump": {
+    "file": "/home/kylin/t25-kylin-overnight/runs/f4-kvm/001-t25-fast2d/measure/probes/001-t25-fast2d/f4/final.png",
+    "width": 1280,
+    "height": 800,
+    "sampled_pixels": 64000,
+    "colors": 839,
+    "dominant_fraction": 0.2955,
+    "blank": false,
+    "top_colors": [
+      [
+        [
+          255,
+          255,
+          255
+        ],
+        18909
+      ],
+      [
+        [
+          244,
+          246,
+          248
+        ],
+        10617
+      ],
+      [
+        [
+          17,
+          17,
+          17
+        ],
+        10176
+      ],
+      [
+        [
+          23,
+          69,
+          107
+        ],
+        4331
+      ],
+      [
+        [
+          240,
+          243,
+          246
+        ],
+        3078
+      ],
+      [
+        [
+          211,
+          227,
+          253
+        ],
+        2047
+      ],
+      [
+        [
+          51,
+          51,
+          51
+        ],
+        1904
+      ],
+      [
+        [
+          237,
+          242,
+          250
+        ],
+        1735
+      ]
+    ],
+    "sha256": "bbb9fc81937a5abb8c9fea730498c95c1bb8faed75aade85f30c0077f894c12b"
+  },
+  "final_page": {
+    "url": "file:///usr/share/kiosk/official/index.html",
+    "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+    "ready": "complete",
+    "time_origin_ms": 1795814292505.7,
+    "navigation_type": "reload",
+    "load_event_end_ms": 46.400000005960464,
+    "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+    "fcp_ms": 108
+  },
+  "same_browser_uuid": true,
+  "kernel_dmesg_available": false,
+  "crash_count": 0,
+  "oom_count": 0,
+  "browser_target_crashes": [],
+  "crash_log_lines": [],
+  "oom_log_lines": [],
+  "hold_end_utc": "2026-11-27T21:29:13.117380+00:00",
+  "verified_loads": 10
+}

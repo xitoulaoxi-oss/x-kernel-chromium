@@ -1,0 +1,72 @@
+{
+  "utc": "2026-11-18T19:00:58.729761+00:00",
+  "verdict": "BETTER_EXPERIMENTAL",
+  "per_arm": {
+    "baseline": {
+      "n": 36,
+      "valid": 29,
+      "failed": 7,
+      "counts": {
+        "COMPLETED": 29,
+        "MODE2_EARLY_IPC_SIGNATURE": 2,
+        "CDP_EVIDENCE_MISSING": 2,
+        "MODE1_POLL_HANG_SIGNATURE": 3
+      },
+      "medians": {
+        "first_frame_s": 73.364,
+        "page_load_ms": 22501.3,
+        "renderer_create_s": 150.689,
+        "peak_pss_kb": 394955
+      }
+    },
+    "candidate": {
+      "n": 36,
+      "valid": 36,
+      "failed": 0,
+      "counts": {
+        "COMPLETED": 36
+      },
+      "medians": {
+        "first_frame_s": 73.2965,
+        "page_load_ms": 22593.35,
+        "renderer_create_s": 152.107,
+        "peak_pss_kb": 394616.5
+      }
+    }
+  },
+  "gates": {
+    "completed_fixed_schedule": true,
+    "at_least_10_valid_each": true,
+    "identity_and_runner_clean": true,
+    "qmp_clean": true,
+    "frozen_assets_unchanged": true
+  },
+  "fisher_failure_p_one_sided": 0.00566670627267825,
+  "fisher_failure_p_two_sided": 0.0113334125453565,
+  "guardrails": {
+    "first_frame_s": {
+      "relative_change": -0.0009200697889974601,
+      "max_regression": 0.03,
+      "pass": true
+    },
+    "page_load_ms": {
+      "relative_change": 0.004090874749458888,
+      "max_regression": 0.02,
+      "pass": true
+    },
+    "renderer_create_s": {
+      "relative_change": 0.009410109563405468,
+      "max_regression": 0.03,
+      "pass": true
+    },
+    "peak_pss_kb": {
+      "relative_change": -0.0008570596650251294,
+      "max_regression": 0.02,
+      "pass": true
+    }
+  },
+  "merge_allowed": false,
+  "interruption": null,
+  "qemu_final": false,
+  "cdp_measurement_invalid_attempts": []
+}

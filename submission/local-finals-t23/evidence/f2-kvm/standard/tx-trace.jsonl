@@ -1,0 +1,34 @@
+{"direction": "tx", "text": "wget -q -O /usr/share/kiosk/official/interaction.html http://10.0.2.2:57613/interaction.html && sha256sum /usr/share/kiosk/official/interaction.html", "seq": 1, "at_utc": "2026-11-27T20:53:28.724082+00:00"}
+{"direction": "rx", "seq": 1, "at_utc": "2026-11-27T20:53:28.783745+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "wget -q -O /usr/share/kiosk/official/layout.html http://10.0.2.2:57613/layout.html && sha256sum /usr/share/kiosk/official/layout.html", "seq": 2, "at_utc": "2026-11-27T20:53:28.783782+00:00"}
+{"direction": "rx", "seq": 2, "at_utc": "2026-11-27T20:53:28.844824+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "wget -q -O /tmp/xk-f2-windows-identity.sh http://10.0.2.2:57613/f2-windows-identity.sh && sha256sum /tmp/xk-f2-windows-identity.sh", "seq": 3, "at_utc": "2026-11-27T20:53:28.844864+00:00"}
+{"direction": "rx", "seq": 3, "at_utc": "2026-11-27T20:53:28.900196+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "wget -q -O /tmp/xk-f2-tail-gpuoff3.sh http://10.0.2.2:57613/f2-tail-gpuoff3.sh && sha256sum /tmp/xk-f2-tail-gpuoff3.sh", "seq": 4, "at_utc": "2026-11-27T20:53:28.900232+00:00"}
+{"direction": "rx", "seq": 4, "at_utc": "2026-11-27T20:53:28.946840+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "wget -q -O /tmp/xk-xknewwindow http://10.0.2.2:57613/xknewwindow && sha256sum /tmp/xk-xknewwindow", "seq": 5, "at_utc": "2026-11-27T20:53:28.946879+00:00"}
+{"direction": "rx", "seq": 5, "at_utc": "2026-11-27T20:53:29.026512+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "chmod +x /tmp/xk-xknewwindow", "seq": 6, "at_utc": "2026-11-27T20:53:29.026551+00:00"}
+{"direction": "rx", "seq": 6, "at_utc": "2026-11-27T20:53:29.071892+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "printf '#!/bin/sh\\nexec nc -w 20 127.0.0.1 9222\\n' >/tmp/xk-f2-relay.sh && chmod +x /tmp/xk-f2-relay.sh && (setsid nc -lk -p 9223 -e /tmp/xk-f2-relay.sh </dev/null >/tmp/xk-f2-relay.log 2>&1 &)", "seq": 7, "at_utc": "2026-11-27T20:53:29.071927+00:00"}
+{"direction": "rx", "seq": 7, "at_utc": "2026-11-27T20:53:29.120162+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "sh /tmp/xk-f2-tail-gpuoff3.sh", "seq": 8, "at_utc": "2026-11-27T20:53:40.320845+00:00"}
+{"direction": "rx", "seq": 8, "at_utc": "2026-11-27T20:53:53.747221+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "DISPLAY=:0 XAUTHORITY=/run/x11/auth xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW", "seq": 9, "at_utc": "2026-11-27T20:53:53.747260+00:00"}
+{"direction": "rx", "seq": 9, "at_utc": "2026-11-27T20:53:53.798182+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "sh /tmp/xk-f2-windows-identity.sh", "seq": 10, "at_utc": "2026-11-27T20:53:53.798217+00:00"}
+{"direction": "rx", "seq": 10, "at_utc": "2026-11-27T20:53:53.928766+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "DISPLAY=:0 XAUTHORITY=/run/x11/auth xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW", "seq": 11, "at_utc": "2026-11-27T20:53:54.430241+00:00"}
+{"direction": "rx", "seq": 11, "at_utc": "2026-11-27T20:53:54.480229+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "sh /tmp/xk-f2-windows-identity.sh", "seq": 12, "at_utc": "2026-11-27T20:53:54.480264+00:00"}
+{"direction": "rx", "seq": 12, "at_utc": "2026-11-27T20:53:54.602611+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "DISPLAY=:0 XAUTHORITY=/run/x11/auth xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW", "seq": 13, "at_utc": "2026-11-27T20:53:55.166601+00:00"}
+{"direction": "rx", "seq": 13, "at_utc": "2026-11-27T20:53:55.211957+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "sh /tmp/xk-f2-windows-identity.sh", "seq": 14, "at_utc": "2026-11-27T20:53:55.211993+00:00"}
+{"direction": "rx", "seq": 14, "at_utc": "2026-11-27T20:53:55.323320+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "DISPLAY=:0 XAUTHORITY=/run/x11/auth xprop -root _NET_CLIENT_LIST _NET_ACTIVE_WINDOW", "seq": 15, "at_utc": "2026-11-27T20:53:55.455207+00:00"}
+{"direction": "rx", "seq": 15, "at_utc": "2026-11-27T20:53:55.497868+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "sh /tmp/xk-f2-windows-identity.sh", "seq": 16, "at_utc": "2026-11-27T20:53:55.497900+00:00"}
+{"direction": "rx", "seq": 16, "at_utc": "2026-11-27T20:53:55.617623+00:00", "rc": 0, "status": "ok"}
+{"direction": "tx", "text": "tr '\\000' ' ' < /proc/174/cmdline", "seq": 17, "at_utc": "2026-11-27T20:53:55.618179+00:00"}
+{"direction": "rx", "seq": 17, "at_utc": "2026-11-27T20:53:55.654102+00:00", "rc": 0, "status": "ok"}

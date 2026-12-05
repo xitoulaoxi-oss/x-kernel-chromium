@@ -20,7 +20,7 @@ from pathlib import Path
 
 
 class WebSocket:
-    def __init__(self, endpoint: str, path: str, timeout: float):
+    def __init__(self, endpoint: str, path: str, timeout: float, *, buffered: bool = True):
         u = urllib.parse.urlsplit(endpoint)
         if u.scheme != 'http' or u.hostname not in ('127.0.0.1', 'localhost', '::1'):
             raise ValueError('CDP endpoint must be local http://localhost:port')
@@ -33,7 +33,7 @@ class WebSocket:
         self.conn.endheaders()
         # Parse through a private file: HTTPResponse's file may have buffered
         # the first frame, so keep using the same stream after the upgrade.
-        self.stream = self.conn.sock.makefile('rb')
+        self.stream = self.conn.sock.makefile('rb', buffering=-1 if buffered else 0)
         status = self.stream.readline().decode('ascii')
         headers = {}
         while True:

@@ -5,6 +5,7 @@
 use alloc::{
     sync::{Arc, Weak},
     task::Wake,
+    vec::Vec,
 };
 use core::{mem, task::Waker};
 
@@ -17,7 +18,7 @@ const INLINE_WAITER_SLOTS: usize = 4;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct RegistrationToken {
-    slot: usize,
+    slot: Option<usize>,
     id: u64,
 }
 
@@ -28,8 +29,14 @@ enum WaiterSlot {
 
 type WaiterSlots = SmallVec<[WaiterSlot; INLINE_WAITER_SLOTS]>;
 
+struct RetainedWaiter {
+    id: u64,
+    waker: Arc<Waker>,
+}
+
 struct State {
     slots: WaiterSlots,
+    retained: Vec<RetainedWaiter>,
     free_head: Option<usize>,
     active: usize,
     next_id: u64,
@@ -46,6 +53,7 @@ impl State {
     const fn new() -> Self {
         Self {
             slots: SmallVec::new_const(),
+            retained: Vec::new(),
             free_head: None,
             active: 0,
             next_id: 1,
@@ -90,24 +98,53 @@ impl State {
         {
             self.register_count = self.register_count.saturating_add(1);
         }
-        Ok(RegistrationToken { slot, id })
+        Ok(RegistrationToken { slot: Some(slot), id })
+    }
+
+    fn register_retained(&mut self, waker: &Arc<Waker>) -> Result<RegistrationToken, PollRegisterError> {
+        let id = self.next_id;
+        let next_id = id.checked_add(1).ok_or(PollRegisterError::IdExhausted)?;
+        self.retained.try_reserve(1).map_err(|_| PollRegisterError::NoMemory)?;
+        self.retained.push(RetainedWaiter { id, waker: waker.clone() });
+        self.next_id = next_id;
+        #[cfg(feature = "stats")]
+        { self.register_count = self.register_count.saturating_add(1); }
+        Ok(RegistrationToken { slot: None, id })
+    }
+
+    fn unregister_retained(&mut self, id: u64) -> Option<Arc<Waker>> {
+        let index = self.retained.binary_search_by_key(&id, |entry| entry.id).ok()?;
+        #[cfg(feature = "stats")]
+        { self.cancel_count = self.cancel_count.saturating_add(1); }
+        Some(self.retained.remove(index).waker)
+    }
+
+    fn next_retained(&mut self, after: u64, limit: u64) -> Option<(u64, Arc<Waker>)> {
+        let index = self.retained.partition_point(|entry| entry.id <= after);
+        let next = self.retained.get(index).filter(|entry| entry.id <= limit)?;
+        // Arc::clone does not invoke a RawWaker callback under the source lock.
+        let wake = (next.id, next.waker.clone());
+        #[cfg(feature = "stats")]
+        { self.wake_count = self.wake_count.saturating_add(1); }
+        Some(wake)
     }
 
     fn unregister(&mut self, token: RegistrationToken) -> Option<Waker> {
-        let entry = self.slots.get(token.slot)?;
+        let slot = token.slot?;
+        let entry = self.slots.get(slot)?;
         if !matches!(entry, WaiterSlot::Occupied { id, .. } if *id == token.id) {
             return None;
         }
 
         let WaiterSlot::Occupied { waker, .. } = mem::replace(
-            &mut self.slots[token.slot],
+            &mut self.slots[slot],
             WaiterSlot::Vacant {
                 next: self.free_head,
             },
         ) else {
             unreachable!("token matched an occupied slot");
         };
-        self.free_head = Some(token.slot);
+        self.free_head = Some(slot);
         self.active -= 1;
         #[cfg(feature = "stats")]
         {
@@ -116,7 +153,7 @@ impl State {
         Some(waker)
     }
 
-    /// Detaches every waiter for an IRQ-safe wake.
+    /// Detaches the one-shot waiters for an IRQ-safe wake.
     ///
     /// The returned slot table is traversed outside the source lock so the IRQ
     /// wake path does not allocate or invoke arbitrary waker code while holding
@@ -154,21 +191,31 @@ impl PollSetInner {
     pub(crate) fn unregister(&self, token: RegistrationToken) -> bool {
         // Drop the detached `Waker` only after releasing `SpinNoIrq`: custom
         // waker destructors must not re-enter while the source lock is held.
-        let waker = self.state.lock().unregister(token);
-        waker.is_some()
+        let removed = if token.slot.is_some() {
+            let detached = self.state.lock().unregister(token);
+            detached.is_some()
+        } else {
+            let detached = self.state.lock().unregister_retained(token.id);
+            detached.is_some()
+        };
+        removed
     }
 }
 
 impl Drop for PollSetInner {
     fn drop(&mut self) {
-        wake_detached_slots(self.state.get_mut().detach_slots());
+        let state = self.state.get_mut();
+        wake_detached_slots(state.detach_slots());
+        for entry in state.retained.drain(..) {
+            entry.waker.wake_by_ref();
+        }
     }
 }
 
-/// A broadcast source for one-shot poll registrations.
+/// A broadcast source for poll registrations.
 ///
-/// Registrations are removed by [`Self::wake`] or when their owning
-/// [`PollRegistration`] is dropped. `wake` may be called from IRQ context and
+/// Ordinary registrations are removed by [`Self::wake`]. A [`PollRegistration`]
+/// unregisters either kind on drop. `wake` may be called from IRQ context and
 /// never invokes a waker while holding the internal spin lock.
 pub struct PollSet {
     inner: Arc<PollSetInner>,
@@ -218,15 +265,22 @@ impl PollSet {
         Ok(PollRegistration::new(Arc::downgrade(&self.inner), token))
     }
 
-    /// Wakes every currently registered waiter.
+    pub(crate) fn register_retained(&self, waker: &Waker) -> Result<PollRegistration, PollRegisterError> {
+        let waker = Arc::new(waker.clone());
+        let token = self.inner.state.lock().register_retained(&waker)?;
+        Ok(PollRegistration::new(Arc::downgrade(&self.inner), token))
+    }
+
+    /// Wakes the registrations present when the wake starts.
     ///
-    /// A registration concurrently cancelled after this method detaches its
-    /// waker may still receive one late wake. Callers must always recheck the
+    /// A registration cancelled concurrently may receive a wake already in
+    /// progress. Callers must always recheck the
     /// readiness condition after being woken.
     pub fn wake(&self) -> usize {
-        let slots = {
+        let (slots, retained_limit) = {
             let mut state = self.inner.state.lock();
-            if state.active == 0 {
+            let retained_limit = state.retained.last().map_or(0, |entry| entry.id);
+            if state.active == 0 && retained_limit == 0 {
                 return 0;
             }
             #[cfg(feature = "stats")]
@@ -236,9 +290,18 @@ impl PollSet {
             }
             // Single lock: detach the slot table. Wakers are invoked after
             // dropping `SpinNoIrq`, and no wake-path allocation is needed.
-            state.detach_slots()
+            (state.detach_slots(), retained_limit)
         };
-        wake_detached_slots(slots)
+        let mut count = wake_detached_slots(slots);
+        let mut after = 0;
+        while after < retained_limit {
+            let next = self.inner.state.lock().next_retained(after, retained_limit);
+            let Some((id, waker)) = next else { break };
+            after = id;
+            waker.wake_by_ref();
+            count += 1;
+        }
+        count
     }
 
     #[cfg(feature = "stats")]
@@ -249,7 +312,7 @@ impl PollSet {
             register_count: state.register_count,
             wake_count: state.wake_count,
             cancel_count: state.cancel_count,
-            current_count: state.active,
+            current_count: state.active + state.retained.len(),
         }
     }
 }
@@ -284,7 +347,7 @@ impl Wake for PollSet {
 pub struct WakerStats {
     /// Total successful registrations.
     pub register_count: usize,
-    /// Total registrations detached for wake-up.
+    /// Total notifications selected for wake-up.
     pub wake_count: usize,
     /// Total registrations removed by cancellation.
     pub cancel_count: usize,

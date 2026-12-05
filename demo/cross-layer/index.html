@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="xk-probe-token" content="<!-- PROBE_TOKEN -->">
+  <title>T23 跨层诊断</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d151c;
+      --surface: #15222c;
+      --line: #355061;
+      --text: #f2f6f8;
+      --muted: #b1c4d0;
+      --accent: #76e3c3;
+      --warning: #ffd392;
+      font: 15px/1.55 system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header, main { width: min(100% - 3rem, 1120px); margin: auto; }
+    header { padding: 1.5rem 0 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.55rem, 4vw, 2.3rem); letter-spacing: -.03em; }
+    h2 { font-size: 1.25rem; }
+    h3 { font-size: 1rem; }
+    .muted, caption, th { color: var(--muted); }
+    button {
+      border: 1px solid var(--line); border-radius: .4rem; background: var(--surface);
+      color: inherit; font: inherit; min-height: 2.65rem; padding: .45rem .9rem; cursor: pointer;
+    }
+    button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button[disabled] { opacity: .6; cursor: wait; }
+    .primary { background: var(--accent); border-color: var(--accent); color: #102721; font-weight: 650; }
+    main { padding-bottom: 2rem; }
+    nav { display: flex; gap: .5rem; margin: .8rem 0 1.1rem; }
+    nav button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    .panel { border: 1px solid var(--line); padding: 1rem 1.15rem; border-radius: .6rem; background: var(--surface); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+    .verdict { margin: .8rem 0; color: var(--warning); }
+    .positive { color: var(--accent); }
+    .metric { display: block; font: 650 2rem/1.5 ui-monospace, monospace; margin: .35rem 0; }
+    .space { margin-top: .85rem; }
+    .track { height: .48rem; background: var(--bg); border-radius: 1rem; margin: .3rem 0 .65rem; }
+    .track > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+    .baseline .track > span { background: #94aec0; }
+    caption { text-align: left; padding-bottom: .4rem; }
+    table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: .4rem .35rem; border-bottom: 1px solid var(--line); }
+    th { font-weight: 550; }
+    summary { cursor: pointer; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .55rem 0 0; color: var(--muted); }
+    [hidden] { display: none !important; }
+    @media (max-width: 610px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .grid { grid-template-columns: 1fr; }
+      header, main { width: calc(100% - 2rem); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>T23 跨层诊断</h1>
+      <p class="muted">x-kernel · Chromium · QEMU</p>
+    </div>
+    <button type="button" class="primary" id="run-probe">现场运行 Unix socket 探针</button>
+  </header>
+  <main>
+    <section class="panel" aria-labelledby="live-title">
+      <h2 id="live-title">客机实测</h2>
+      <p id="live-status" role="status" aria-live="polite">等待运行。客机将各做 100 次水平触发和边缘触发的请求应答。</p>
+      <details id="live-details" class="space" hidden>
+        <summary>本次进程输出</summary>
+        <pre id="live-log"></pre>
+      </details>
+    </section>
+    <nav aria-label="证据回放">
+      <button type="button" id="show-release" aria-pressed="true">epoll 冷启动回放</button>
+      <button type="button" id="show-gpu" aria-pressed="false">GPU 启动回放</button>
+    </nav>
+    <section id="release" aria-labelledby="release-title">
+      <h2 id="release-title">epoll 注册恢复与冷启动可靠性</h2>
+      <div class="grid space">
+        <article class="panel">
+          <h3>发布配置交错对照</h3>
+          <span class="metric" id="release-count"></span>
+          <p class="muted">有效启动场次。每组固定 36 场，失败保留在分母。</p>
+        </article>
+        <article class="panel">
+          <h3>同一确定性回归</h3>
+          <span class="metric" id="wakes"></span>
+          <p class="muted">恢复注册期间发生两次通知后，最后一次写入所唤醒的等待者数量。</p>
+        </article>
+      </div>
+      <details class="panel space">
+        <summary>核对回归断言和逐场失败签名</summary>
+        <pre id="regression-log"></pre>
+        <pre id="release-failures"></pre>
+      </details>
+    </section>
+    <section id="gpu" aria-labelledby="gpu-title" hidden>
+      <h2 id="gpu-title">渲染线程等待 GPU channel</h2>
+      <p id="gpu-verdict" class="verdict"></p>
+      <div id="trace-bars" class="grid"></div>
+      <div id="gpu-results" class="panel space" hidden>
+        <table>
+          <caption id="gpu-count"></caption>
+          <thead><tr><th scope="col">指标</th><th scope="col">T23</th><th scope="col">跳过软件 GL</th><th scope="col">变化</th></tr></thead>
+          <tbody id="metrics"></tbody>
+        </table>
+        <p id="webgl" class="space"></p>
+      </div>
+    </section>
+    <details class="panel space">
+      <summary>下载原始记录并核对来源</summary>
+      <button type="button" id="download" class="space">下载证据 JSON</button>
+      <pre id="origins"></pre>
+    </details>
+  </main>
+  <script type="application/json" id="evidence"><!-- EVIDENCE --></script>
+  <script>
+    (() => {
+      'use strict';
+      const at = id => document.getElementById(id);
+      const evidence = JSON.parse(at('evidence').textContent);
+      const { release, gpu } = evidence;
+      let liveRun = null;
+      const arms = ['baseline', 'candidate'];
+      const labels = ['T23 基线', '跳过软件 GL'];
+      const write = (id, value) => { at(id).textContent = value; };
+      const median = values => {
+        const sorted = [...values].sort((a, b) => a - b);
+        const i = Math.floor(sorted.length / 2);
+        return sorted.length ? (sorted[i] + sorted[Math.floor((sorted.length - 1) / 2)]) / 2 : null;
+      };
+      const seconds = value => value === null ? '—' : value.toFixed(2) + ' s';
+      const percent = value => value === null ? '—' : (value > 0 ? '+' : '') + (100 * value).toFixed(2) + '%';
+      const perArm = (rows, arm) => rows.filter(row => row.arm === arm);
+      const counts = rows => arms.map(arm => {
+        const group = perArm(rows, arm);
+        return group.filter(row => row.valid).length + '/' + group.length;
+      }).join(' → ');
+      const cell = (row, value) => { row.insertCell().textContent = value; };
+
+      write('release-count', counts(release.rows));
+      write('wakes', release.before + ' → ' + release.after);
+      write('regression-log', [release.test, release.before_excerpt, release.after_excerpt].join('\n\n'));
+      write('release-failures', release.rows.filter(row => !row.valid)
+        .map(row => '#' + row.seq + '  ' + row.signature.category).join('\n'));
+
+      const traceMax = Math.max(...gpu.trace.map(item => item.page_load_ms));
+      for (const [index, item] of gpu.trace.entries()) {
+        const card = document.createElement('article');
+        card.className = 'panel ' + arms[index];
+        const title = document.createElement('h3');
+        title.textContent = labels[index] + ' · 单场 trace';
+        card.append(title);
+        for (const [label, value] of [
+          ['页面加载', item.page_load_ms], ['responseEnd → domInteractive', item.dom_window_ms],
+          ['Gpu::EstablishGpuChannelSync', item.gpu_sync_ms]
+        ]) {
+          const name = document.createElement('p');
+          name.textContent = label + '  ' + seconds(value / 1000);
+          const track = document.createElement('div');
+          track.className = 'track';
+          track.setAttribute('aria-hidden', 'true');
+          const bar = document.createElement('span');
+          bar.style.width = (100 * value / traceMax) + '%';
+          track.append(bar);
+          card.append(name, track);
+        }
+        const errors = document.createElement('p');
+        errors.className = 'muted';
+        errors.textContent = 'SwANGLE 初始化失败 ' + item.swangle_failures + ' 次，GPU 进程退出 ' + item.gpu_exits + ' 次';
+        card.append(errors);
+        at('trace-bars').append(card);
+      }
+
+      if (gpu.screen) {
+        const screen = gpu.screen;
+        const capability = gpu.capability;
+        const gate = capability?.gate;
+        const regression = gate === 'REGRESSION';
+        const confirm = gate === 'OBSERVED_EQUIVALENCE' && screen.verdict === 'KEEP_FOR_CONFIRMATION';
+        const pageGain = screen.metrics.page_load_ms.paired_change_95pct?.[1] < 0;
+        write('gpu-verdict', regression ? '观察到 WebGL 能力回退。候选保留在实验目录。'
+          : confirm ? '速度信号通过初筛，本环境的 WebGL 结果一致。等待独立确认。'
+          : pageGain ? '页面阶段收益已复现。首帧证据仍需确认，候选留档。'
+          : '本轮性能结果仍需确认，候选留档。');
+        if (confirm) at('gpu-verdict').classList.add('positive');
+        at('gpu-results').hidden = false;
+        write('gpu-count', '关闭启动 trace，固定交错 6+6 场。有效场次 ' + counts(screen.rows));
+        const units = [
+          ['首帧', 'first_frame_s', 1, seconds],
+          ['页面加载', 'page_load_ms', 1000, seconds],
+          ['renderer 建立', 'renderer_create_s', 1, seconds],
+          ['峰值 PSS', 'peak_pss_kb', 1024, value => value === null ? '—' : value.toFixed(2) + ' MiB']
+        ];
+        for (const [title, field, divisor, format] of units) {
+          const row = at('metrics').insertRow();
+          const values = arms.map(arm => median(perArm(screen.rows, arm).filter(item => item.valid)
+            .map(item => item.metrics[field])));
+          cell(row, title);
+          values.forEach(value => cell(row, format(value === null ? null : value / divisor)));
+          cell(row, percent(values[0] && values[1] !== null ? values[1] / values[0] - 1 : null));
+        }
+        const apiText = capability && ['webgl', 'webgl2'].map(api => {
+          const states = arms.map(arm => {
+            const observed = perArm(capability.rows, arm)
+              .filter(row => row.valid && row.webgl.status === 'OBSERVED');
+            return observed.filter(row => row.webgl[api].rendered).length + '/' + observed.length;
+          });
+          return (api === 'webgl' ? 'WebGL 1' : 'WebGL 2') + ' ' + states.join(' → ');
+        }).join('，');
+        write('webgl', capability
+          ? '独立能力复测的像素读回通过数。' + apiText + '。完整配对 ' +
+            capability.comparable_pairs + '/' + capability.planned_pairs + '。' +
+            (regression ? '已触发图形功能护栏。' : '')
+          : '6+6 的直接 CDP 能力采样不可用，独立复测待归档。');
+      } else {
+        write('gpu-verdict', '固定交错筛查的原始记录待归档。');
+      }
+
+      function show(name) {
+        for (const section of ['release', 'gpu']) {
+          const selected = name === section;
+          at(section).hidden = !selected;
+          at('show-' + section).setAttribute('aria-pressed', String(selected));
+        }
+      }
+      for (const section of ['release', 'gpu']) at('show-' + section).onclick = () => show(section);
+      if (gpu.capability?.gate === 'OBSERVED_EQUIVALENCE' &&
+          gpu.screen?.verdict === 'KEEP_FOR_CONFIRMATION') show('gpu');
+
+      write('origins', [...release.sources, ...gpu.sources].map(source =>
+        source.path + '\nSHA-256 ' + source.sha256).join('\n\n'));
+      at('download').onclick = () => {
+        const link = document.createElement('a');
+        const snapshot = JSON.stringify({ ...evidence, live: liveRun }, null, 2);
+        link.href = URL.createObjectURL(new Blob([snapshot], { type: 'application/json' }));
+        link.download = 't23-diagnostics-evidence.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      };
+
+      at('run-probe').onclick = async () => {
+        const button = at('run-probe');
+        const output = at('live-status');
+        button.disabled = true;
+        at('live-details').hidden = true;
+        output.dataset.result = 'running';
+        output.textContent = '客机正在执行 socketpair 和 epoll 探针…';
+        const clock = performance.now();
+        liveRun = { design: 'AF_UNIX/SOCK_STREAM epoll LT and ET', started_at: new Date().toISOString() };
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 20000);
+        try {
+          const response = await fetch('/cgi-bin/socket-probe', {
+            method: 'POST', cache: 'no-store',
+            signal: controller.signal,
+            body: document.querySelector('meta[name="xk-probe-token"]').content + '\n'
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const log = await response.text();
+          liveRun.stdout = log;
+          write('live-log', log);
+          at('live-details').hidden = false;
+          const mode = edge => log.match(new RegExp('^PASS edge=' + edge + ' loops=(\\d+)\\r?$', 'm'));
+          const level = mode(0);
+          const edge = mode(1);
+          const valid = level?.[1] === '100' && edge?.[1] === '100' &&
+            /^SOCKET_EPOLL_CHECK_PASS\r?$/m.test(log) && /^XK_SOCKET_EXIT=0\r?$/m.test(log);
+          if (!valid) throw new Error('进程输出未达到 200/200 或退出码异常');
+          output.dataset.result = 'pass';
+          liveRun.browser_elapsed_ms = Math.round(performance.now() - clock);
+          output.textContent = '通过 200/200。水平触发 100/100，边缘触发 100/100。浏览器观察到 ' +
+            liveRun.browser_elapsed_ms + ' ms。';
+        } catch (error) {
+          output.dataset.result = 'fail';
+          liveRun.error = error.message;
+          output.textContent = '本次探针失败。' + error.message;
+        } finally {
+          clearTimeout(timeout);
+          liveRun.result = output.dataset.result;
+          button.disabled = false;
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

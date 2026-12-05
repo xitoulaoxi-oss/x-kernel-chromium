@@ -1,0 +1,85 @@
+{
+  "wechat": {"title": "微信", "entry": "opt/wechat/wechat"},
+  "qq": {"title": "QQ", "entry": "opt/QQ/qq", "args": ["--ozone-platform=wayland"]},
+  "wps-office": {
+    "title": "WPS 365",
+    "entry": "opt/kingsoft/wps-office/office6/wps",
+    "lib": ["opt/kingsoft/wps-office/office6"],
+    "x11": true,
+    "env": {
+      "QT_QPA_PLATFORM": "xcb",
+      "LD_PRELOAD": "/usr/lib/aarch64-linux-gnu/libfreetype.so.6:/usr/lib/aarch64-linux-gnu/libm.so.6"
+    }
+  },
+  "vscode": {
+    "title": "Visual Studio Code",
+    "entry": "usr/share/code/code",
+    "args": ["--ozone-platform=wayland", "--skip-welcome", "--skip-release-notes"]
+  },
+  "chrome": {
+    "title": "Google Chrome",
+    "entry": "opt/google/chrome/google-chrome",
+    "args": [
+      "--ozone-platform=wayland",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-dev-shm-usage",
+      "--disable-gpu",
+      "--disable-gpu-compositing",
+      "--disable-accelerated-video-decode",
+      "--disable-accelerated-video-encode"
+    ]
+  },
+  "lanxin": {
+    "title": "蓝信",
+    "entry": "opt/apps/cn.lanxin/files/bin/LxMainNew",
+    "icon": "opt/apps/cn.lanxin/entries/icons/hicolor/128x128/apps/cn.lanxin.png",
+    "lib": ["opt/apps/cn.lanxin/files/bin/lib"],
+    "x11": true,
+    "env": {"QT_QPA_PLATFORM": "xcb"}
+  },
+  "feishu": {
+    "title": "飞书",
+    "entry": "opt/bytedance/feishu/bytedance-feishu",
+    "args": ["--ozone-platform=wayland"]
+  },
+  "dingtalk": {
+    "title": "钉钉",
+    "entry": "opt/apps/com.alibabainc.dingtalk/files/9.0.0-Release.261125002/com.alibabainc.dingtalk",
+    "lib": ["opt/apps/com.alibabainc.dingtalk/files/9.0.0-Release.261125002"],
+    "x11": true,
+    "env": {
+      "QT_QPA_PLATFORM": "xcb",
+      "LD_PRELOAD": "/usr/lib/aarch64-linux-gnu/libm.so.6:/usr/lib/aarch64-linux-gnu/libharfbuzz.so.0:/usr/lib/aarch64-linux-gnu/libfreetype.so.6"
+    }
+  },
+  "tencent-meeting": {
+    "title": "腾讯会议",
+    "entry": "opt/wemeet/wemeetapp.sh",
+    "x11": true,
+    "env": {"QT_QPA_PLATFORM": "xcb"}
+  },
+  "workbuddy": {
+    "title": "WorkBuddy",
+    "entry": "opt/apps/workbuddy/workbuddy",
+    "args": ["--ozone-platform=wayland", "--disable-gpu", "--disable-gpu-compositing"]
+  },
+  "todesk": {
+    "title": "ToDesk",
+    "entry": "opt/apps/todesk/bin/ToDesk",
+    "x11": true,
+    "env": {"GDK_BACKEND": "x11"},
+    "enabled": false
+  },
+  "xunlei": {"title": "迅雷", "entry": "opt/apps/com.xunlei.download/files/thunder", "x11": true},
+  "baidu-netdisk": {"title": "百度网盘", "entry": "opt/baidunetdisk/baidunetdisk", "enabled": false},
+  "tonghuashun": {"title": "同花顺", "entry": "opt/apps/cn.com.10jqka/files/HevoNext.B2CApp", "enabled": false},
+  "kylin-calculator": {"title": "麒麟计算器", "entry": "usr/bin/kylin-calculator", "enabled": false},
+  "kylin-screenshot": {"title": "麒麟截图", "entry": "usr/bin/kylin-screenshot", "enabled": false, "args": ["gui"]},
+  "kylin-video": {"title": "麒麟影音", "entry": "usr/bin/kylin-video", "enabled": false},
+  "bilibili": {"title": "哔哩哔哩（网页）", "url": "https://www.bilibili.com/"},
+  "qq-music": {"title": "QQ 音乐（网页）", "url": "https://y.qq.com/"},
+  "netease-music": {"title": "网易云音乐（网页）", "url": "https://music.163.com/"},
+  "douyin": {"title": "抖音（网页）", "url": "https://www.douyin.com/"},
+  "doubao": {"title": "豆包（网页）", "url": "https://www.doubao.com/"}
+}

@@ -39,13 +39,72 @@ function Split-StepSpec {
     return $out.ToArray()
 }
 
+function Get-StepText {
+    param([string]$Text)
+    if ($Text.StartsWith('"')) {
+        $Text = ConvertFrom-Json -InputObject $Text -ErrorAction Stop
+    }
+    if ($Text -isnot [string] -or -not $Text -or $Text -cmatch '[^\x20-\x7e]') {
+        throw 'type= requires printable ASCII on the guest US keyboard layout'
+    }
+    return $Text
+}
+
+function Get-QmpTextKeys {
+    param([string]$Text)
+    $base = @{
+        ' ' = 'spc'; '-' = 'minus'; '=' = 'equal'; '[' = 'bracket_left'; ']' = 'bracket_right'
+        '\' = 'backslash'; ';' = 'semicolon'; "'" = 'apostrophe'; '`' = 'grave_accent'
+        ',' = 'comma'; '.' = 'dot'; '/' = 'slash'
+    }
+    $shifted = @{
+        ')' = '0'; '!' = '1'; '@' = '2'; '#' = '3'; '$' = '4'; '%' = '5'
+        '^' = '6'; '&' = '7'; '*' = '8'; '(' = '9'; '_' = 'minus'; '+' = 'equal'
+        '{' = 'bracket_left'; '}' = 'bracket_right'; '|' = 'backslash'; ':' = 'semicolon'
+        '"' = 'apostrophe'; '~' = 'grave_accent'; '<' = 'comma'; '>' = 'dot'; '?' = 'slash'
+    }
+    foreach ($ch in $Text.ToCharArray()) {
+        $s = [string]$ch
+        if ($s -cmatch '^[a-z0-9]$') { $s }
+        elseif ($s -cmatch '^[A-Z]$') { 'shift+' + $s.ToLowerInvariant() }
+        elseif ($base.ContainsKey($s)) { $base[$s] }
+        elseif ($shifted.ContainsKey($s)) { 'shift+' + $shifted[$s] }
+        else { throw "Unsupported character for the guest US keyboard: '$s'" }
+    }
+}
+
+function ConvertTo-QmpKeyCode {
+    param([string]$Key)
+    switch ($Key.ToLowerInvariant()) {
+        { $_ -in 'meta', 'win', 'super' } { 'meta_l' }
+        { $_ -in 'enter', 'return' } { 'ret' }
+        'space' { 'spc' }
+        'escape' { 'esc' }
+        'pageup' { 'pgup' }
+        'pagedown' { 'pgdn' }
+        default { $_ }
+    }
+}
+
+function Assert-QmpInputReply {
+    param([string]$Reply, [string]$Action)
+    try {
+        $message = ConvertFrom-Json -InputObject $Reply -ErrorAction Stop
+        if ($message -and $message.PSObject.Properties['return']) { return }
+    } catch { }
+    throw "QMP input failed ($Action): $Reply"
+}
+
 function Assert-StepSpec {
     param([string]$Spec)
     if ($Spec -match '^cmd=(.+)$') { return }
     if ($Spec -match '^expect-url=(.+)$') { return }
     if ($Spec -match '^check=(page|js|css|input)$') { return }
     if ($Spec -match '^click=(\d+),(\d+)$') { return }
-    if ($Spec -match '^type=.+$') { return }
+    if ($Spec.StartsWith('type=')) {
+        $null = Get-StepText $Spec.Substring(5)
+        return
+    }
     if ($Spec -match '^wait=(\d+(\.\d+)?)$') {
         return
     }

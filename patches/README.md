@@ -5,6 +5,9 @@
 | 目录 / 文件 | 用途 | 基线 | 能重建推荐内核吗 |
 |---|---|---|---|
 | `x-kernel-solution.patch` | **完整解**，42 文件 | `d3a6ec9` | ✅ 能 |
+| [`x-kernel-t26-crashpad-ptrace.patch`](x-kernel-t26-crashpad-ptrace.patch) | T25 交付所用 T26 Crashpad 内核补丁 | `8aafd1b`（`baseline-pss-slice-12`） | 可从指定基线构建 |
+| [`qemu-virgl-fence-poll-1ms.patch`](qemu-virgl-fence-poll-1ms.patch) | Niri 桌面宿主 QEMU 的 VirGL 同步延迟候选修补 | QEMU `v11.1.3` | 单独构建宿主 QEMU |
+| [`qemu-virgl-fence-poll-250us.patch`](qemu-virgl-fence-poll-250us.patch) | Niri 桌面 perf 候选的 VirGL 轮询补丁 | QEMU `v11.1.3` | 单独构建宿主 QEMU |
 | `series/` | 0001–0008 历史分组快照 | `d3a6ec9` | ❌ 不能（缺 SCM_RIGHTS / UCT/UCI / keep-alive / procfs） |
 | `upstream/port-to-main/` | 面向当前上游 `main` 的 PR 补丁 | `main` | ❌ 不能（只含可合并的子集） |
 | `upstream/fixes/` | 已推送 PR 的评审修正链 | 各 PR 分支 | ❌ 不能 |
@@ -39,6 +42,18 @@ bash /path/to/repo/build/apply-and-build.sh "$PWD"
 | TCP / socket | keep-alive 三选项、非阻塞收发不被 `EINTR` 打断 |
 | procfs | `State/PPid/Threads/VmSize` 与 `stat.vsize` |
 | 诊断 | syscall 计数器、init 交接（未达成） |
+
+## Niri 宿主 QEMU
+
+两份 QEMU VirGL 补丁各自基于 QEMU v11.1.3 的同一个位置。构建 Niri 的宿主 QEMU 时选用一个轮询间隔。
+
+## T26 Crashpad 发布补丁
+
+在 `baseline-pss-slice-12` 的源码树（提交 `8aafd1b`）执行 `git apply --check`，再应用补丁并按 AArch64 QEMU defconfig 构建。当前仓库的 `kernel/` 源码快照与该基线存在差异。发布内核哈希与验证证据见[交付清单](../submission/local-finals-t23/manifest.json)。
+
+## T26 Watchdog Off v2
+
+正式内核在 T26 Crashpad 基础上应用 [ext4/JBD2 日志缓冲回退](x-kernel-t26-watchdog-off-v2-ext4.patch) 与 [watchdog 配置差异](x-kernel-t26-watchdog-off-v2.config.diff)。[验收记录](../submission/local-finals-t23/evidence/t26-watchdog-off-v2/comparison.json) 对应二进制 `7fd6cd1d…`。
 
 ## series/：历史分组补丁
 

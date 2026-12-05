@@ -1,0 +1,13 @@
+diff --git a/io/drmdevice/src/abi/consts.rs b/io/drmdevice/src/abi/consts.rs
+index 890829a2d..1cb6e3333 100644
+--- a/io/drmdevice/src/abi/consts.rs
++++ b/io/drmdevice/src/abi/consts.rs
+@@ -335,7 +335,7 @@ pub(crate) const FIRST_DUMB_HANDLE: u32 = 1;
+ /// First 3D context id handed to a client.
+ pub(crate) const FIRST_CONTEXT_ID: u32 = 1;
+ pub(crate) const FIRST_FB_ID: u32 = 1;
+-pub(crate) const DUMB_BUFFER_MAX_SIZE: usize = 8 * 1024 * 1024;
++pub(crate) const DUMB_BUFFER_MAX_SIZE: usize = 64 * 1024 * 1024;
+ 
+ pub(crate) const SUPPORTED_FORMATS: &[u32] = &[DRM_FORMAT_XRGB8888, DRM_FORMAT_ARGB8888];
+ 

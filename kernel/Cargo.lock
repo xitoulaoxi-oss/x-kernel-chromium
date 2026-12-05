@@ -2361,6 +2361,7 @@ dependencies = [
  "bitflags 2.13.2",
  "block",
  "iov_iter",
+ "kalloc",
  "kcred",
  "kerrno",
  "klogger",
@@ -2369,6 +2370,7 @@ dependencies = [
  "ktime_types",
  "kvfs",
  "macros",
+ "memaddr",
  "pagecache",
  "unittest",
 ]

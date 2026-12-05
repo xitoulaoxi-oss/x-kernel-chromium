@@ -1,0 +1,30 @@
+[
+  {
+    "method": "Target.targetCreated",
+    "params": {
+      "targetInfo": {
+        "targetId": "17117A91D50AB9369F8562CC2A6279B2",
+        "type": "page",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "attached": false,
+        "canAccessOpener": false,
+        "browserContextId": "2FC5AF4012D225E71E663EFD74A9AE25"
+      }
+    }
+  },
+  {
+    "method": "Target.targetCreated",
+    "params": {
+      "targetInfo": {
+        "targetId": "AAB3D8FB9DBCE253D0E4C7F9525102B8",
+        "type": "page",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "attached": false,
+        "canAccessOpener": false,
+        "browserContextId": "2FC5AF4012D225E71E663EFD74A9AE25"
+      }
+    }
+  }
+]

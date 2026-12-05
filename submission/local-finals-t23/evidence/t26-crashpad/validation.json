@@ -1,0 +1,71 @@
+{
+  "dump": "D:\\x-kernel-dsh-bridge\\submission\\expriment-perf\\runs\\t26-crashpad-ptrace-20261128\\minidump\\t26-crashpad.dmp",
+  "size": 116432,
+  "sha256": "c3d0ba4e0be5710961726bb593b75b17c9c2e6c029ab909f465ef930980f2df4",
+  "magic": "MDMP",
+  "external_parser": {
+    "package": "minidump",
+    "version": "0.0.24",
+    "entrypoint": "MinidumpFile.parse",
+    "arm64_enum_shim": "mapped StreamSystemInfo value 12 to AARCH64",
+    "linux_peb_probe": "nonfatal; package attempts a Windows PEB read"
+  },
+  "system_info": {
+    "processor_architecture": "AARCH64",
+    "processor_architecture_value": 12,
+    "platform": "VER_PLATFORM_CRASHPAD_LINUX",
+    "number_of_processors": 0
+  },
+  "exception": {
+    "stream_rva": 27308,
+    "stream_size": 168,
+    "thread_id": 6,
+    "exception_code": 11,
+    "exception_address": 3,
+    "context_size": 912,
+    "context_rva": 27476,
+    "context_flags": 4194311,
+    "cpsr": 1073742656,
+    "cpsr_el0": true,
+    "fp": 140733193384064,
+    "lr": 235476120,
+    "sp": 140733193384064,
+    "pc": 235473004,
+    "fpcr": 0,
+    "fpsr": 0
+  },
+  "threads": {
+    "count": 26,
+    "nonzero_ids": true
+  },
+  "modules": {
+    "count": 137,
+    "first": "/usr/lib/chromium/chromium"
+  },
+  "memory": {
+    "segment_count": 74,
+    "stack_segment_start": 140733193384064,
+    "stack_segment_size": 3968,
+    "stack_nonzero_bytes": 1958
+  },
+  "assertions": {
+    "mdmp_magic": true,
+    "arm64_system_info": true,
+    "linux_platform": true,
+    "exception_stream_168_bytes": true,
+    "exception_thread_nonzero": true,
+    "exception_address_nonzero": true,
+    "sigsegv_code": true,
+    "arm64_context_912_bytes": true,
+    "arm64_full_context_flags": true,
+    "cpsr_nonzero_el0": true,
+    "pc_nonzero": true,
+    "sp_nonzero": true,
+    "threads_present": true,
+    "modules_present": true,
+    "memory_list_nonempty": true,
+    "stack_memory_present": true,
+    "stack_memory_nontrivial": true
+  },
+  "result": "PASS"
+}

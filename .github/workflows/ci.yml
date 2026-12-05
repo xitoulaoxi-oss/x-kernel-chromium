@@ -8,6 +8,14 @@ permissions:
   contents: read
 
 jobs:
+  input-step-checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Windows PowerShell input steps
+        shell: powershell
+        run: .\tests\step-encoding-test.ps1
+
   repository-checks:
     runs-on: ubuntu-latest
     steps:
@@ -29,12 +37,17 @@ jobs:
           python tests/css_layout_test.py
           python tests/perf_assessment_test.py
           python tests/observe_cases.py
+          python tests/t22_acceptance_test.py
 
       - name: Kernel tree present
         run: test -f kernel/Cargo.toml && test -f kernel/Makefile
 
       - name: Shell syntax
-        run: bash -n build/*.sh
+        run: |
+          set -e
+          for script in build/*.sh; do
+            bash -n "$script"
+          done
 
       - name: Patch files parse
         run: |

@@ -1,0 +1,900 @@
+{
+  "schema": 1,
+  "reviewed_on": "2026-11-28",
+  "expires_on": "2027-05-28",
+  "ranking": {
+    "source": "天极下载 · 软件下载月排行榜",
+    "source_url": "https://mydown.yesky.com/rank-month/",
+    "captured_on": "2026-11-28",
+    "snapshot_sha256": "7784b95c7e5eac4212d5b5a932d89d28f6b8842177520cc6b596eefa23487e1e",
+    "metric": "该中国大陆软件下载站的电脑软件下载量月榜",
+    "included_count": 50,
+    "last_source_rank": 76,
+    "method": "保留每个桌面应用在原始榜单中首次出现的名次。跳过游戏活动工具、插件、系统运行库和无法核实公开发布者入口的条目，顺延至 50 款。保留此前的重点应用。",
+    "merged_rows": {
+      "6": "wechat",
+      "22": "qq",
+      "24": "wechat",
+      "29": "chrome",
+      "31": "microsoft-edge",
+      "37": "doubao",
+      "44": "tuba-toolbox",
+      "48": "qq",
+      "60": "wps-office",
+      "61": "microsoft-edge",
+      "63": "360-safe-browser",
+      "67": "dingtalk",
+      "69": "sogou-pinyin"
+    },
+    "excluded_rows": {
+      "10": "游戏活动工具",
+      "12": "未核实发布者的原生桌面客户端",
+      "17": "仅找到产品历史与第三方分发",
+      "18": "与快播重复，且仅找到产品历史与第三方分发",
+      "27": "旧版 QQ 影音暂未核实有效的官方分发入口",
+      "41": "百度历史帮助页中的下载链接当前不可用",
+      "43": "系统运行库",
+      "53": "未核实当前电脑版官网入口",
+      "62": "游戏插件",
+      "64": "游戏活动工具",
+      "70": "未核实可用的发布者 HTTPS 入口",
+      "71": "官网入口 HTTPS 证书域名验证失败",
+      "75": "核实了业务主管部门说明，未核实公开桌面客户端下载页"
+    }
+  },
+  "apps": {
+    "wechat": {
+      "title": "微信",
+      "publisher": "腾讯",
+      "aliases": [
+        "WeChat",
+        "weixin"
+      ],
+      "homepage": "https://linux.weixin.qq.com/",
+      "homepage_host": "linux.weixin.qq.com",
+      "homepage_path": "/",
+      "icon": "wechat.png",
+      "theme_icon": "mail-message-new-symbolic",
+      "description": "腾讯微信 Linux ARM64 客户端",
+      "policy": "signed_arm64_deb",
+      "package": "wechat",
+      "download_paths": {
+        "dldir1v6.qq.com": "/weixin/Universal/Linux/WeChatLinux_arm64\\.deb"
+      },
+      "source_rank": 1
+    },
+    "qq": {
+      "title": "QQ",
+      "publisher": "腾讯",
+      "aliases": [
+        "Linux QQ",
+        "linuxqq",
+        "腾讯QQ"
+      ],
+      "homepage": "https://im.qq.com/linuxqq/index.shtml",
+      "homepage_host": "im.qq.com",
+      "homepage_path": "/linuxqq/index.shtml",
+      "icon": "qq.png",
+      "theme_icon": "system-users-symbolic",
+      "description": "腾讯 QQ Linux ARM64 客户端",
+      "policy": "signed_arm64_deb",
+      "package": "linuxqq",
+      "download_paths": {
+        "qqdl.gtimg.cn": "/qqfile/QQNTV2/[0-9.]+/release/[a-f0-9]+/QQ_[0-9._]+_arm64_01\\.deb"
+      },
+      "source_rank": 16
+    },
+    "lanxin": {
+      "title": "蓝信",
+      "publisher": "蓝信移动",
+      "aliases": [
+        "Lanxin",
+        "Lansenger",
+        "cn.lanxin"
+      ],
+      "homepage": "https://lansenger.lanxin.cn/zh/download/",
+      "homepage_host": "lansenger.lanxin.cn",
+      "homepage_path": "/zh/download/",
+      "icon": "lanxin.png",
+      "theme_icon": "applications-office-symbolic",
+      "description": "适配麒麟 ARM64 的办公与协作客户端",
+      "policy": "signed_arm64_deb",
+      "package": "cn.lanxin",
+      "download_paths": {
+        "cdn-lxs3.b.qianxin.com": "/lxpmcpublic/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.deb"
+      }
+    },
+    "bilibili": {
+      "title": "哔哩哔哩",
+      "publisher": "哔哩哔哩",
+      "aliases": [
+        "B站",
+        "Bilibili",
+        "嗶哩嗶哩",
+        "哔站"
+      ],
+      "homepage": "https://app.bilibili.com/",
+      "homepage_host": "app.bilibili.com",
+      "homepage_path": "/",
+      "theme_icon": "applications-multimedia-symbolic",
+      "description": "官方客户端入口 · 尚未核实 Linux ARM64 安装包",
+      "policy": "homepage_only"
+    },
+    "wps-office": {
+      "title": "WPS Office",
+      "publisher": "金山办公",
+      "aliases": [
+        "WPS",
+        "金山WPS",
+        "WPS 365",
+        "金山文档"
+      ],
+      "homepage": "https://www.wps.cn/product/wpslinux",
+      "homepage_host": "www.wps.cn",
+      "homepage_path": "/product/wpslinux",
+      "theme_icon": "applications-office-symbolic",
+      "description": "WPS Linux 下载页 · ARM 版以 WPS 365 发布为准",
+      "policy": "signed_arm64_deb",
+      "source_rank": 47,
+      "package": "wps-office",
+      "download_paths": {
+        "pubwps-wps365-obs.wpscdn.cn": "/download/Linux/[0-9]+/wps-office_[0-9.]+\\.AK\\.preread\\.sw\\.365_[0-9]+_arm64\\.deb"
+      }
+    },
+    "feishu": {
+      "title": "飞书",
+      "publisher": "北京飞书科技",
+      "aliases": [
+        "Feishu",
+        "Lark"
+      ],
+      "homepage": "https://www.feishu.cn/download",
+      "homepage_host": "www.feishu.cn",
+      "homepage_path": "/download",
+      "theme_icon": "mail-message-new-symbolic",
+      "description": "官网列出 Linux ARM64 · 安装包待 XK 审核",
+      "policy": "signed_arm64_deb",
+      "package": "bytedance-feishu-stable",
+      "download_paths": {
+        "lf3-ug-sign.feishucdn.com": "/ee-appcenter/[0-9a-f]{8}/Feishu-linux_arm64-[0-9.]+\\.deb",
+        "lf26-ug-sign.feishucdn.com": "/ee-appcenter/[0-9a-f]{8}/Feishu-linux_arm64-[0-9.]+\\.deb"
+      }
+    },
+    "dingtalk": {
+      "title": "钉钉",
+      "publisher": "钉钉科技",
+      "aliases": [
+        "DingTalk",
+        "Ding Ding"
+      ],
+      "homepage": "https://www.dingtalk.com/download",
+      "homepage_host": "www.dingtalk.com",
+      "homepage_path": "/download",
+      "theme_icon": "system-users-symbolic",
+      "description": "官网提供 Linux ARM64 选项 · 安装包待 XK 审核",
+      "policy": "signed_arm64_deb",
+      "source_rank": 13,
+      "package": "com.alibabainc.dingtalk",
+      "download_paths": {
+        "dtapp-pub.dingtalk.com": "/dingtalk-desktop/xc_dingtalk_update/linux_deb/Release/com\\.alibabainc\\.dingtalk_[0-9.]+_arm64\\.deb"
+      }
+    },
+    "netease-cloud-music": {
+      "title": "网易云音乐",
+      "publisher": "网易",
+      "aliases": [
+        "网易云",
+        "NetEase Cloud Music",
+        "CloudMusic",
+        "云音乐"
+      ],
+      "homepage": "https://music.163.com/download",
+      "homepage_host": "music.163.com",
+      "homepage_path": "/download",
+      "theme_icon": "applications-multimedia-symbolic",
+      "description": "官方客户端下载页 · 尚未核实 Linux ARM64 安装包",
+      "policy": "homepage_only"
+    },
+    "microsoft-edge": {
+      "title": "Microsoft Edge",
+      "publisher": "微软",
+      "aliases": [
+        "Edge",
+        "微软浏览器"
+      ],
+      "homepage": "https://www.microsoft.com/zh-cn/edge/download",
+      "homepage_host": "www.microsoft.com",
+      "homepage_path": "/zh-cn/edge/download",
+      "theme_icon": "web-browser-symbolic",
+      "description": "微软网页浏览器",
+      "policy": "homepage_only",
+      "source_rank": 2
+    },
+    "huorong": {
+      "title": "火绒安全软件",
+      "publisher": "火绒安全",
+      "aliases": [
+        "火绒",
+        "Huorong"
+      ],
+      "homepage": "https://www.huorong.cn/person6.html",
+      "homepage_host": "www.huorong.cn",
+      "homepage_path": "/person6.html",
+      "theme_icon": "security-high-symbolic",
+      "description": "电脑安全防护",
+      "policy": "homepage_only",
+      "source_rank": 3
+    },
+    "sunlogin": {
+      "title": "向日葵远程控制",
+      "publisher": "贝锐",
+      "aliases": [
+        "向日葵",
+        "Sunlogin",
+        "Oray"
+      ],
+      "homepage": "https://sunlogin.oray.com/download",
+      "homepage_host": "sunlogin.oray.com",
+      "homepage_path": "/download",
+      "theme_icon": "computer-symbolic",
+      "description": "远程桌面和设备管理",
+      "policy": "homepage_only",
+      "source_rank": 4
+    },
+    "360-software-manager": {
+      "title": "360软件管家",
+      "publisher": "奇虎360",
+      "aliases": [
+        "360软件宝库",
+        "软件管家"
+      ],
+      "homepage": "https://weishi.360.cn/download/guanjia/",
+      "homepage_host": "weishi.360.cn",
+      "homepage_path": "/download/guanjia/",
+      "theme_icon": "system-software-install-symbolic",
+      "description": "360安全卫士内的软件下载与管理",
+      "policy": "homepage_only",
+      "source_rank": 5
+    },
+    "doubao": {
+      "title": "豆包",
+      "publisher": "字节跳动",
+      "aliases": [
+        "豆包电脑版",
+        "豆包AI",
+        "Doubao"
+      ],
+      "homepage": "https://www.doubao.com/download",
+      "homepage_host": "www.doubao.com",
+      "homepage_path": "/download",
+      "theme_icon": "applications-office-symbolic",
+      "description": "人工智能助手",
+      "policy": "homepage_only",
+      "source_rank": 7
+    },
+    "chrome": {
+      "title": "Google Chrome",
+      "publisher": "Google",
+      "aliases": [
+        "谷歌浏览器",
+        "Chrome浏览器"
+      ],
+      "homepage": "https://www.google.cn/chrome/",
+      "homepage_host": "www.google.cn",
+      "homepage_path": "/chrome/",
+      "theme_icon": "web-browser-symbolic",
+      "description": "谷歌网页浏览器",
+      "policy": "homepage_only",
+      "source_rank": 8
+    },
+    "tt-voice": {
+      "title": "TT语音娱乐版",
+      "publisher": "趣丸科技",
+      "aliases": [
+        "TT语音",
+        "52TT"
+      ],
+      "homepage": "https://live.52tt.com/",
+      "homepage_host": "live.52tt.com",
+      "homepage_path": "/",
+      "theme_icon": "audio-headphones-symbolic",
+      "description": "桌面语音聊天客户端",
+      "policy": "homepage_only",
+      "source_rank": 9
+    },
+    "tuba-toolbox": {
+      "title": "图吧工具箱",
+      "publisher": "图吧工具箱团队",
+      "aliases": [
+        "图吧",
+        "TBTool",
+        "图拉丁吧工具箱"
+      ],
+      "homepage": "https://www.tbtool.cn/",
+      "homepage_host": "www.tbtool.cn",
+      "homepage_path": "/",
+      "theme_icon": "applications-utilities-symbolic",
+      "description": "电脑硬件检测工具合集",
+      "policy": "homepage_only",
+      "source_rank": 11
+    },
+    "qq-browser": {
+      "title": "QQ浏览器",
+      "publisher": "腾讯",
+      "aliases": [
+        "QQBrowser",
+        "QQ浏览器电脑版"
+      ],
+      "homepage": "https://browser.qq.com/",
+      "homepage_host": "browser.qq.com",
+      "homepage_path": "/",
+      "theme_icon": "web-browser-symbolic",
+      "description": "腾讯网页浏览器",
+      "policy": "homepage_only",
+      "source_rank": 14
+    },
+    "360-security": {
+      "title": "360安全卫士",
+      "publisher": "奇虎360",
+      "aliases": [
+        "360卫士",
+        "360安全"
+      ],
+      "homepage": "https://weishi.360.cn/download/home.html",
+      "homepage_host": "weishi.360.cn",
+      "homepage_path": "/download/home.html",
+      "theme_icon": "security-high-symbolic",
+      "description": "电脑安全防护与系统管理",
+      "policy": "homepage_only",
+      "source_rank": 15
+    },
+    "tencent-appstore": {
+      "title": "应用宝电脑版",
+      "publisher": "腾讯",
+      "aliases": [
+        "应用宝",
+        "腾讯应用宝",
+        "YYB"
+      ],
+      "homepage": "https://sj.qq.com/",
+      "homepage_host": "sj.qq.com",
+      "homepage_path": "/",
+      "theme_icon": "system-software-install-symbolic",
+      "description": "腾讯应用宝 PC 客户端",
+      "policy": "homepage_only",
+      "source_rank": 19
+    },
+    "xiaohonghua": {
+      "title": "小红花音效助手",
+      "publisher": "小红花音效助手团队",
+      "aliases": [
+        "小红花",
+        "音效助手"
+      ],
+      "homepage": "https://yx.xddck.com/course/course.html",
+      "homepage_host": "yx.xddck.com",
+      "homepage_path": "/course/course.html",
+      "theme_icon": "audio-x-generic-symbolic",
+      "description": "桌面音效播放与直播辅助",
+      "policy": "homepage_only",
+      "source_rank": 20
+    },
+    "360-extreme-browser": {
+      "title": "360极速浏览器",
+      "publisher": "奇虎360",
+      "aliases": [
+        "360极速",
+        "360极速浏览器X"
+      ],
+      "homepage": "https://browser.360.cn/ee/",
+      "homepage_host": "browser.360.cn",
+      "homepage_path": "/ee/",
+      "theme_icon": "web-browser-symbolic",
+      "description": "360极速系列浏览器",
+      "policy": "homepage_only",
+      "source_rank": 21
+    },
+    "qq-game-hall": {
+      "title": "QQ游戏大厅",
+      "publisher": "腾讯",
+      "aliases": [
+        "QQ游戏",
+        "QQGame"
+      ],
+      "homepage": "https://qqgame.qq.com/",
+      "homepage_host": "qqgame.qq.com",
+      "homepage_path": "/",
+      "theme_icon": "applications-games-symbolic",
+      "description": "腾讯游戏大厅客户端",
+      "policy": "homepage_only",
+      "source_rank": 23
+    },
+    "tplink-iot": {
+      "title": "TP-LINK物联客户端",
+      "publisher": "普联技术",
+      "aliases": [
+        "TP-LINK物联",
+        "TPLink",
+        "普联物联"
+      ],
+      "homepage": "https://resource.tp-link.com.cn/",
+      "homepage_host": "resource.tp-link.com.cn",
+      "homepage_path": "/",
+      "theme_icon": "camera-video-symbolic",
+      "description": "物联安防设备的电脑客户端与厂商支持",
+      "policy": "homepage_only",
+      "source_rank": 25
+    },
+    "sogou-wubi": {
+      "title": "搜狗五笔输入法",
+      "publisher": "搜狗",
+      "aliases": [
+        "搜狗五笔",
+        "五笔输入法"
+      ],
+      "homepage": "https://wubi.sogou.com/",
+      "homepage_host": "wubi.sogou.com",
+      "homepage_path": "/",
+      "theme_icon": "input-keyboard-symbolic",
+      "description": "五笔字型中文输入法",
+      "policy": "homepage_only",
+      "source_rank": 26
+    },
+    "firefox": {
+      "title": "Firefox 火狐浏览器",
+      "publisher": "Mozilla",
+      "aliases": [
+        "火狐",
+        "Firefox Browser"
+      ],
+      "homepage": "https://www.firefox.com/zh-CN/download/linux/",
+      "homepage_host": "www.firefox.com",
+      "homepage_path": "/zh-CN/download/linux/",
+      "theme_icon": "web-browser-symbolic",
+      "description": "Mozilla 浏览器 · 官网提供 Linux ARM64 版",
+      "policy": "homepage_only",
+      "source_rank": 28
+    },
+    "workbuddy": {
+      "title": "WorkBuddy",
+      "publisher": "腾讯",
+      "aliases": [
+        "腾讯WorkBuddy",
+        "工作助手"
+      ],
+      "homepage": "https://www.workbuddy.cn/",
+      "homepage_host": "www.workbuddy.cn",
+      "homepage_path": "/",
+      "theme_icon": "applications-office-symbolic",
+      "description": "腾讯桌面 AI 工作助手",
+      "policy": "homepage_only",
+      "source_rank": 30
+    },
+    "cad-fastview": {
+      "title": "CAD快速看图",
+      "publisher": "鸿鹄云图（广联达）",
+      "aliases": [
+        "CAD看图",
+        "广联达CAD快速看图"
+      ],
+      "homepage": "https://cad.everdrawing.com/",
+      "homepage_host": "cad.everdrawing.com",
+      "homepage_path": "/",
+      "theme_icon": "applications-engineering-symbolic",
+      "description": "CAD 图纸浏览与标注",
+      "policy": "homepage_only",
+      "source_rank": 32
+    },
+    "social-insurance-fees": {
+      "title": "单位社保费管理客户端",
+      "publisher": "国家税务总局",
+      "aliases": [
+        "单位社保客户端",
+        "社保费管理"
+      ],
+      "homepage": "https://jiangsu.chinatax.gov.cn/col/col15956/",
+      "homepage_host": "jiangsu.chinatax.gov.cn",
+      "homepage_path": "/col/col15956/",
+      "theme_icon": "applications-office-symbolic",
+      "description": "单位社保费申报客户端，下载按所属税务地区",
+      "policy": "homepage_only",
+      "source_rank": 33
+    },
+    "360-safe-browser": {
+      "title": "360安全浏览器",
+      "publisher": "奇虎360",
+      "aliases": [
+        "360浏览器",
+        "360AI浏览器"
+      ],
+      "homepage": "https://browser.360.cn/",
+      "homepage_host": "browser.360.cn",
+      "homepage_path": "/",
+      "theme_icon": "web-browser-symbolic",
+      "description": "360安全系列浏览器",
+      "policy": "homepage_only",
+      "source_rank": 34
+    },
+    "shudaxia": {
+      "title": "鼠大侠鼠标连点器",
+      "publisher": "鼠大侠",
+      "aliases": [
+        "鼠大侠",
+        "鼠标连点器"
+      ],
+      "homepage": "https://www.shudaxia.com/",
+      "homepage_host": "www.shudaxia.com",
+      "homepage_path": "/",
+      "theme_icon": "input-mouse-symbolic",
+      "description": "桌面鼠标连点工具",
+      "policy": "homepage_only",
+      "source_rank": 35
+    },
+    "seetong": {
+      "title": "Seetong 天视通",
+      "publisher": "天视通",
+      "aliases": [
+        "天视通",
+        "Seetong电脑客户端"
+      ],
+      "homepage": "https://help.seetong.com/hot/question/1504659",
+      "homepage_host": "help.seetong.com",
+      "homepage_path": "/hot/question/1504659",
+      "theme_icon": "camera-video-symbolic",
+      "description": "安防视频管理客户端 · 厂商安装说明",
+      "policy": "homepage_only",
+      "source_rank": 36
+    },
+    "pinduoduo-merchant": {
+      "title": "拼多多商家工作台",
+      "publisher": "拼多多",
+      "aliases": [
+        "拼多多商家版",
+        "拼多多工作台"
+      ],
+      "homepage": "https://mms.pinduoduo.com/",
+      "homepage_host": "mms.pinduoduo.com",
+      "homepage_path": "/",
+      "theme_icon": "applications-office-symbolic",
+      "description": "拼多多商家运营与客服工作台",
+      "policy": "homepage_only",
+      "source_rank": 38
+    },
+    "baidu-netdisk": {
+      "title": "百度网盘",
+      "publisher": "百度",
+      "aliases": [
+        "百度云盘",
+        "Baidu Netdisk",
+        "百度网盘电脑版"
+      ],
+      "homepage": "https://pan.baidu.com/download",
+      "homepage_host": "pan.baidu.com",
+      "homepage_path": "/download",
+      "theme_icon": "folder-remote-symbolic",
+      "description": "文件同步和云端存储",
+      "policy": "homepage_only",
+      "source_rank": 39
+    },
+    "wufan": {
+      "title": "悟饭游戏厅",
+      "publisher": "嘉兴游辰",
+      "aliases": [
+        "悟饭",
+        "5fun"
+      ],
+      "homepage": "https://www.5fun.com/",
+      "homepage_host": "www.5fun.com",
+      "homepage_path": "/",
+      "theme_icon": "applications-games-symbolic",
+      "description": "游戏平台的电脑客户端",
+      "policy": "homepage_only",
+      "source_rank": 40
+    },
+    "logitech-ghub": {
+      "title": "Logitech G HUB",
+      "publisher": "罗技",
+      "aliases": [
+        "罗技G HUB",
+        "罗技驱动",
+        "GHUB"
+      ],
+      "homepage": "https://www.logitechg.com/zh-cn/software/ghub",
+      "homepage_host": "www.logitechg.com",
+      "homepage_path": "/zh-cn/software/ghub",
+      "theme_icon": "input-mouse-symbolic",
+      "description": "罗技游戏外设配置工具",
+      "policy": "homepage_only",
+      "source_rank": 42
+    },
+    "seewo-easinote": {
+      "title": "希沃白板",
+      "publisher": "希沃",
+      "aliases": [
+        "希沃白板5",
+        "EasiNote"
+      ],
+      "homepage": "https://easinote.seewo.com/",
+      "homepage_host": "easinote.seewo.com",
+      "homepage_path": "/",
+      "theme_icon": "applications-education-symbolic",
+      "description": "课件制作与互动教学",
+      "policy": "homepage_only",
+      "source_rank": 45
+    },
+    "uu-remote": {
+      "title": "UU远程",
+      "publisher": "网易",
+      "aliases": [
+        "网易UU远程",
+        "UU远程控制"
+      ],
+      "homepage": "https://uuyc.163.com/",
+      "homepage_host": "uuyc.163.com",
+      "homepage_path": "/",
+      "theme_icon": "computer-symbolic",
+      "description": "网易远程桌面客户端",
+      "policy": "homepage_only",
+      "source_rank": 46
+    },
+    "zoom": {
+      "title": "Zoom Workplace",
+      "publisher": "Zoom",
+      "aliases": [
+        "Zoom视频会议",
+        "Zoom会议"
+      ],
+      "homepage": "https://zoom.us/download",
+      "homepage_host": "zoom.us",
+      "homepage_path": "/download",
+      "theme_icon": "camera-video-symbolic",
+      "description": "视频会议和远程协作",
+      "policy": "homepage_only",
+      "source_rank": 49
+    },
+    "todesk": {
+      "title": "ToDesk",
+      "publisher": "有趣科技",
+      "aliases": [
+        "ToDesk远程控制"
+      ],
+      "homepage": "https://www.todesk.com/download.html",
+      "homepage_host": "www.todesk.com",
+      "homepage_path": "/download.html",
+      "theme_icon": "computer-symbolic",
+      "description": "远程桌面控制与协作",
+      "policy": "homepage_only",
+      "source_rank": 50
+    },
+    "jianying": {
+      "title": "剪映",
+      "publisher": "字节跳动",
+      "aliases": [
+        "剪映专业版",
+        "剪映电脑版"
+      ],
+      "homepage": "https://www.capcut.cn/",
+      "homepage_host": "www.capcut.cn",
+      "homepage_path": "/",
+      "theme_icon": "applications-multimedia-symbolic",
+      "description": "桌面视频剪辑",
+      "policy": "homepage_only",
+      "source_rank": 51
+    },
+    "iflytek-ime": {
+      "title": "讯飞输入法",
+      "publisher": "科大讯飞",
+      "aliases": [
+        "讯飞输入法电脑版",
+        "iFly IME"
+      ],
+      "homepage": "https://srf.xunfei.cn/",
+      "homepage_host": "srf.xunfei.cn",
+      "homepage_path": "/",
+      "theme_icon": "input-keyboard-symbolic",
+      "description": "中文语音及键盘输入",
+      "policy": "homepage_only",
+      "source_rank": 52
+    },
+    "360zip": {
+      "title": "360压缩",
+      "publisher": "奇虎360",
+      "aliases": [
+        "360解压缩",
+        "360Zip"
+      ],
+      "homepage": "https://yasuo.360.cn/",
+      "homepage_host": "yasuo.360.cn",
+      "homepage_path": "/",
+      "theme_icon": "package-x-generic-symbolic",
+      "description": "压缩文件打包与解压",
+      "policy": "homepage_only",
+      "source_rank": 54
+    },
+    "sogou-pinyin": {
+      "title": "搜狗输入法",
+      "publisher": "搜狗",
+      "aliases": [
+        "搜狗拼音",
+        "搜狗输入法电脑版",
+        "Sogou Pinyin"
+      ],
+      "homepage": "https://shurufa.sogou.com/",
+      "homepage_host": "shurufa.sogou.com",
+      "homepage_path": "/",
+      "theme_icon": "input-keyboard-symbolic",
+      "description": "拼音和多种中文输入方式",
+      "policy": "homepage_only",
+      "source_rank": 55
+    },
+    "i4tools": {
+      "title": "爱思助手",
+      "publisher": "爱思助手",
+      "aliases": [
+        "爱思",
+        "i4tools",
+        "i4助手"
+      ],
+      "homepage": "https://www.i4.cn/",
+      "homepage_host": "www.i4.cn",
+      "homepage_path": "/",
+      "theme_icon": "phone-symbolic",
+      "description": "苹果移动设备的电脑管理客户端",
+      "policy": "homepage_only",
+      "source_rank": 56
+    },
+    "kitten": {
+      "title": "源码编辑器 Kitten",
+      "publisher": "编程猫",
+      "aliases": [
+        "源码编辑器4.0",
+        "Kitten4",
+        "编程猫"
+      ],
+      "homepage": "https://kitten4.codemao.cn/",
+      "homepage_host": "kitten4.codemao.cn",
+      "homepage_path": "/",
+      "theme_icon": "applications-education-symbolic",
+      "description": "图形化编程工具",
+      "policy": "homepage_only",
+      "source_rank": 57
+    },
+    "douyin-live-assistant": {
+      "title": "抖音直播伴侣",
+      "publisher": "抖音",
+      "aliases": [
+        "直播伴侣",
+        "抖音直播助手"
+      ],
+      "homepage": "https://streamingtool.douyin.com/guide/download",
+      "homepage_host": "streamingtool.douyin.com",
+      "homepage_path": "/guide/download",
+      "theme_icon": "camera-video-symbolic",
+      "description": "抖音桌面直播工具",
+      "policy": "homepage_only",
+      "source_rank": 58
+    },
+    "haozip": {
+      "title": "2345好压",
+      "publisher": "二三四五",
+      "aliases": [
+        "好压",
+        "HaoZip"
+      ],
+      "homepage": "https://haozip.2345.cc/",
+      "homepage_host": "haozip.2345.cc",
+      "homepage_path": "/",
+      "theme_icon": "package-x-generic-symbolic",
+      "description": "桌面压缩与解压",
+      "policy": "homepage_only",
+      "source_rank": 59
+    },
+    "directx-repair": {
+      "title": "DirectX 修复工具",
+      "publisher": "VBcom",
+      "aliases": [
+        "DirectX Repair",
+        "DX修复工具"
+      ],
+      "homepage": "https://blog.csdn.net/VBcom/article/details/6962388",
+      "homepage_host": "blog.csdn.net",
+      "homepage_path": "/VBcom/article/details/6962388",
+      "theme_icon": "applications-utilities-symbolic",
+      "description": "作者发布的 Windows 图形运行组件修复工具",
+      "policy": "homepage_only",
+      "source_rank": 65
+    },
+    "qishui-music": {
+      "title": "汽水音乐",
+      "publisher": "字节跳动",
+      "aliases": [
+        "汽水",
+        "汽水音乐电脑版"
+      ],
+      "homepage": "https://qishui.douyin.com/",
+      "homepage_host": "qishui.douyin.com",
+      "homepage_path": "/",
+      "theme_icon": "audio-x-generic-symbolic",
+      "description": "音乐播放客户端",
+      "policy": "homepage_only",
+      "source_rank": 66
+    },
+    "youku": {
+      "title": "优酷",
+      "publisher": "优酷",
+      "aliases": [
+        "优酷视频",
+        "优酷电脑版",
+        "Youku"
+      ],
+      "homepage": "https://pd.youku.com/",
+      "homepage_host": "pd.youku.com",
+      "homepage_path": "/",
+      "theme_icon": "applications-multimedia-symbolic",
+      "description": "优酷视频客户端",
+      "policy": "homepage_only",
+      "source_rank": 68
+    },
+    "kugou": {
+      "title": "酷狗音乐",
+      "publisher": "腾讯音乐娱乐",
+      "aliases": [
+        "酷狗",
+        "KuGou"
+      ],
+      "homepage": "https://download.kugou.com/",
+      "homepage_host": "download.kugou.com",
+      "homepage_path": "/",
+      "theme_icon": "audio-x-generic-symbolic",
+      "description": "音乐播放客户端",
+      "policy": "homepage_only",
+      "source_rank": 72
+    },
+    "lenovo-appstore": {
+      "title": "联想应用商店",
+      "publisher": "联想",
+      "aliases": [
+        "联想软件商店",
+        "Lenovo App Store"
+      ],
+      "homepage": "https://lestore.lenovo.com/",
+      "homepage_host": "lestore.lenovo.com",
+      "homepage_path": "/",
+      "theme_icon": "system-software-install-symbolic",
+      "description": "联想 PC 应用商店",
+      "policy": "homepage_only",
+      "source_rank": 73
+    },
+    "douyin": {
+      "title": "抖音",
+      "publisher": "抖音",
+      "aliases": [
+        "抖音电脑版",
+        "Douyin"
+      ],
+      "homepage": "https://www.douyin.com/downloadpage/pc",
+      "homepage_host": "www.douyin.com",
+      "homepage_path": "/downloadpage/pc",
+      "theme_icon": "applications-multimedia-symbolic",
+      "description": "抖音电脑客户端",
+      "policy": "homepage_only",
+      "source_rank": 74
+    },
+    "ths": {
+      "title": "同花顺",
+      "publisher": "同花顺",
+      "aliases": [
+        "同花顺免费版",
+        "THS",
+        "10jqka"
+      ],
+      "homepage": "https://download.10jqka.com.cn/",
+      "homepage_host": "download.10jqka.com.cn",
+      "homepage_path": "/",
+      "theme_icon": "applications-office-symbolic",
+      "description": "行情与证券交易客户端",
+      "policy": "homepage_only",
+      "source_rank": 76
+    }
+  }
+}

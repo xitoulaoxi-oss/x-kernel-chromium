@@ -16,6 +16,7 @@ param(
     # use the software-compositing variant; keeping the chain on the same
     # launcher is what makes "same configuration" true.
     [string]$Launcher = 'guest\x7-interaction-gpuoff2.sh',
+    [string]$InputText = 'hello x-kernel',
     [switch]$CaptureFailureRoles
 )
 $ErrorActionPreference = 'Stop'
@@ -34,6 +35,7 @@ if (Test-Path -LiteralPath $OutDir) {
 }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $base = 'file:///usr/share/kiosk/official/'
+$typeStep = 'type=' + (ConvertTo-Json -InputObject $InputText -Compress) + '@3'
 # The interaction page's self-test only runs after its "run tests" button is
 # clicked, and the two coordinate sets belong to different scroll positions:
 # the button is at the top of the document, the text field and the link at the
@@ -49,7 +51,7 @@ $steps = @(
     'check=js',
     'ctrl+end@3',
     'click=230,531@2',
-    'type=hello x-kernel@3',
+    $typeStep,
     'check=input',
     'click=228,691@10',
     ('expect-url=' + $base + 'layout.html'),
@@ -67,32 +69,41 @@ $steps = @(
     'cmd=sh /tmp/xk-f2-windows-identity.sh'
 )
 $key = $steps -join ';'
-$xkArgs = @(
-    '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $root 'host\xkwin.ps1'),
-    '-Tag', 'F2-CHAIN', '-Disk', $Disk, '-Kernel', $Kernel,
-    '-ServeManifest', (Join-Path $root 'guest\serve-pages.txt'),
-    '-Script', ('guest\06-fetch-pages.sh;guest\x1-input.sh;guest\x2-xorg.sh;guest\y3-jwm-stock.sh;' + $Launcher),
-    '-Upload', 'guest\f2-tail-gpuoff3.sh;guest\f2-windows-identity.sh;guest\xknewwindow',
-    '-Key', $key,
-    '-EnableGuestCdp', '-PageProbeMode', 'css',
-    '-ExpectedPageUrl', ($base + 'layout.html'),
-    '-WaitTargetSec', '30', '-WaitReadySec', '15',
-    '-CollectBrowserProcesses', '-AfterRoleSnapshot', '/tmp/xk-f2-windows-identity.sh',
-    '-StartupReadyLauncher', ('/tmp/xk-' + (Split-Path -Leaf $Launcher)),
+$xkArgs = @{
+    Tag = 'F2-CHAIN'
+    Disk = $Disk
+    Kernel = $Kernel
+    ServeManifest = Join-Path $root 'guest\serve-pages.txt'
+    Script = 'guest\06-fetch-pages.sh;guest\x1-input.sh;guest\x2-xorg.sh;guest\y3-jwm-stock.sh;' + $Launcher
+    Upload = 'guest\f2-tail-gpuoff3.sh;guest\f2-windows-identity.sh;guest\xknewwindow'
+    Key = $key
+    ExpectedInputText = $InputText
+    EnableGuestCdp = $true
+    PageProbeMode = 'css'
+    ExpectedPageUrl = $base + 'layout.html'
+    WaitTargetSec = 30
+    WaitReadySec = 15
+    CollectBrowserProcesses = $true
+    AfterRoleSnapshot = '/tmp/xk-f2-windows-identity.sh'
+    StartupReadyLauncher = '/tmp/xk-' + (Split-Path -Leaf $Launcher)
     # The first navigation of a fresh browser sometimes never completes (blank
     # window, no renderer).  One real Ctrl+R in the SAME browser recovers it
     # (startup-ready.json records the attempt); the chain must not hide a
     # first-load failure, so the evidence stays in the session directory.
-    '-StartupReadyColors', '300', '-StartupReadyMax', '2', '-StartupReadyWaitSec', '25',
-    '-CommandTimeoutSec', '400', '-BootTimeoutSec', '420', '-AfterScriptWait', '10',
-    '-OutDir', $OutDir
-)
-if ($CaptureFailureRoles) {
-    $uploadAt = [Array]::IndexOf($xkArgs, '-Upload') + 1
-    $xkArgs[$uploadAt] += ';guest\startup-process-snapshot.sh'
-    $xkArgs += '-FailureRoleSnapshot'
+    StartupReadyColors = 300
+    StartupReadyMax = 2
+    StartupReadyWaitSec = 25
+    CommandTimeoutSec = 400
+    BootTimeoutSec = 420
+    AfterScriptWait = 10
+    OutDir = $OutDir
 }
-& powershell @xkArgs
+if ($CaptureFailureRoles) {
+    $xkArgs.Upload += ';guest\startup-process-snapshot.sh'
+    $xkArgs.FailureRoleSnapshot = $true
+}
+# Keep the quoted type= step intact on Windows PowerShell 5.1.
+& (Join-Path $root 'host\xkwin.ps1') @xkArgs
 $harnessRc = $LASTEXITCODE
 # A real session is not scorable until the browser roles are joined to the same
 # session's procfs snapshot and the single-session verdict is written.  Doing
@@ -100,7 +111,7 @@ $harnessRc = $LASTEXITCODE
 # verdict that only looks incomplete because a post-processing step was manual.
 & python (Join-Path $root 'host\process_identity_check.py') $OutDir | Out-Null
 $identityRc = $LASTEXITCODE
-& python (Join-Path $root 'tests\f2-verdict.py') $OutDir --out (Join-Path $OutDir 'f2-verdict.json')
+& python (Join-Path $root 'tests\f2-verdict.py') $OutDir --expected-input $InputText --out (Join-Path $OutDir 'f2-verdict.json')
 $verdictRc = $LASTEXITCODE
 # Keep the three exit codes apart: an unhealthy harness must not be hidden by a
 # green post-processing step, and a red verdict must survive a green harness.

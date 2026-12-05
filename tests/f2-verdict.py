@@ -51,6 +51,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('session')
     ap.add_argument('--out', default=None)
+    ap.add_argument('--expected-input', default='hello x-kernel')
     args = ap.parse_args()
     s = pathlib.Path(args.session)
     if not s.is_dir():
@@ -75,7 +76,7 @@ def main() -> int:
     # 3. keyboard echo from real QMP keys
     in_name, inp = step(s, 'input')
     add('keyboard echo (real key events -> form field)',
-        bool(inp and inp.get('ok') and inp.get('keyboard_value') == 'hello x-kernel'),
+        bool(inp and inp.get('ok') and inp.get('keyboard_value') == args.expected_input),
         in_name or 'step-*-input.json', (inp or {}).get('keyboard_value'))
 
     # 4. mouse click caused a real navigation to layout.html

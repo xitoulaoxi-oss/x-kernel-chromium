@@ -47,6 +47,11 @@ case "$ARM" in
     echo "ARM_MODE=unknown arm=$ARM"
     ;;
 esac
+# Wheel first-notch: Chromium X11 high-precision scrolling records the first
+# axis value as a baseline and emits zero displacement. Disable it so the
+# first wheel notch reaches the page (single userland variable).
+export XK_CDP_ARGS="--disable-high-precision-scrolling"
+echo "XK_WHEEL_FIX $XK_CDP_ARGS"
 sh /tmp/xk-xk-x4-cdp33.sh
 echo "CHROME_LOG_BEGIN"
 tail -12 /tmp/w.log 2>/dev/null

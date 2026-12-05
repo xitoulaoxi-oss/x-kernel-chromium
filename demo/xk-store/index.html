@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>x-kernel 应用商店</title>
+<style>
+:root{color-scheme:dark;--ink:#e5edf8;--muted:#aebed0;--sea:#8ff1c9;--edge:#273b44}
+*{box-sizing:border-box}body{margin:0;background:#111b20;color:var(--ink);font:16px system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:clamp(22px,6vw,72px)}header{border-bottom:1px solid var(--edge);padding-bottom:28px;margin-bottom:24px}
+h1{font-size:clamp(30px,5vw,60px);letter-spacing:-.06em;margin:0 0 12px}p,small{color:var(--muted);line-height:1.6}article{display:flex;justify-content:space-between;align-items:center;gap:20px;border:1px solid var(--edge);background:#16242b;padding:24px;border-radius:14px;margin:14px 0}
+h2{margin:0 0 8px;font-size:1.3rem}.version{color:var(--sea);font:14px monospace}button{padding:11px 22px;background:var(--sea);border:0;border-radius:8px;color:#102620;font:600 16px system-ui;cursor:pointer;white-space:nowrap}button:disabled{opacity:.55;cursor:default}.notice{background:#1e3635;padding:14px;border-radius:8px;overflow-wrap:anywhere}
+@media(max-width:540px){article{align-items:flex-start;flex-direction:column}}
+.app-icon{width:42px;height:42px;object-fit:contain;float:left;margin:0 12px 8px 0}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+a{color:var(--sea);white-space:nowrap}input[type=search]{padding:11px 14px;margin:0 8px 12px 0;border:1px solid var(--edge);border-radius:8px;background:#16242b;color:var(--ink)}
+a.official{background:#24484b;border:1px solid #70cbb8;border-radius:7px;padding:7px 10px;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body><main>
+<header><h1>x-kernel 应用商店</h1><p>ARM64 应用与官方来源</p></header>
+{{NOTICE}}
+<section aria-label="可安装应用">{{APPS}}</section>
+</main></body>
+</html>

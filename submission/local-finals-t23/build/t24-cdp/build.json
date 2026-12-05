@@ -1,0 +1,17 @@
+{
+  "compiler": "gcc (Kylin 9.3.0-10kylin5k0.5) 9.3.0",
+  "flags_and_sources": [
+    "-O2",
+    "-static",
+    "-Wl,--build-id=none",
+    "-Wall",
+    "-Wextra",
+    "xkcdp36.c",
+    "jparse.c",
+    "ws_accept.c",
+    "sha1.c"
+  ],
+  "binary_sha256": "7bca1dda494b9ea420e77512a9743f49b8c265a2f90a3827a20bc8349a1996d8",
+  "two_builds_match": true,
+  "role_after_paint": true
+}

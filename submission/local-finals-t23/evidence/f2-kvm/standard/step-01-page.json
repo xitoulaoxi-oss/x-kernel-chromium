@@ -1,0 +1,100 @@
+{
+  "url": "file:///usr/share/kiosk/official/index.html",
+  "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+  "h1": "\u201c\u4e2d\u56fd\u7535\u5b50\u676f\u201d\u8d5b\u9898\u6d4b\u8bd5\u9875 \u00b7 \u9759\u6001\u6e32\u67d3\u9a8c\u6536",
+  "ready_state": "complete",
+  "time_origin": 1795812683732.4,
+  "page_load_end_ms": 1795812684689.5999,
+  "dom_content_loaded_ms": 1795812684588,
+  "keyboard_value": null,
+  "keyboard_echo": null,
+  "rows": {
+    "T1": "not_applicable",
+    "T2": "not_applicable",
+    "T3": "not_applicable",
+    "T4": "not_applicable",
+    "T5": "not_applicable",
+    "T6": "not_applicable",
+    "C1": "not_applicable",
+    "C2": "not_applicable",
+    "C3": "not_applicable",
+    "C4": "not_applicable",
+    "C5": "not_applicable",
+    "C6": "not_applicable"
+  },
+  "verdict_pass": false,
+  "body_sha256": "58e1c6c84fa8621a3b3ec55c7551842d4c846b57fc75853aec5539cef72c7795",
+  "body_length": 368,
+  "navigation_id": "52D332430EB9F75715574D3B993762B6:1795812683732.4",
+  "target_id": "52D332430EB9F75715574D3B993762B6",
+  "expected_url": "file:///usr/share/kiosk/official/index.html",
+  "mode": "page",
+  "expected_body_sha256": null,
+  "page_kind": "static_index",
+  "verdict": "not_applicable",
+  "ok": true,
+  "target_status": "TARGET_SELECTED",
+  "target_selection": {
+    "status": "TARGET_SELECTED",
+    "matches": [
+      {
+        "description": "",
+        "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@4b8153ab58d3c3f4c9f7e4baad9616ecf80db5fa/inspector.html?ws=127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6",
+        "id": "52D332430EB9F75715574D3B993762B6",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "type": "page",
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "webSocketDebuggerUrl": "ws://127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6"
+      }
+    ],
+    "target": {
+      "description": "",
+      "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@4b8153ab58d3c3f4c9f7e4baad9616ecf80db5fa/inspector.html?ws=127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6",
+      "id": "52D332430EB9F75715574D3B993762B6",
+      "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+      "type": "page",
+      "url": "file:///usr/share/kiosk/official/index.html",
+      "webSocketDebuggerUrl": "ws://127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6"
+    },
+    "candidates": [
+      {
+        "description": "",
+        "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@4b8153ab58d3c3f4c9f7e4baad9616ecf80db5fa/inspector.html?ws=127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6",
+        "id": "52D332430EB9F75715574D3B993762B6",
+        "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+        "type": "page",
+        "url": "file:///usr/share/kiosk/official/index.html",
+        "webSocketDebuggerUrl": "ws://127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6"
+      }
+    ],
+    "attempts": [
+      {
+        "at": "2026-11-27T20:53:29.372840+00:00",
+        "targets": [
+          {
+            "description": "",
+            "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@4b8153ab58d3c3f4c9f7e4baad9616ecf80db5fa/inspector.html?ws=127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6",
+            "id": "52D332430EB9F75715574D3B993762B6",
+            "title": "\u521d\u8d5b\u6307\u5b9a\u6d4b\u8bd5\u9875 \u00b7 x-kernel + Chromium",
+            "type": "page",
+            "url": "file:///usr/share/kiosk/official/index.html",
+            "webSocketDebuggerUrl": "ws://127.0.0.1:57355/devtools/page/52D332430EB9F75715574D3B993762B6"
+          }
+        ],
+        "selection": "TARGET_SELECTED"
+      }
+    ],
+    "elapsed_s": 0.01
+  },
+  "endpoint_evidence": {
+    "version": {
+      "Browser": "Chrome/142.0.7444.59",
+      "Protocol-Version": "1.3",
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+      "V8-Version": "14.2.231.14",
+      "WebKit-Version": "537.36 (@4b8153ab58d3c3f4c9f7e4baad9616ecf80db5fa)",
+      "webSocketDebuggerUrl": "ws://127.0.0.1:57355/devtools/browser/7fe6c7a5-6e63-4c2c-862d-4b0135fe54e6"
+    },
+    "version_error": null
+  }
+}

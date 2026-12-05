@@ -1,0 +1,2375 @@
+{
+  "accelerator": "kvm",
+  "host_and_vm": {
+    "host": "kylin-arm",
+    "qemu_version": "QEMU emulator version 11.1.3",
+    "machine": "virt,gic-version=host",
+    "cpu": "host",
+    "ram": "4G",
+    "vcpus": 4,
+    "platform": "Linux kylin-pc 5.4.18-171-generic #165r2 SMP Mon Nov 2 04:19:31 CET 2026 aarch64 aarch64 aarch64 GNU/Linux"
+  },
+  "merge_allowed": false,
+  "groups": {
+    "d6": {
+      "valid": 5,
+      "attempted": 5,
+      "valid_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "first_frame_s": {
+          "median": 26.709,
+          "min": 26.538,
+          "max": 26.879,
+          "n": 5
+        },
+        "page_load_ms": {
+          "median": 2640.2,
+          "min": 2597.6,
+          "max": 2671.7,
+          "n": 5
+        },
+        "renderer_create_s": {
+          "median": 118.806,
+          "min": 118.388,
+          "max": 119.182,
+          "n": 5
+        },
+        "renderer_ready_marker_from_qemu_s": {
+          "median": 126.627497,
+          "min": 126.183189,
+          "max": 126.9768,
+          "n": 5
+        },
+        "renderer_pid_created_estimate_s": null,
+        "renderer_pid_created_estimate_from_net_t0_s": null,
+        "peak_pss_kb": null,
+        "early_pss_kb": null,
+        "late_pss_kb": null,
+        "r55_bytes": {
+          "median": 924581888.0,
+          "min": 924225536.0,
+          "max": 1023897600.0,
+          "n": 5
+        }
+      }
+    },
+    "t24-standard": {
+      "valid": 5,
+      "attempted": 5,
+      "valid_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "first_frame_s": {
+          "median": 13.518,
+          "min": 13.462,
+          "max": 13.653,
+          "n": 5
+        },
+        "page_load_ms": {
+          "median": 1114.9,
+          "min": 1089.2,
+          "max": 1150.2,
+          "n": 5
+        },
+        "renderer_create_s": {
+          "median": 8.153,
+          "min": 8.083,
+          "max": 8.187,
+          "n": 5
+        },
+        "renderer_ready_marker_from_qemu_s": {
+          "median": 14.113214,
+          "min": 14.016745,
+          "max": 14.205467,
+          "n": 5
+        },
+        "renderer_pid_created_estimate_s": {
+          "median": 12.855744999999942,
+          "min": 12.795214000000698,
+          "max": 13.027467000000117,
+          "n": 5
+        },
+        "renderer_pid_created_estimate_from_net_t0_s": {
+          "median": 6.95199999999709,
+          "min": 6.858000000000699,
+          "max": 7.009000000000116,
+          "n": 5
+        },
+        "peak_pss_kb": {
+          "median": 409323,
+          "min": 408439,
+          "max": 409575,
+          "n": 5
+        },
+        "early_pss_kb": {
+          "median": 409323,
+          "min": 408439,
+          "max": 409575,
+          "n": 5
+        },
+        "late_pss_kb": {
+          "median": 379280,
+          "min": 378352,
+          "max": 379560,
+          "n": 5
+        },
+        "r55_bytes": {
+          "median": 1162350592.0,
+          "min": 1129840640.0,
+          "max": 1492389888.0,
+          "n": 5
+        }
+      }
+    },
+    "t25-standard": {
+      "valid": 5,
+      "attempted": 5,
+      "valid_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "first_frame_s": {
+          "median": 7.884,
+          "min": 7.658,
+          "max": 7.967,
+          "n": 5
+        },
+        "page_load_ms": {
+          "median": 950.9,
+          "min": 928.1,
+          "max": 982.5,
+          "n": 5
+        },
+        "renderer_create_s": {
+          "median": 7.514,
+          "min": 7.301,
+          "max": 7.588,
+          "n": 5
+        },
+        "renderer_ready_marker_from_qemu_s": {
+          "median": 8.410146,
+          "min": 8.22533,
+          "max": 8.513066,
+          "n": 5
+        },
+        "renderer_pid_created_estimate_s": {
+          "median": 7.261145999998748,
+          "min": 7.0823300000036085,
+          "max": 7.360066000001572,
+          "n": 5
+        },
+        "renderer_pid_created_estimate_from_net_t0_s": {
+          "median": 6.349999999995693,
+          "min": 6.158000000003609,
+          "max": 6.435000000001572,
+          "n": 5
+        },
+        "peak_pss_kb": {
+          "median": 401227,
+          "min": 400431,
+          "max": 401543,
+          "n": 5
+        },
+        "early_pss_kb": {
+          "median": 401227,
+          "min": 400431,
+          "max": 401543,
+          "n": 5
+        },
+        "late_pss_kb": {
+          "median": 371096,
+          "min": 370784,
+          "max": 371396,
+          "n": 5
+        },
+        "r55_bytes": {
+          "median": 1118363648.0,
+          "min": 1117552640.0,
+          "max": 1118687232.0,
+          "n": 5
+        }
+      }
+    },
+    "t24-fast2d": {
+      "valid": 5,
+      "attempted": 5,
+      "valid_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "first_frame_s": {
+          "median": 13.172,
+          "min": 12.723,
+          "max": 13.276,
+          "n": 5
+        },
+        "page_load_ms": {
+          "median": 529.3,
+          "min": 508.4,
+          "max": 570.2,
+          "n": 5
+        },
+        "renderer_create_s": {
+          "median": 7.716,
+          "min": 6.935,
+          "max": 7.85,
+          "n": 5
+        },
+        "renderer_ready_marker_from_qemu_s": {
+          "median": 13.705414,
+          "min": 12.859822,
+          "max": 13.792247,
+          "n": 5
+        },
+        "renderer_pid_created_estimate_s": {
+          "median": 13.177413999994295,
+          "min": 12.799821999995052,
+          "max": 13.311927000000058,
+          "n": 5
+        },
+        "renderer_pid_created_estimate_from_net_t0_s": {
+          "median": 7.247999999998487,
+          "min": 6.874999999995052,
+          "max": 7.3800000000000585,
+          "n": 5
+        },
+        "peak_pss_kb": {
+          "median": 410197,
+          "min": 409711,
+          "max": 411115,
+          "n": 5
+        },
+        "early_pss_kb": {
+          "median": 410197,
+          "min": 409711,
+          "max": 411115,
+          "n": 5
+        },
+        "late_pss_kb": {
+          "median": 378858,
+          "min": 378614,
+          "max": 379714,
+          "n": 5
+        },
+        "r55_bytes": {
+          "median": 1169395712.0,
+          "min": 1130242048.0,
+          "max": 1492905984.0,
+          "n": 5
+        }
+      }
+    },
+    "t25-fast2d": {
+      "valid": 5,
+      "attempted": 5,
+      "valid_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "first_frame_s": {
+          "median": 7.57,
+          "min": 7.504,
+          "max": 7.718,
+          "n": 5
+        },
+        "page_load_ms": {
+          "median": 487.0,
+          "min": 460.9,
+          "max": 512.0,
+          "n": 5
+        },
+        "renderer_create_s": {
+          "median": 7.183,
+          "min": 6.853,
+          "max": 7.274,
+          "n": 5
+        },
+        "renderer_ready_marker_from_qemu_s": {
+          "median": 8.105761,
+          "min": 7.811479,
+          "max": 8.246725,
+          "n": 5
+        },
+        "renderer_pid_created_estimate_s": {
+          "median": 7.528760999995226,
+          "min": 7.461965000000408,
+          "max": 7.693478999997788,
+          "n": 5
+        },
+        "renderer_pid_created_estimate_from_net_t0_s": {
+          "median": 6.587000000000407,
+          "min": 6.540000000003609,
+          "max": 6.734999999997788,
+          "n": 5
+        },
+        "peak_pss_kb": {
+          "median": 401571,
+          "min": 400931,
+          "max": 403355,
+          "n": 5
+        },
+        "early_pss_kb": {
+          "median": 401571,
+          "min": 400931,
+          "max": 403355,
+          "n": 5
+        },
+        "late_pss_kb": {
+          "median": 371046,
+          "min": 370946,
+          "max": 371354,
+          "n": 5
+        },
+        "r55_bytes": {
+          "median": 1118814208.0,
+          "min": 1118162944.0,
+          "max": 1121062912.0,
+          "n": 5
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "t24-standard_vs_d6": {
+      "paired_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "first_frame_s": {
+          "before": {
+            "median": 26.709,
+            "min": 26.538,
+            "max": 26.879,
+            "n": 5
+          },
+          "after": {
+            "median": 13.518,
+            "min": 13.462,
+            "max": 13.653,
+            "n": 5
+          },
+          "improvement_pct": 49.387846793215765,
+          "paired_bootstrap_95pct_ci": [
+            48.58208112077731,
+            49.834171790572015
+          ]
+        },
+        "page_load_ms": {
+          "before": {
+            "median": 2640.2,
+            "min": 2597.6,
+            "max": 2671.7,
+            "n": 5
+          },
+          "after": {
+            "median": 1114.9,
+            "min": 1089.2,
+            "max": 1150.2,
+            "n": 5
+          },
+          "improvement_pct": 57.772138474358,
+          "paired_bootstrap_95pct_ci": [
+            55.72066522944256,
+            58.77365632096896
+          ]
+        },
+        "renderer_create_s": {
+          "before": {
+            "median": 118.806,
+            "min": 118.388,
+            "max": 119.182,
+            "n": 5
+          },
+          "after": {
+            "median": 8.153,
+            "min": 8.083,
+            "max": 8.187,
+            "n": 5
+          },
+          "improvement_pct": 93.13755197548946,
+          "paired_bootstrap_95pct_ci": [
+            93.10893389222767,
+            93.18534381006981
+          ]
+        },
+        "renderer_ready_marker_from_qemu_s": {
+          "before": {
+            "median": 126.627497,
+            "min": 126.183189,
+            "max": 126.9768,
+            "n": 5
+          },
+          "after": {
+            "median": 14.113214,
+            "min": 14.016745,
+            "max": 14.205467,
+            "n": 5
+          },
+          "improvement_pct": 88.85454239058362,
+          "paired_bootstrap_95pct_ci": [
+            88.781688545893,
+            88.91195461914367
+          ]
+        },
+        "r55_bytes": {
+          "before": {
+            "median": 924581888.0,
+            "min": 924225536.0,
+            "max": 1023897600.0,
+            "n": 5
+          },
+          "after": {
+            "median": 1162350592.0,
+            "min": 1129840640.0,
+            "max": 1492389888.0,
+            "n": 5
+          },
+          "improvement_pct": -25.71634888006804,
+          "paired_bootstrap_95pct_ci": [
+            -45.75577557755777,
+            -21.936017187037216
+          ]
+        }
+      }
+    },
+    "t24-fast2d_vs_d6": {
+      "paired_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "first_frame_s": {
+          "before": {
+            "median": 26.709,
+            "min": 26.538,
+            "max": 26.879,
+            "n": 5
+          },
+          "after": {
+            "median": 13.172,
+            "min": 12.723,
+            "max": 13.276,
+            "n": 5
+          },
+          "improvement_pct": 50.68329027668577,
+          "paired_bootstrap_95pct_ci": [
+            50.195945436732224,
+            52.08451022483336
+          ]
+        },
+        "page_load_ms": {
+          "before": {
+            "median": 2640.2,
+            "min": 2597.6,
+            "max": 2671.7,
+            "n": 5
+          },
+          "after": {
+            "median": 529.3,
+            "min": 508.4,
+            "max": 570.2,
+            "n": 5
+          },
+          "improvement_pct": 79.95227634270131,
+          "paired_bootstrap_95pct_ci": [
+            78.20003058571648,
+            80.7438830391637
+          ]
+        },
+        "renderer_create_s": {
+          "before": {
+            "median": 118.806,
+            "min": 118.388,
+            "max": 119.182,
+            "n": 5
+          },
+          "after": {
+            "median": 7.716,
+            "min": 6.935,
+            "max": 7.85,
+            "n": 5
+          },
+          "improvement_pct": 93.50537851623655,
+          "paired_bootstrap_95pct_ci": [
+            93.38178261895929,
+            94.16275272292644
+          ]
+        },
+        "renderer_ready_marker_from_qemu_s": {
+          "before": {
+            "median": 126.627497,
+            "min": 126.183189,
+            "max": 126.9768,
+            "n": 5
+          },
+          "after": {
+            "median": 13.705414,
+            "min": 12.859822,
+            "max": 13.792247,
+            "n": 5
+          },
+          "improvement_pct": 89.17658934694097,
+          "paired_bootstrap_95pct_ci": [
+            89.13797874887382,
+            89.84436847867254
+          ]
+        },
+        "r55_bytes": {
+          "before": {
+            "median": 924581888.0,
+            "min": 924225536.0,
+            "max": 1023897600.0,
+            "n": 5
+          },
+          "after": {
+            "median": 1169395712.0,
+            "min": 1130242048.0,
+            "max": 1492905984.0,
+            "n": 5
+          },
+          "improvement_pct": -26.478327899064368,
+          "paired_bootstrap_95pct_ci": [
+            -61.53048426482777,
+            -10.528652865286524
+          ]
+        }
+      }
+    },
+    "t25-standard_vs_d6": {
+      "paired_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "first_frame_s": {
+          "before": {
+            "median": 26.709,
+            "min": 26.538,
+            "max": 26.879,
+            "n": 5
+          },
+          "after": {
+            "median": 7.884,
+            "min": 7.658,
+            "max": 7.967,
+            "n": 5
+          },
+          "improvement_pct": 70.48186004717512,
+          "paired_bootstrap_95pct_ci": [
+            70.29165724621298,
+            71.50935674690278
+          ]
+        },
+        "page_load_ms": {
+          "before": {
+            "median": 2640.2,
+            "min": 2597.6,
+            "max": 2671.7,
+            "n": 5
+          },
+          "after": {
+            "median": 950.9,
+            "min": 928.1,
+            "max": 982.5,
+            "n": 5
+          },
+          "improvement_pct": 63.983789106885844,
+          "paired_bootstrap_95pct_ci": [
+            62.85389856169569,
+            64.27086541422852
+          ]
+        },
+        "renderer_create_s": {
+          "before": {
+            "median": 118.806,
+            "min": 118.388,
+            "max": 119.182,
+            "n": 5
+          },
+          "after": {
+            "median": 7.514,
+            "min": 7.301,
+            "max": 7.588,
+            "n": 5
+          },
+          "improvement_pct": 93.67540359914483,
+          "paired_bootstrap_95pct_ci": [
+            93.60267089333288,
+            93.8578927886395
+          ]
+        },
+        "renderer_ready_marker_from_qemu_s": {
+          "before": {
+            "median": 126.627497,
+            "min": 126.183189,
+            "max": 126.9768,
+            "n": 5
+          },
+          "after": {
+            "median": 8.410146,
+            "min": 8.22533,
+            "max": 8.513066,
+            "n": 5
+          },
+          "improvement_pct": 93.35835722947283,
+          "paired_bootstrap_95pct_ci": [
+            93.26567886208781,
+            93.50514941631441
+          ]
+        },
+        "r55_bytes": {
+          "before": {
+            "median": 924581888.0,
+            "min": 924225536.0,
+            "max": 1023897600.0,
+            "n": 5
+          },
+          "after": {
+            "median": 1118363648.0,
+            "min": 1117552640.0,
+            "max": 1118687232.0,
+            "n": 5
+          },
+          "improvement_pct": -20.95885313297421,
+          "paired_bootstrap_95pct_ci": [
+            -21.005491023351254,
+            -9.146914691469155
+          ]
+        }
+      }
+    },
+    "t25-standard_vs_t24-standard": {
+      "paired_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "first_frame_s": {
+          "before": {
+            "median": 13.518,
+            "min": 13.462,
+            "max": 13.653,
+            "n": 5
+          },
+          "after": {
+            "median": 7.884,
+            "min": 7.658,
+            "max": 7.967,
+            "n": 5
+          },
+          "improvement_pct": 41.67776298268975,
+          "paired_bootstrap_95pct_ci": [
+            40.81860050512554,
+            43.34960793016719
+          ]
+        },
+        "page_load_ms": {
+          "before": {
+            "median": 1114.9,
+            "min": 1089.2,
+            "max": 1150.2,
+            "n": 5
+          },
+          "after": {
+            "median": 950.9,
+            "min": 928.1,
+            "max": 982.5,
+            "n": 5
+          },
+          "improvement_pct": 14.709839447484086,
+          "paired_bootstrap_95pct_ci": [
+            9.89717223650386,
+            19.309685272126586
+          ]
+        },
+        "renderer_create_s": {
+          "before": {
+            "median": 8.153,
+            "min": 8.083,
+            "max": 8.187,
+            "n": 5
+          },
+          "after": {
+            "median": 7.514,
+            "min": 7.301,
+            "max": 7.588,
+            "n": 5
+          },
+          "improvement_pct": 7.837605789280023,
+          "paired_bootstrap_95pct_ci": [
+            6.1239638747989655,
+            10.702054794520544
+          ]
+        },
+        "renderer_ready_marker_from_qemu_s": {
+          "before": {
+            "median": 14.113214,
+            "min": 14.016745,
+            "max": 14.205467,
+            "n": 5
+          },
+          "after": {
+            "median": 8.410146,
+            "min": 8.22533,
+            "max": 8.513066,
+            "n": 5
+          },
+          "improvement_pct": 40.409420561468146,
+          "paired_bootstrap_95pct_ci": [
+            39.26502907772097,
+            41.718945096418146
+          ]
+        },
+        "renderer_pid_created_estimate_s": {
+          "before": {
+            "median": 12.855744999999942,
+            "min": 12.795214000000698,
+            "max": 13.027467000000117,
+            "n": 5
+          },
+          "after": {
+            "median": 7.261145999998748,
+            "min": 7.0823300000036085,
+            "max": 7.360066000001572,
+            "n": 5
+          },
+          "improvement_pct": 43.518279181807195,
+          "paired_bootstrap_95pct_ci": [
+            42.748817746450285,
+            44.65396841921916
+          ]
+        },
+        "renderer_pid_created_estimate_from_net_t0_s": {
+          "before": {
+            "median": 6.95199999999709,
+            "min": 6.858000000000699,
+            "max": 7.009000000000116,
+            "n": 5
+          },
+          "after": {
+            "median": 6.349999999995693,
+            "min": 6.158000000003609,
+            "max": 6.435000000001572,
+            "n": 5
+          },
+          "improvement_pct": 8.659378596111178,
+          "paired_bootstrap_95pct_ci": [
+            7.035538861577207,
+            10.657725781198979
+          ]
+        },
+        "peak_pss_kb": {
+          "before": {
+            "median": 409323,
+            "min": 408439,
+            "max": 409575,
+            "n": 5
+          },
+          "after": {
+            "median": 401227,
+            "min": 400431,
+            "max": 401543,
+            "n": 5
+          },
+          "improvement_pct": 1.9779000935691404,
+          "paired_bootstrap_95pct_ci": [
+            1.8671352426664845,
+            2.038210339986568
+          ]
+        },
+        "early_pss_kb": {
+          "before": {
+            "median": 409323,
+            "min": 408439,
+            "max": 409575,
+            "n": 5
+          },
+          "after": {
+            "median": 401227,
+            "min": 400431,
+            "max": 401543,
+            "n": 5
+          },
+          "improvement_pct": 1.9779000935691404,
+          "paired_bootstrap_95pct_ci": [
+            1.8671352426664845,
+            2.038210339986568
+          ]
+        },
+        "late_pss_kb": {
+          "before": {
+            "median": 379280,
+            "min": 378352,
+            "max": 379560,
+            "n": 5
+          },
+          "after": {
+            "median": 371096,
+            "min": 370784,
+            "max": 371396,
+            "n": 5
+          },
+          "improvement_pct": 2.1577726218097393,
+          "paired_bootstrap_95pct_ci": [
+            1.8384995982577035,
+            2.303914335701185
+          ]
+        },
+        "r55_bytes": {
+          "before": {
+            "median": 1162350592.0,
+            "min": 1129840640.0,
+            "max": 1492389888.0,
+            "n": 5
+          },
+          "after": {
+            "median": 1118363648.0,
+            "min": 1117552640.0,
+            "max": 1118687232.0,
+            "n": 5
+          },
+          "improvement_pct": 3.784309510636874,
+          "paired_bootstrap_95pct_ci": [
+            0.9871664733178687,
+            25.116576506849132
+          ]
+        }
+      }
+    },
+    "t25-fast2d_vs_d6": {
+      "paired_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "first_frame_s": {
+          "before": {
+            "median": 26.709,
+            "min": 26.538,
+            "max": 26.879,
+            "n": 5
+          },
+          "after": {
+            "median": 7.57,
+            "min": 7.504,
+            "max": 7.718,
+            "n": 5
+          },
+          "improvement_pct": 71.65749372870567,
+          "paired_bootstrap_95pct_ci": [
+            71.10337339473585,
+            72.03651947084032
+          ]
+        },
+        "page_load_ms": {
+          "before": {
+            "median": 2640.2,
+            "min": 2597.6,
+            "max": 2671.7,
+            "n": 5
+          },
+          "after": {
+            "median": 487.0,
+            "min": 460.9,
+            "max": 512.0,
+            "n": 5
+          },
+          "improvement_pct": 81.5544276948716,
+          "paired_bootstrap_95pct_ci": [
+            80.83617172586742,
+            82.55488266464799
+          ]
+        },
+        "renderer_create_s": {
+          "before": {
+            "median": 118.806,
+            "min": 118.388,
+            "max": 119.182,
+            "n": 5
+          },
+          "after": {
+            "median": 7.183,
+            "min": 6.853,
+            "max": 7.274,
+            "n": 5
+          },
+          "improvement_pct": 93.95400905678164,
+          "paired_bootstrap_95pct_ci": [
+            93.88060705993202,
+            94.21140656147583
+          ]
+        },
+        "renderer_ready_marker_from_qemu_s": {
+          "before": {
+            "median": 126.627497,
+            "min": 126.183189,
+            "max": 126.9768,
+            "n": 5
+          },
+          "after": {
+            "median": 8.105761,
+            "min": 7.811479,
+            "max": 8.246725,
+            "n": 5
+          },
+          "improvement_pct": 93.59873551002907,
+          "paired_bootstrap_95pct_ci": [
+            93.48825558612913,
+            93.80941386732586
+          ]
+        },
+        "r55_bytes": {
+          "before": {
+            "median": 924581888.0,
+            "min": 924225536.0,
+            "max": 1023897600.0,
+            "n": 5
+          },
+          "after": {
+            "median": 1118814208.0,
+            "min": 1118162944.0,
+            "max": 1121062912.0,
+            "n": 5
+          },
+          "improvement_pct": -21.007584349305365,
+          "paired_bootstrap_95pct_ci": [
+            -21.05424102889102,
+            -9.242924292429233
+          ]
+        }
+      }
+    },
+    "t25-fast2d_vs_t24-fast2d": {
+      "paired_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "first_frame_s": {
+          "before": {
+            "median": 13.172,
+            "min": 12.723,
+            "max": 13.276,
+            "n": 5
+          },
+          "after": {
+            "median": 7.57,
+            "min": 7.504,
+            "max": 7.718,
+            "n": 5
+          },
+          "improvement_pct": 42.52960825994534,
+          "paired_bootstrap_95pct_ci": [
+            40.572192093059826,
+            42.93536121673004
+          ]
+        },
+        "page_load_ms": {
+          "before": {
+            "median": 529.3,
+            "min": 508.4,
+            "max": 570.2,
+            "n": 5
+          },
+          "after": {
+            "median": 487.0,
+            "min": 460.9,
+            "max": 512.0,
+            "n": 5
+          },
+          "improvement_pct": 7.991687133950498,
+          "paired_bootstrap_95pct_ci": [
+            3.4326669181441005,
+            12.92272813149442
+          ]
+        },
+        "renderer_create_s": {
+          "before": {
+            "median": 7.716,
+            "min": 6.935,
+            "max": 7.85,
+            "n": 5
+          },
+          "after": {
+            "median": 7.183,
+            "min": 6.853,
+            "max": 7.274,
+            "n": 5
+          },
+          "improvement_pct": 6.9077242094349405,
+          "paired_bootstrap_95pct_ci": [
+            -3.215573179524167,
+            11.184551581130119
+          ]
+        },
+        "renderer_ready_marker_from_qemu_s": {
+          "before": {
+            "median": 13.705414,
+            "min": 12.859822,
+            "max": 13.792247,
+            "n": 5
+          },
+          "after": {
+            "median": 8.105761,
+            "min": 7.811479,
+            "max": 8.246725,
+            "n": 5
+          },
+          "improvement_pct": 40.8572334991121,
+          "paired_bootstrap_95pct_ci": [
+            36.96832662225029,
+            43.00442876078022
+          ]
+        },
+        "renderer_pid_created_estimate_s": {
+          "before": {
+            "median": 13.177413999994295,
+            "min": 12.799821999995052,
+            "max": 13.311927000000058,
+            "n": 5
+          },
+          "after": {
+            "median": 7.528760999995226,
+            "min": 7.461965000000408,
+            "max": 7.693478999997788,
+            "n": 5
+          },
+          "improvement_pct": 42.86617237647321,
+          "paired_bootstrap_95pct_ci": [
+            41.18073673213474,
+            43.28322946427902
+          ]
+        },
+        "renderer_pid_created_estimate_from_net_t0_s": {
+          "before": {
+            "median": 7.247999999998487,
+            "min": 6.874999999995052,
+            "max": 7.3800000000000585,
+            "n": 5
+          },
+          "after": {
+            "median": 6.587000000000407,
+            "min": 6.540000000003609,
+            "max": 6.734999999997788,
+            "n": 5
+          },
+          "improvement_pct": 9.119757174368337,
+          "paired_bootstrap_95pct_ci": [
+            4.276363636364167,
+            9.768211920461178
+          ]
+        },
+        "peak_pss_kb": {
+          "before": {
+            "median": 410197,
+            "min": 409711,
+            "max": 411115,
+            "n": 5
+          },
+          "after": {
+            "median": 401571,
+            "min": 400931,
+            "max": 403355,
+            "n": 5
+          },
+          "improvement_pct": 2.1028920250513727,
+          "paired_bootstrap_95pct_ci": [
+            1.6224113246847027,
+            2.3717261057716876
+          ]
+        },
+        "early_pss_kb": {
+          "before": {
+            "median": 410197,
+            "min": 409711,
+            "max": 411115,
+            "n": 5
+          },
+          "after": {
+            "median": 401571,
+            "min": 400931,
+            "max": 403355,
+            "n": 5
+          },
+          "improvement_pct": 2.1028920250513727,
+          "paired_bootstrap_95pct_ci": [
+            1.6224113246847027,
+            2.3717261057716876
+          ]
+        },
+        "late_pss_kb": {
+          "before": {
+            "median": 378858,
+            "min": 378614,
+            "max": 379714,
+            "n": 5
+          },
+          "after": {
+            "median": 371046,
+            "min": 370946,
+            "max": 371354,
+            "n": 5
+          },
+          "improvement_pct": 2.0619862850989046,
+          "paired_bootstrap_95pct_ci": [
+            1.9988695610833163,
+            2.2922515366828766
+          ]
+        },
+        "r55_bytes": {
+          "before": {
+            "median": 1169395712.0,
+            "min": 1130242048.0,
+            "max": 1492905984.0,
+            "n": 5
+          },
+          "after": {
+            "median": 1118814208.0,
+            "min": 1118162944.0,
+            "max": 1121062912.0,
+            "n": 5
+          },
+          "improvement_pct": 4.325439496737271,
+          "paired_bootstrap_95pct_ci": [
+            1.0687183352782181,
+            25.057959443479593
+          ]
+        }
+      }
+    }
+  },
+  "failures_and_unfinished": [],
+  "probe_failures": [],
+  "bootstrap_draws": 10000,
+  "metric_definition": {
+    "renderer_create_s": "NET_T0 to verified renderer-ready marker (legacy key)",
+    "renderer_ready_marker_from_qemu_s": "QEMU launch to serial marker receipt",
+    "renderer_pid_created_estimate_s": "QEMU launch to PID birth estimated from stat22",
+    "renderer_pid_created_estimate_from_net_t0_s": "NET_T0 to PID birth estimated from stat22"
+  },
+  "phases_from_qemu_start_s": {
+    "001-d6": {
+      "serial_connected": 0.052795,
+      "kernel_entry": 0.091811,
+      "init_userspace": 0.436691,
+      "init_handoff": 0.451703,
+      "init_pid_one_error": 0.460723,
+      "init_fallback": 5.467396,
+      "boot_prompt_gate": 5.48128,
+      "start_driver_command": 5.482929,
+      "driver_begin": 5.542254,
+      "page_before_read": 5.699979,
+      "page_staged": 5.73213,
+      "mem_sampler_launched": 5.770123,
+      "net_t0": 7.791226,
+      "net_preload_done": 7.799652,
+      "input_begin": 7.813194,
+      "input_done": 9.919888,
+      "x_socket": 10.487794,
+      "xorg_ready": 13.530776,
+      "jwm_begin": 13.539847,
+      "jwm_ready": 18.60694,
+      "chromium_invoked": 18.641037,
+      "navigation_started": 23.937909841537476,
+      "response_end": 24.749809741973877,
+      "dom_interactive": 26.521509885787964,
+      "fcp": 26.538,
+      "load_end": 26.553509950637817,
+      "window_gate": 78.884717,
+      "shell_renderer_scan_done": 102.679653,
+      "cdp_client_begin": 102.756065,
+      "cdp_version": 110.761524,
+      "cdp_first_successful_websocket": 126.782744,
+      "cdp_renderer_identity": 126.804664,
+      "renderer_ready_marker": 126.9768,
+      "threads_begin": 142.751391,
+      "progress_begin": 147.74748,
+      "progress_end": 157.812501,
+      "pss_begin": 157.827251,
+      "pss_peak": 168.311929,
+      "r55_copy_begin": 168.316278,
+      "driver_done": 168.391611,
+      "driver_gate": 168.391673,
+      "screendump_done": 168.60129
+    },
+    "002-t24-standard": {
+      "serial_connected": 0.052904,
+      "kernel_entry": 0.09266,
+      "init_userspace": 0.402671,
+      "init_handoff": 0.416139,
+      "init_pid_one_error": 0.424955,
+      "init_fallback": 5.433406,
+      "boot_prompt_gate": 5.446598,
+      "start_driver_command": 5.448147,
+      "driver_begin": 5.524295,
+      "page_before_read": 5.691952,
+      "page_staged": 5.754284,
+      "mem_sampler_launched": 5.817782,
+      "mem_sampler_ready": 5.894983,
+      "input_begin": 5.903861,
+      "input_done": 5.992261,
+      "net_t0": 6.005182,
+      "x_socket": 6.567662,
+      "renderer_pid_created_estimate_from_net_t0": 6.9909999999997385,
+      "net_preload_done": 8.617893,
+      "xorg_ready": 8.775759,
+      "jwm_begin": 8.778969,
+      "jwm_ready": 9.429246,
+      "preload_begin": 9.432716,
+      "preload_done": 9.516164,
+      "chromium_invoked": 9.54699,
+      "navigation_started": 12.41681170463562,
+      "window_gate": 12.59484,
+      "response_end": 12.64631175994873,
+      "cdp_client_begin": 12.656161,
+      "cdp_version": 12.72401,
+      "cdp_first_successful_websocket": 12.854299,
+      "renderer_pid_created_estimate": 12.999159999999739,
+      "dom_interactive": 13.424611806869507,
+      "load_end": 13.538611650466919,
+      "fcp": 13.621,
+      "cdp_renderer_identity": 14.156728,
+      "renderer_ready_marker": 14.16116,
+      "pss_begin": 14.564115,
+      "early_pss_peak": 14.572193,
+      "threads_begin": 52.64927,
+      "progress_begin": 57.647666,
+      "progress_end": 67.728798,
+      "pss_peak": 77.405445,
+      "r55_copy_begin": 135.850181,
+      "driver_done": 135.909172,
+      "driver_gate": 135.910468,
+      "screendump_done": 136.119085
+    },
+    "003-t25-standard": {
+      "serial_connected": 0.052969,
+      "kernel_entry": 0.093901,
+      "init_userspace": 0.397232,
+      "init_skipped": 0.410323,
+      "boot_prompt_gate": 0.424549,
+      "start_driver_command": 0.425502,
+      "driver_begin": 0.514707,
+      "page_before_read": 0.637239,
+      "page_staged": 0.679444,
+      "mem_sampler_launched": 0.71449,
+      "mem_sampler_ready": 0.783426,
+      "input_begin": 0.785592,
+      "input_done": 0.857003,
+      "net_t0": 0.87503,
+      "x_socket": 1.438833,
+      "net_preload_done": 3.426611,
+      "xorg_ready": 3.697695,
+      "jwm_begin": 3.704658,
+      "jwm_ready": 4.293386,
+      "preload_begin": 4.296978,
+      "preload_done": 4.383385,
+      "chromium_invoked": 4.39916,
+      "renderer_pid_created_estimate_from_net_t0": 6.382999999998749,
+      "navigation_started": 6.84352707862854,
+      "response_end": 7.028326988220215,
+      "window_gate": 7.147511,
+      "cdp_client_begin": 7.18816,
+      "cdp_version": 7.190732,
+      "cdp_first_successful_websocket": 7.204335,
+      "renderer_pid_created_estimate": 7.261145999998748,
+      "dom_interactive": 7.695027112960815,
+      "load_end": 7.792726993560791,
+      "fcp": 7.884,
+      "cdp_renderer_identity": 8.405622,
+      "renderer_ready_marker": 8.410146,
+      "pss_begin": 8.833471,
+      "early_pss_peak": 8.840951,
+      "threads_begin": 47.183361,
+      "progress_begin": 52.182557,
+      "progress_end": 62.271756,
+      "pss_peak": 71.927149,
+      "r55_copy_begin": 130.859857,
+      "driver_done": 130.928218,
+      "driver_gate": 130.929109,
+      "screendump_done": 131.171496
+    },
+    "004-t24-fast2d": {
+      "serial_connected": 0.052929,
+      "kernel_entry": 0.093471,
+      "init_userspace": 0.415014,
+      "init_handoff": 0.430917,
+      "init_pid_one_error": 0.440673,
+      "init_fallback": 5.444808,
+      "boot_prompt_gate": 5.459076,
+      "start_driver_command": 5.460208,
+      "driver_begin": 5.538074,
+      "page_before_read": 5.690316,
+      "page_staged": 5.746928,
+      "mem_sampler_launched": 5.790131,
+      "mem_sampler_ready": 5.858676,
+      "input_begin": 5.866822,
+      "input_done": 5.970445,
+      "net_t0": 5.980793,
+      "x_socket": 6.5602,
+      "renderer_pid_created_estimate_from_net_t0": 7.247999999998487,
+      "net_preload_done": 8.752789,
+      "xorg_ready": 8.999533,
+      "jwm_begin": 9.008384,
+      "jwm_ready": 9.649728,
+      "preload_begin": 9.657003,
+      "preload_done": 9.745869,
+      "chromium_invoked": 9.762834,
+      "navigation_started": 12.497105836868286,
+      "response_end": 12.67780590057373,
+      "window_gate": 12.753715,
+      "cdp_client_begin": 12.801071,
+      "cdp_version": 12.837414,
+      "dom_interactive": 13.022605895996094,
+      "load_end": 13.06730580329895,
+      "cdp_first_successful_websocket": 13.142131,
+      "fcp": 13.217,
+      "renderer_pid_created_estimate": 13.231246999998486,
+      "cdp_renderer_identity": 13.787702,
+      "renderer_ready_marker": 13.792247,
+      "pss_begin": 14.194131,
+      "early_pss_peak": 14.201512,
+      "threads_begin": 52.796432,
+      "progress_begin": 57.794211,
+      "progress_end": 67.873477,
+      "pss_peak": 77.475454,
+      "r55_copy_begin": 135.629168,
+      "driver_done": 135.682402,
+      "driver_gate": 135.683687,
+      "screendump_done": 135.903699
+    },
+    "005-t25-fast2d": {
+      "serial_connected": 0.052901,
+      "kernel_entry": 0.094517,
+      "init_userspace": 0.424892,
+      "init_skipped": 0.441537,
+      "boot_prompt_gate": 0.45458,
+      "start_driver_command": 0.455707,
+      "driver_begin": 0.542059,
+      "page_before_read": 0.679882,
+      "page_staged": 0.742439,
+      "mem_sampler_launched": 0.791174,
+      "mem_sampler_ready": 0.86507,
+      "input_begin": 0.871851,
+      "input_done": 0.945572,
+      "net_t0": 0.96087,
+      "x_socket": 1.527918,
+      "net_preload_done": 3.667023,
+      "xorg_ready": 3.916414,
+      "jwm_begin": 3.921972,
+      "jwm_ready": 4.534012,
+      "preload_begin": 4.537133,
+      "preload_done": 4.622118,
+      "chromium_invoked": 4.667694,
+      "renderer_pid_created_estimate_from_net_t0": 6.540000000003609,
+      "navigation_started": 6.974151372909546,
+      "window_gate": 7.142619,
+      "response_end": 7.162651538848877,
+      "cdp_client_begin": 7.189644,
+      "cdp_version": 7.255889,
+      "cdp_first_successful_websocket": 7.401467,
+      "dom_interactive": 7.465651512145996,
+      "load_end": 7.472051382064819,
+      "renderer_pid_created_estimate": 7.504336000003608,
+      "fcp": 7.57,
+      "cdp_renderer_identity": 8.143038,
+      "renderer_ready_marker": 8.147336,
+      "pss_begin": 8.563702,
+      "early_pss_peak": 8.57114,
+      "threads_begin": 47.188863,
+      "progress_begin": 52.187574,
+      "progress_end": 62.267049,
+      "pss_peak": 71.87622,
+      "r55_copy_begin": 130.547325,
+      "driver_done": 130.613741,
+      "driver_gate": 130.614632,
+      "screendump_done": 130.826833
+    },
+    "006-t24-standard": {
+      "serial_connected": 0.052928,
+      "kernel_entry": 0.094038,
+      "init_userspace": 0.416379,
+      "init_handoff": 0.430975,
+      "init_pid_one_error": 0.439265,
+      "init_fallback": 5.444002,
+      "boot_prompt_gate": 5.458258,
+      "start_driver_command": 5.460336,
+      "driver_begin": 5.542703,
+      "page_before_read": 5.681752,
+      "page_staged": 5.726137,
+      "mem_sampler_launched": 5.774299,
+      "mem_sampler_ready": 5.839145,
+      "input_begin": 5.840982,
+      "input_done": 5.924182,
+      "net_t0": 5.9324,
+      "x_socket": 6.508182,
+      "renderer_pid_created_estimate_from_net_t0": 6.921999999999942,
+      "net_preload_done": 8.607003,
+      "xorg_ready": 8.955172,
+      "jwm_begin": 8.95796,
+      "jwm_ready": 9.519461,
+      "preload_begin": 9.522415,
+      "preload_done": 9.606548,
+      "chromium_invoked": 9.623633,
+      "navigation_started": 12.27796745300293,
+      "response_end": 12.463867425918579,
+      "window_gate": 12.613918,
+      "cdp_client_begin": 12.658626,
+      "cdp_version": 12.664621,
+      "cdp_first_successful_websocket": 12.702815,
+      "renderer_pid_created_estimate": 12.855744999999942,
+      "dom_interactive": 13.371967554092407,
+      "load_end": 13.385667324066162,
+      "fcp": 13.462,
+      "cdp_renderer_identity": 14.012053,
+      "renderer_ready_marker": 14.016745,
+      "pss_begin": 14.385501,
+      "early_pss_peak": 14.392426,
+      "threads_begin": 52.652255,
+      "progress_begin": 57.651593,
+      "progress_end": 67.728612,
+      "pss_peak": 77.270771,
+      "r55_copy_begin": 135.674262,
+      "driver_done": 135.73524,
+      "driver_gate": 135.736131,
+      "screendump_done": 135.96641
+    },
+    "007-t25-standard": {
+      "serial_connected": 0.052981,
+      "kernel_entry": 0.095486,
+      "init_userspace": 0.401729,
+      "init_skipped": 0.415078,
+      "boot_prompt_gate": 0.432701,
+      "start_driver_command": 0.433658,
+      "driver_begin": 0.487231,
+      "page_before_read": 0.649902,
+      "page_staged": 0.705243,
+      "mem_sampler_launched": 0.765504,
+      "mem_sampler_ready": 0.829956,
+      "input_begin": 0.840829,
+      "input_done": 0.909608,
+      "net_t0": 0.923093,
+      "x_socket": 1.490712,
+      "net_preload_done": 3.580639,
+      "xorg_ready": 3.75376,
+      "jwm_begin": 3.757005,
+      "jwm_ready": 4.371452,
+      "preload_begin": 4.374684,
+      "preload_done": 4.465927,
+      "chromium_invoked": 4.50023,
+      "renderer_pid_created_estimate_from_net_t0": 6.435000000001572,
+      "navigation_started": 6.9266111850738525,
+      "response_end": 7.1226112842559814,
+      "window_gate": 7.265121,
+      "cdp_client_begin": 7.305682,
+      "cdp_version": 7.308353,
+      "cdp_first_successful_websocket": 7.323406,
+      "renderer_pid_created_estimate": 7.360066000001572,
+      "dom_interactive": 7.774511098861694,
+      "load_end": 7.877511262893677,
+      "fcp": 7.967,
+      "cdp_renderer_identity": 8.509556,
+      "renderer_ready_marker": 8.513066,
+      "pss_begin": 8.951139,
+      "early_pss_peak": 8.958237,
+      "threads_begin": 47.300233,
+      "progress_begin": 52.299922,
+      "progress_end": 62.379714,
+      "pss_peak": 72.079456,
+      "r55_copy_begin": 131.018661,
+      "driver_done": 131.081776,
+      "driver_gate": 131.083026,
+      "screendump_done": 131.310361
+    },
+    "008-t24-fast2d": {
+      "serial_connected": 0.052942,
+      "kernel_entry": 0.095248,
+      "init_userspace": 0.401306,
+      "init_handoff": 0.416236,
+      "init_pid_one_error": 0.422153,
+      "init_fallback": 5.429921,
+      "boot_prompt_gate": 5.445806,
+      "start_driver_command": 5.448272,
+      "driver_begin": 5.527195,
+      "page_before_read": 5.658726,
+      "page_staged": 5.689532,
+      "mem_sampler_launched": 5.722487,
+      "mem_sampler_ready": 5.788468,
+      "input_begin": 5.79744,
+      "input_done": 5.853568,
+      "net_t0": 5.864731,
+      "x_socket": 6.433027,
+      "renderer_pid_created_estimate_from_net_t0": 7.2880000000019205,
+      "net_preload_done": 8.689657,
+      "xorg_ready": 8.904457,
+      "jwm_begin": 8.907438,
+      "jwm_ready": 9.497546,
+      "preload_begin": 9.500585,
+      "preload_done": 9.584264,
+      "chromium_invoked": 9.623626,
+      "navigation_started": 12.478053569793701,
+      "response_end": 12.650153875350952,
+      "window_gate": 12.671845,
+      "cdp_client_begin": 12.716289,
+      "cdp_version": 12.762842,
+      "dom_interactive": 12.838853597640991,
+      "load_end": 12.986453533172607,
+      "cdp_first_successful_websocket": 13.077111,
+      "fcp": 13.15,
+      "renderer_pid_created_estimate": 13.154331000001921,
+      "cdp_renderer_identity": 13.712949,
+      "renderer_ready_marker": 13.716331,
+      "pss_begin": 14.116127,
+      "early_pss_peak": 14.123148,
+      "threads_begin": 52.712125,
+      "progress_begin": 57.711249,
+      "progress_end": 67.801646,
+      "pss_peak": 77.34797,
+      "r55_copy_begin": 135.369082,
+      "driver_done": 135.428017,
+      "driver_gate": 135.429326,
+      "screendump_done": 135.660784
+    },
+    "009-t25-fast2d": {
+      "serial_connected": 0.053012,
+      "kernel_entry": 0.09584,
+      "init_userspace": 0.410727,
+      "init_skipped": 0.425859,
+      "boot_prompt_gate": 0.441339,
+      "start_driver_command": 0.44229,
+      "driver_begin": 0.521445,
+      "page_before_read": 0.646219,
+      "page_staged": 0.676063,
+      "mem_sampler_launched": 0.71439,
+      "mem_sampler_ready": 0.779854,
+      "input_begin": 0.781964,
+      "input_done": 0.860536,
+      "net_t0": 0.87428,
+      "x_socket": 1.44331,
+      "net_preload_done": 3.616015,
+      "xorg_ready": 3.856397,
+      "jwm_begin": 3.868166,
+      "jwm_ready": 4.428793,
+      "preload_begin": 4.433152,
+      "preload_done": 4.526915,
+      "chromium_invoked": 4.560631,
+      "renderer_pid_created_estimate_from_net_t0": 6.587000000000407,
+      "navigation_started": 6.923388719558716,
+      "response_end": 7.090988636016846,
+      "window_gate": 7.301291,
+      "cdp_client_begin": 7.348717,
+      "cdp_version": 7.364943,
+      "cdp_first_successful_websocket": 7.379124,
+      "dom_interactive": 7.393288612365723,
+      "load_end": 7.410388708114624,
+      "renderer_pid_created_estimate": 7.461965000000408,
+      "fcp": 7.504,
+      "cdp_renderer_identity": 8.081276,
+      "renderer_ready_marker": 8.084965,
+      "pss_begin": 8.502002,
+      "early_pss_peak": 8.509373,
+      "threads_begin": 47.35074,
+      "progress_begin": 52.342555,
+      "progress_end": 62.436142,
+      "pss_peak": 72.090774,
+      "r55_copy_begin": 130.988385,
+      "driver_done": 131.04989,
+      "driver_gate": 131.051134,
+      "screendump_done": 131.270536
+    },
+    "010-d6": {
+      "serial_connected": 0.052938,
+      "kernel_entry": 0.090143,
+      "init_userspace": 0.410317,
+      "init_handoff": 0.420659,
+      "init_pid_one_error": 0.423132,
+      "init_fallback": 5.426287,
+      "boot_prompt_gate": 5.438093,
+      "start_driver_command": 5.4392,
+      "driver_begin": 5.517861,
+      "page_before_read": 5.683394,
+      "page_staged": 5.736736,
+      "mem_sampler_launched": 5.780444,
+      "net_t0": 7.799277,
+      "net_preload_done": 7.807324,
+      "input_begin": 7.821074,
+      "input_done": 9.919951,
+      "x_socket": 10.500343,
+      "xorg_ready": 13.540161,
+      "jwm_begin": 13.551121,
+      "jwm_ready": 18.636421,
+      "chromium_invoked": 18.676193,
+      "navigation_started": 24.202508449554443,
+      "response_end": 25.03610849380493,
+      "dom_interactive": 26.80500841140747,
+      "fcp": 26.835,
+      "load_end": 26.842708349227905,
+      "window_gate": 78.891463,
+      "shell_renderer_scan_done": 102.099543,
+      "cdp_client_begin": 102.194744,
+      "cdp_version": 110.213497,
+      "cdp_first_successful_websocket": 126.235037,
+      "cdp_renderer_identity": 126.260997,
+      "renderer_ready_marker": 126.413128,
+      "threads_begin": 142.179444,
+      "progress_begin": 147.183315,
+      "progress_end": 157.264312,
+      "pss_begin": 157.278239,
+      "pss_peak": 167.842131,
+      "r55_copy_begin": 167.852882,
+      "driver_done": 167.913626,
+      "driver_gate": 167.913687,
+      "screendump_done": 168.125665
+    },
+    "011-t25-standard": {
+      "serial_connected": 0.052915,
+      "kernel_entry": 0.095418,
+      "init_userspace": 0.417246,
+      "init_skipped": 0.433031,
+      "boot_prompt_gate": 0.447254,
+      "start_driver_command": 0.448251,
+      "driver_begin": 0.516394,
+      "page_before_read": 0.661383,
+      "page_staged": 0.696152,
+      "mem_sampler_launched": 0.755025,
+      "mem_sampler_ready": 0.83291,
+      "input_begin": 0.839293,
+      "input_done": 0.932603,
+      "net_t0": 0.945983,
+      "x_socket": 1.51699,
+      "net_preload_done": 3.555107,
+      "xorg_ready": 3.695403,
+      "jwm_begin": 3.698602,
+      "jwm_ready": 4.281232,
+      "preload_begin": 4.284256,
+      "preload_done": 4.368487,
+      "chromium_invoked": 4.388818,
+      "renderer_pid_created_estimate_from_net_t0": 6.261999999995867,
+      "navigation_started": 6.764474153518677,
+      "response_end": 6.967874050140381,
+      "window_gate": 7.121542,
+      "cdp_client_begin": 7.157078,
+      "cdp_version": 7.160135,
+      "cdp_first_successful_websocket": 7.174679,
+      "renderer_pid_created_estimate": 7.210185999995867,
+      "dom_interactive": 7.641474008560181,
+      "load_end": 7.745873928070068,
+      "fcp": 7.829,
+      "cdp_renderer_identity": 8.38787,
+      "renderer_ready_marker": 8.391186,
+      "pss_begin": 8.827367,
+      "early_pss_peak": 8.834748,
+      "threads_begin": 47.155377,
+      "progress_begin": 52.154692,
+      "progress_end": 62.240837,
+      "pss_peak": 71.807877,
+      "r55_copy_begin": 130.851936,
+      "driver_done": 130.917886,
+      "driver_gate": 130.919138,
+      "screendump_done": 131.141132
+    },
+    "012-t24-fast2d": {
+      "serial_connected": 0.053049,
+      "kernel_entry": 0.094813,
+      "init_userspace": 0.395664,
+      "init_handoff": 0.41039,
+      "init_pid_one_error": 0.421338,
+      "init_fallback": 5.427434,
+      "boot_prompt_gate": 5.442036,
+      "start_driver_command": 5.442843,
+      "driver_begin": 5.518987,
+      "page_before_read": 5.661053,
+      "page_staged": 5.711755,
+      "mem_sampler_launched": 5.766118,
+      "mem_sampler_ready": 5.836185,
+      "input_begin": 5.838654,
+      "input_done": 5.912849,
+      "net_t0": 5.921225,
+      "x_socket": 6.478011,
+      "renderer_pid_created_estimate_from_net_t0": 6.874999999995052,
+      "net_preload_done": 8.340303,
+      "xorg_ready": 8.614778,
+      "jwm_begin": 8.618115,
+      "jwm_ready": 9.227441,
+      "preload_begin": 9.235075,
+      "preload_done": 9.319513,
+      "chromium_invoked": 9.350471,
+      "navigation_started": 12.099040746688843,
+      "response_end": 12.276840686798096,
+      "window_gate": 12.35238,
+      "cdp_client_begin": 12.396323,
+      "cdp_version": 12.426706,
+      "dom_interactive": 12.597640752792358,
+      "load_end": 12.628340721130371,
+      "cdp_first_successful_websocket": 12.683608,
+      "fcp": 12.723,
+      "renderer_pid_created_estimate": 12.799821999995052,
+      "cdp_renderer_identity": 12.853838,
+      "renderer_ready_marker": 12.859822,
+      "pss_begin": 13.245223,
+      "early_pss_peak": 13.252607,
+      "threads_begin": 52.392239,
+      "progress_begin": 57.394554,
+      "progress_end": 67.485384,
+      "pss_peak": 77.020601,
+      "r55_copy_begin": 136.073104,
+      "driver_done": 136.140172,
+      "driver_gate": 136.141065,
+      "screendump_done": 136.372361
+    },
+    "013-t25-fast2d": {
+      "serial_connected": 0.052919,
+      "kernel_entry": 0.09676,
+      "init_userspace": 0.421388,
+      "init_skipped": 0.437923,
+      "boot_prompt_gate": 0.454819,
+      "start_driver_command": 0.45569,
+      "driver_begin": 0.527385,
+      "page_before_read": 0.655066,
+      "page_staged": 0.690484,
+      "mem_sampler_launched": 0.759121,
+      "mem_sampler_ready": 0.826731,
+      "input_begin": 0.828866,
+      "input_done": 0.934427,
+      "net_t0": 0.94611,
+      "x_socket": 1.514708,
+      "net_preload_done": 3.543737,
+      "xorg_ready": 3.778448,
+      "jwm_begin": 3.781918,
+      "jwm_ready": 4.402076,
+      "preload_begin": 4.412314,
+      "preload_done": 4.510129,
+      "chromium_invoked": 4.554881,
+      "renderer_pid_created_estimate_from_net_t0": 6.580999999995227,
+      "navigation_started": 7.0013039112091064,
+      "response_end": 7.179603815078735,
+      "window_gate": 7.308397,
+      "cdp_client_begin": 7.351372,
+      "dom_interactive": 7.368203639984131,
+      "cdp_version": 7.399459,
+      "cdp_first_successful_websocket": 7.442462,
+      "load_end": 7.462203741073608,
+      "renderer_pid_created_estimate": 7.528760999995226,
+      "fcp": 7.561,
+      "cdp_renderer_identity": 8.102383,
+      "renderer_ready_marker": 8.105761,
+      "pss_begin": 8.602442,
+      "early_pss_peak": 8.609673,
+      "threads_begin": 47.349804,
+      "progress_begin": 52.345074,
+      "progress_end": 62.42061,
+      "pss_peak": 72.028737,
+      "r55_copy_begin": 130.697487,
+      "driver_done": 130.753417,
+      "driver_gate": 130.754668,
+      "screendump_done": 130.985463
+    },
+    "014-d6": {
+      "serial_connected": 0.052971,
+      "kernel_entry": 0.092966,
+      "init_userspace": 0.409529,
+      "init_handoff": 0.42515,
+      "init_pid_one_error": 0.434322,
+      "init_fallback": 5.43944,
+      "boot_prompt_gate": 5.453846,
+      "start_driver_command": 5.454675,
+      "driver_begin": 5.545935,
+      "page_before_read": 5.705762,
+      "page_staged": 5.749539,
+      "mem_sampler_launched": 5.799913,
+      "net_t0": 7.817346,
+      "net_preload_done": 7.822065,
+      "input_begin": 7.831438,
+      "input_done": 9.925879,
+      "x_socket": 10.487595,
+      "xorg_ready": 13.526168,
+      "jwm_begin": 13.530762,
+      "jwm_ready": 18.617466,
+      "chromium_invoked": 18.636473,
+      "navigation_started": 23.91248869895935,
+      "response_end": 24.7328884601593,
+      "dom_interactive": 26.471688508987427,
+      "fcp": 26.553,
+      "load_end": 26.55448865890503,
+      "window_gate": 78.859879,
+      "shell_renderer_scan_done": 102.323335,
+      "cdp_client_begin": 102.405544,
+      "cdp_version": 110.408812,
+      "cdp_first_successful_websocket": 126.443397,
+      "cdp_renderer_identity": 126.463811,
+      "renderer_ready_marker": 126.627497,
+      "threads_begin": 142.401258,
+      "progress_begin": 147.396403,
+      "progress_end": 157.477288,
+      "pss_begin": 157.484329,
+      "pss_peak": 167.858123,
+      "r55_copy_begin": 167.869472,
+      "driver_done": 167.933923,
+      "driver_gate": 167.933986,
+      "screendump_done": 168.165506
+    },
+    "015-t24-standard": {
+      "serial_connected": 0.052964,
+      "kernel_entry": 0.094042,
+      "init_userspace": 0.41701,
+      "init_handoff": 0.428876,
+      "init_pid_one_error": 0.434835,
+      "init_fallback": 5.441434,
+      "boot_prompt_gate": 5.456826,
+      "start_driver_command": 5.458927,
+      "driver_begin": 5.546999,
+      "page_before_read": 5.714712,
+      "page_staged": 5.769083,
+      "mem_sampler_launched": 5.843067,
+      "mem_sampler_ready": 5.910194,
+      "input_begin": 5.919026,
+      "input_done": 6.001976,
+      "net_t0": 6.014681,
+      "x_socket": 6.590889,
+      "renderer_pid_created_estimate_from_net_t0": 7.009000000000116,
+      "net_preload_done": 8.732232,
+      "xorg_ready": 8.914326,
+      "jwm_begin": 8.924792,
+      "jwm_ready": 9.495919,
+      "preload_begin": 9.499272,
+      "preload_done": 9.593265,
+      "chromium_invoked": 9.634972,
+      "navigation_started": 12.493530988693237,
+      "window_gate": 12.661198,
+      "response_end": 12.700430870056152,
+      "cdp_client_begin": 12.717897,
+      "cdp_version": 12.785009,
+      "cdp_first_successful_websocket": 12.847758,
+      "renderer_pid_created_estimate": 13.027467000000117,
+      "dom_interactive": 13.482030868530273,
+      "load_end": 13.582731008529663,
+      "fcp": 13.653,
+      "cdp_renderer_identity": 14.200933,
+      "renderer_ready_marker": 14.205467,
+      "pss_begin": 14.676937,
+      "early_pss_peak": 14.684246,
+      "threads_begin": 52.718938,
+      "progress_begin": 57.716803,
+      "progress_end": 67.788634,
+      "pss_peak": 77.483039,
+      "r55_copy_begin": 136.143287,
+      "driver_done": 136.20766,
+      "driver_gate": 136.208961,
+      "screendump_done": 136.418519
+    },
+    "016-t24-fast2d": {
+      "serial_connected": 0.052841,
+      "kernel_entry": 0.094346,
+      "init_userspace": 0.416583,
+      "init_handoff": 0.431581,
+      "init_pid_one_error": 0.43819,
+      "init_fallback": 5.442966,
+      "boot_prompt_gate": 5.457113,
+      "start_driver_command": 5.457917,
+      "driver_begin": 5.537258,
+      "page_before_read": 5.72304,
+      "page_staged": 5.768483,
+      "mem_sampler_launched": 5.826994,
+      "mem_sampler_ready": 5.893341,
+      "input_begin": 5.902328,
+      "input_done": 5.978979,
+      "net_t0": 5.98747,
+      "x_socket": 6.565492,
+      "renderer_pid_created_estimate_from_net_t0": 7.187999999994296,
+      "net_preload_done": 8.607278,
+      "xorg_ready": 8.845446,
+      "jwm_begin": 8.848977,
+      "jwm_ready": 9.428916,
+      "preload_begin": 9.434799,
+      "preload_done": 9.523139,
+      "chromium_invoked": 9.538933,
+      "navigation_started": 12.448192834854126,
+      "window_gate": 12.609953,
+      "response_end": 12.634493112564087,
+      "cdp_client_begin": 12.663732,
+      "cdp_version": 12.730478,
+      "dom_interactive": 12.838293075561523,
+      "load_end": 12.978392839431763,
+      "cdp_first_successful_websocket": 13.068413,
+      "fcp": 13.172,
+      "renderer_pid_created_estimate": 13.177413999994295,
+      "cdp_renderer_identity": 13.702203,
+      "renderer_ready_marker": 13.705414,
+      "pss_begin": 14.127403,
+      "early_pss_peak": 14.134459,
+      "threads_begin": 52.659844,
+      "progress_begin": 57.656446,
+      "progress_end": 67.740599,
+      "pss_peak": 77.328302,
+      "r55_copy_begin": 135.768254,
+      "driver_done": 135.829058,
+      "driver_gate": 135.830333,
+      "screendump_done": 136.059483
+    },
+    "017-t25-fast2d": {
+      "serial_connected": 0.052964,
+      "kernel_entry": 0.096242,
+      "init_userspace": 0.400669,
+      "init_skipped": 0.41835,
+      "boot_prompt_gate": 0.432812,
+      "start_driver_command": 0.434347,
+      "driver_begin": 0.523725,
+      "page_before_read": 0.689766,
+      "page_staged": 0.756727,
+      "mem_sampler_launched": 0.806739,
+      "mem_sampler_ready": 0.875216,
+      "input_begin": 0.877446,
+      "input_done": 0.946008,
+      "net_t0": 0.9566,
+      "x_socket": 1.525211,
+      "net_preload_done": 3.655557,
+      "xorg_ready": 3.961985,
+      "jwm_begin": 3.965287,
+      "jwm_ready": 4.55297,
+      "preload_begin": 4.562085,
+      "preload_done": 4.646445,
+      "chromium_invoked": 4.678378,
+      "renderer_pid_created_estimate_from_net_t0": 6.734999999997788,
+      "navigation_started": 7.138124942779541,
+      "response_end": 7.318424940109253,
+      "window_gate": 7.43773,
+      "cdp_client_begin": 7.488283,
+      "cdp_version": 7.572745,
+      "dom_interactive": 7.597024917602539,
+      "cdp_first_successful_websocket": 7.635456,
+      "load_end": 7.650125026702881,
+      "renderer_pid_created_estimate": 7.693478999997788,
+      "fcp": 7.718,
+      "cdp_renderer_identity": 7.808423,
+      "renderer_ready_marker": 7.811479,
+      "pss_begin": 8.179445,
+      "early_pss_peak": 8.187494,
+      "threads_begin": 47.487681,
+      "progress_begin": 52.485471,
+      "progress_end": 62.598887,
+      "pss_peak": 72.250537,
+      "r55_copy_begin": 131.092333,
+      "driver_done": 131.155901,
+      "driver_gate": 131.157148,
+      "screendump_done": 131.376939
+    },
+    "018-d6": {
+      "serial_connected": 0.078249,
+      "kernel_entry": 0.095184,
+      "init_userspace": 0.41538,
+      "init_handoff": 0.427926,
+      "init_pid_one_error": 0.436312,
+      "init_fallback": 5.44215,
+      "boot_prompt_gate": 5.456404,
+      "start_driver_command": 5.458259,
+      "driver_begin": 5.520727,
+      "page_before_read": 5.68515,
+      "page_staged": 5.727672,
+      "mem_sampler_launched": 5.779338,
+      "net_t0": 7.790238,
+      "net_preload_done": 7.793416,
+      "input_begin": 7.796833,
+      "input_done": 9.844232,
+      "x_socket": 10.411232,
+      "xorg_ready": 13.447664,
+      "jwm_begin": 13.45202,
+      "jwm_ready": 18.556157,
+      "chromium_invoked": 18.594845,
+      "navigation_started": 24.12894058227539,
+      "response_end": 24.960440397262573,
+      "fcp": 26.709,
+      "dom_interactive": 26.767340421676636,
+      "load_end": 26.80064034461975,
+      "window_gate": 78.763385,
+      "shell_renderer_scan_done": 101.913478,
+      "cdp_client_begin": 101.990168,
+      "cdp_version": 109.994409,
+      "cdp_first_successful_websocket": 126.016534,
+      "cdp_renderer_identity": 126.040557,
+      "renderer_ready_marker": 126.183189,
+      "threads_begin": 141.98695,
+      "progress_begin": 146.98724,
+      "progress_end": 157.047042,
+      "pss_begin": 157.056599,
+      "pss_peak": 167.420421,
+      "r55_copy_begin": 167.426043,
+      "driver_done": 167.481257,
+      "driver_gate": 167.481346,
+      "screendump_done": 167.709558
+    },
+    "019-t24-standard": {
+      "serial_connected": 0.053048,
+      "kernel_entry": 0.094032,
+      "init_userspace": 0.416539,
+      "init_handoff": 0.430034,
+      "init_pid_one_error": 0.436842,
+      "init_fallback": 5.440719,
+      "boot_prompt_gate": 5.45542,
+      "start_driver_command": 5.456271,
+      "driver_begin": 5.540808,
+      "page_before_read": 5.682191,
+      "page_staged": 5.716201,
+      "mem_sampler_launched": 5.752108,
+      "mem_sampler_ready": 5.818127,
+      "input_begin": 5.824007,
+      "input_done": 5.88993,
+      "net_t0": 5.896065,
+      "x_socket": 6.468354,
+      "renderer_pid_created_estimate_from_net_t0": 6.95199999999709,
+      "net_preload_done": 8.448985,
+      "xorg_ready": 8.699551,
+      "jwm_begin": 8.710569,
+      "jwm_ready": 9.312751,
+      "preload_begin": 9.317478,
+      "preload_done": 9.411117,
+      "chromium_invoked": 9.451645,
+      "navigation_started": 12.293140649795532,
+      "window_gate": 12.486097,
+      "response_end": 12.492740631103516,
+      "cdp_client_begin": 12.557934,
+      "cdp_version": 12.606944,
+      "cdp_first_successful_websocket": 12.724333,
+      "renderer_pid_created_estimate": 12.85202199999709,
+      "dom_interactive": 13.303840637207031,
+      "load_end": 13.408040523529053,
+      "fcp": 13.481,
+      "cdp_renderer_identity": 14.022416,
+      "renderer_ready_marker": 14.027022,
+      "pss_begin": 14.452453,
+      "early_pss_peak": 14.459502,
+      "threads_begin": 52.549549,
+      "progress_begin": 57.546861,
+      "progress_end": 67.626569,
+      "pss_peak": 77.340143,
+      "r55_copy_begin": 135.940458,
+      "driver_done": 136.007274,
+      "driver_gate": 136.008559,
+      "screendump_done": 136.239318
+    },
+    "020-t25-standard": {
+      "serial_connected": 0.052914,
+      "kernel_entry": 0.095116,
+      "init_userspace": 0.40554,
+      "init_skipped": 0.421015,
+      "boot_prompt_gate": 0.437189,
+      "start_driver_command": 0.438032,
+      "driver_begin": 0.528109,
+      "page_before_read": 0.660972,
+      "page_staged": 0.73711,
+      "mem_sampler_launched": 0.787998,
+      "mem_sampler_ready": 0.853625,
+      "input_begin": 0.857475,
+      "input_done": 0.921161,
+      "net_t0": 0.932965,
+      "x_socket": 1.502298,
+      "net_preload_done": 3.64534,
+      "xorg_ready": 3.827267,
+      "jwm_begin": 3.839446,
+      "jwm_ready": 4.42433,
+      "preload_begin": 4.428422,
+      "preload_done": 4.51707,
+      "chromium_invoked": 4.533017,
+      "renderer_pid_created_estimate_from_net_t0": 6.349999999995693,
+      "navigation_started": 6.859726905822754,
+      "window_gate": 7.026066,
+      "response_end": 7.058226823806763,
+      "cdp_client_begin": 7.087166,
+      "cdp_version": 7.154457,
+      "cdp_first_successful_websocket": 7.217083,
+      "renderer_pid_created_estimate": 7.285162999995693,
+      "dom_interactive": 7.739126920700073,
+      "load_end": 7.842226982116699,
+      "fcp": 7.928,
+      "cdp_renderer_identity": 8.445934,
+      "renderer_ready_marker": 8.449163,
+      "pss_begin": 8.893438,
+      "early_pss_peak": 8.900685,
+      "threads_begin": 47.083083,
+      "progress_begin": 52.082099,
+      "progress_end": 62.184989,
+      "pss_peak": 71.839535,
+      "r55_copy_begin": 130.346037,
+      "driver_done": 130.408561,
+      "driver_gate": 130.409821,
+      "screendump_done": 130.631572
+    },
+    "021-t25-fast2d": {
+      "serial_connected": 0.052942,
+      "kernel_entry": 0.095057,
+      "init_userspace": 0.43046,
+      "init_skipped": 0.44774,
+      "boot_prompt_gate": 0.463269,
+      "start_driver_command": 0.464835,
+      "driver_begin": 0.555847,
+      "page_before_read": 0.713347,
+      "page_staged": 0.764278,
+      "mem_sampler_launched": 0.805986,
+      "mem_sampler_ready": 0.878839,
+      "input_begin": 0.882552,
+      "input_done": 0.964921,
+      "net_t0": 0.969592,
+      "x_socket": 1.535568,
+      "net_preload_done": 3.829574,
+      "xorg_readiness_gate": 3.848429,
+      "xorg_ready": 3.870147,
+      "jwm_begin": 3.873848,
+      "jwm_ready": 4.453324,
+      "preload_begin": 4.461438,
+      "preload_done": 4.546311,
+      "chromium_invoked": 4.576871,
+      "renderer_pid_created_estimate_from_net_t0": 6.676999999998428,
+      "navigation_started": 7.114800214767456,
+      "response_end": 7.286100149154663,
+      "window_gate": 7.346028,
+      "cdp_client_begin": 7.391616,
+      "cdp_version": 7.420755,
+      "cdp_first_successful_websocket": 7.554969,
+      "dom_interactive": 7.568000078201294,
+      "load_end": 7.590500116348267,
+      "renderer_pid_created_estimate": 7.649724999998428,
+      "fcp": 7.67,
+      "cdp_renderer_identity": 8.242479,
+      "renderer_ready_marker": 8.246725,
+      "pss_begin": 8.653284,
+      "early_pss_peak": 8.660594,
+      "threads_begin": 47.38709,
+      "progress_begin": 52.387905,
+      "progress_end": 62.454236,
+      "pss_peak": 72.039242,
+      "r55_copy_begin": 131.049665,
+      "driver_done": 131.11795,
+      "driver_gate": 131.118832,
+      "screendump_done": 131.348274
+    },
+    "022-d6": {
+      "serial_connected": 0.052967,
+      "kernel_entry": 0.092241,
+      "init_userspace": 0.415263,
+      "init_handoff": 0.426813,
+      "init_pid_one_error": 0.434995,
+      "init_fallback": 5.442802,
+      "boot_prompt_gate": 5.447876,
+      "start_driver_command": 5.448742,
+      "driver_begin": 5.524061,
+      "page_before_read": 5.657927,
+      "page_staged": 5.713707,
+      "mem_sampler_launched": 5.751124,
+      "net_t0": 7.773162,
+      "net_preload_done": 7.786155,
+      "input_begin": 7.79441,
+      "input_done": 9.919101,
+      "x_socket": 10.500948,
+      "xorg_ready": 13.535336,
+      "jwm_begin": 13.538319,
+      "jwm_ready": 18.621,
+      "chromium_invoked": 18.641708,
+      "navigation_started": 24.28672170639038,
+      "response_end": 25.15322184562683,
+      "dom_interactive": 26.87602186203003,
+      "fcp": 26.879,
+      "load_end": 26.884321928024292,
+      "window_gate": 78.875004,
+      "shell_renderer_scan_done": 102.373328,
+      "cdp_client_begin": 102.453507,
+      "cdp_version": 110.457739,
+      "cdp_first_successful_websocket": 126.500298,
+      "cdp_renderer_identity": 126.527379,
+      "renderer_ready_marker": 126.643868,
+      "threads_begin": 142.451074,
+      "progress_begin": 147.449948,
+      "progress_end": 157.524371,
+      "pss_begin": 157.536203,
+      "pss_peak": 168.256228,
+      "r55_copy_begin": 168.268363,
+      "driver_done": 168.335579,
+      "driver_gate": 168.335642,
+      "screendump_done": 168.564963
+    },
+    "023-t24-standard": {
+      "serial_connected": 0.052939,
+      "kernel_entry": 0.093521,
+      "init_userspace": 0.407514,
+      "init_handoff": 0.42098,
+      "init_pid_one_error": 0.427719,
+      "init_fallback": 5.432324,
+      "boot_prompt_gate": 5.448673,
+      "start_driver_command": 5.449498,
+      "driver_begin": 5.527526,
+      "page_before_read": 5.665869,
+      "page_staged": 5.72547,
+      "mem_sampler_launched": 5.761729,
+      "mem_sampler_ready": 5.830528,
+      "input_begin": 5.838747,
+      "input_done": 5.926673,
+      "net_t0": 5.934397,
+      "x_socket": 6.5008,
+      "renderer_pid_created_estimate_from_net_t0": 6.858000000000699,
+      "net_preload_done": 8.506428,
+      "xorg_ready": 8.712631,
+      "jwm_begin": 8.716495,
+      "jwm_ready": 9.314464,
+      "preload_begin": 9.320007,
+      "preload_done": 9.425429,
+      "chromium_invoked": 9.446627,
+      "navigation_started": 12.289073705673218,
+      "response_end": 12.486173868179321,
+      "window_gate": 12.489038,
+      "cdp_client_begin": 12.539707,
+      "cdp_version": 12.599749,
+      "cdp_first_successful_websocket": 12.656739,
+      "renderer_pid_created_estimate": 12.795214000000698,
+      "dom_interactive": 13.340673923492432,
+      "load_end": 13.439273834228516,
+      "fcp": 13.518,
+      "cdp_renderer_identity": 14.109661,
+      "renderer_ready_marker": 14.113214,
+      "pss_begin": 14.57862,
+      "early_pss_peak": 14.586553,
+      "threads_begin": 52.535039,
+      "progress_begin": 57.535323,
+      "progress_end": 67.633142,
+      "pss_peak": 77.236463,
+      "r55_copy_begin": 135.685977,
+      "driver_done": 135.748132,
+      "driver_gate": 135.749031,
+      "screendump_done": 135.959272
+    },
+    "024-t25-standard": {
+      "serial_connected": 0.052939,
+      "kernel_entry": 0.095905,
+      "init_userspace": 0.423523,
+      "init_skipped": 0.4374,
+      "boot_prompt_gate": 0.452306,
+      "start_driver_command": 0.4532,
+      "driver_begin": 0.539476,
+      "page_before_read": 0.688514,
+      "page_staged": 0.744458,
+      "mem_sampler_launched": 0.777687,
+      "mem_sampler_ready": 0.841398,
+      "input_begin": 0.8454,
+      "input_done": 0.908194,
+      "net_t0": 0.92174,
+      "x_socket": 1.49537,
+      "net_preload_done": 3.416703,
+      "xorg_ready": 3.578902,
+      "jwm_begin": 3.584117,
+      "jwm_ready": 4.213735,
+      "preload_begin": 4.218514,
+      "preload_done": 4.303823,
+      "chromium_invoked": 4.320485,
+      "renderer_pid_created_estimate_from_net_t0": 6.158000000003609,
+      "navigation_started": 6.658139944076538,
+      "window_gate": 6.825159,
+      "response_end": 6.859440088272095,
+      "cdp_client_begin": 6.875441,
+      "cdp_version": 6.940072,
+      "cdp_first_successful_websocket": 7.006682,
+      "renderer_pid_created_estimate": 7.0823300000036085,
+      "dom_interactive": 7.570240020751953,
+      "load_end": 7.58624005317688,
+      "fcp": 7.658,
+      "cdp_renderer_identity": 8.220961,
+      "renderer_ready_marker": 8.22533,
+      "pss_begin": 8.589912,
+      "early_pss_peak": 8.596986,
+      "threads_begin": 46.87574,
+      "progress_begin": 51.87146,
+      "progress_end": 61.937941,
+      "pss_peak": 71.496724,
+      "r55_copy_begin": 130.746497,
+      "driver_done": 130.806412,
+      "driver_gate": 130.807689,
+      "screendump_done": 131.037438
+    },
+    "025-t24-fast2d": {
+      "serial_connected": 0.052949,
+      "kernel_entry": 0.09319,
+      "init_userspace": 0.418255,
+      "init_handoff": 0.432177,
+      "init_pid_one_error": 0.438768,
+      "init_fallback": 5.446207,
+      "boot_prompt_gate": 5.456295,
+      "start_driver_command": 5.457692,
+      "driver_begin": 5.536719,
+      "page_before_read": 5.668145,
+      "page_staged": 5.72462,
+      "mem_sampler_launched": 5.757518,
+      "mem_sampler_ready": 5.822023,
+      "input_begin": 5.829775,
+      "input_done": 5.913406,
+      "net_t0": 5.930198,
+      "x_socket": 6.502358,
+      "renderer_pid_created_estimate_from_net_t0": 7.3800000000000585,
+      "net_preload_done": 8.746495,
+      "xorg_ready": 8.921897,
+      "jwm_begin": 8.925336,
+      "jwm_ready": 9.502732,
+      "preload_begin": 9.513583,
+      "preload_done": 9.621452,
+      "chromium_invoked": 9.665607,
+      "navigation_started": 12.583329677581787,
+      "response_end": 12.76802945137024,
+      "dom_interactive": 12.944929599761963,
+      "window_gate": 12.959194,
+      "cdp_client_begin": 13.003067,
+      "load_end": 13.093929767608643,
+      "cdp_version": 13.214986,
+      "cdp_first_successful_websocket": 13.243916,
+      "fcp": 13.276,
+      "renderer_pid_created_estimate": 13.311927000000058,
+      "cdp_renderer_identity": 13.396224,
+      "renderer_ready_marker": 13.400927,
+      "pss_begin": 13.805961,
+      "early_pss_peak": 13.813022,
+      "threads_begin": 53.001008,
+      "progress_begin": 58.000538,
+      "progress_end": 68.088589,
+      "pss_peak": 77.70797,
+      "r55_copy_begin": 136.06113,
+      "driver_done": 136.127187,
+      "driver_gate": 136.128443,
+      "screendump_done": 136.34988
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "run_id": "t23-kvm-fast-2d-20261201T124116Z-fec33af2",
+  "verdict": "PASS",
+  "runner_rc": 0,
+  "checks": {
+    "fresh_sample": true,
+    "t22_profile": true,
+    "page_and_renderer": true,
+    "screenshot": true,
+    "metrics": true,
+    "pss": true,
+    "r55_memory": true,
+    "shutdown": true,
+    "accelerator": true,
+    "launch_mode": true,
+    "assets_after": true
+  },
+  "metrics": {
+    "first_frame_s": 6.502,
+    "page_load_ms": 459.1,
+    "renderer_create_s": 5.937,
+    "peak_pss_kb": 401803
+  },
+  "runner_reasons": [],
+  "memory_gate": {
+    "valid": true,
+    "reasons": [],
+    "samples": 127,
+    "first": 1796128877.0,
+    "last": 1796129005.0,
+    "max_gap_s": 2.0,
+    "peak_used_bytes": 1114365952.0,
+    "start": 1796128877.0,
+    "end": 1796129007.0,
+    "memreport": null,
+    "bytes": 9565
+  },
+  "shutdown": {
+    "qmp_quit": true,
+    "qmp_quit_sent": true,
+    "qmp_quit_ack": true,
+    "query_kvm": {
+      "enabled": true,
+      "present": true
+    },
+    "accelerator_verified": true,
+    "shutdown_s": 0.066,
+    "within_5s": true,
+    "exit_code": 0,
+    "status_before_quit": {
+      "status": "running",
+      "running": true
+    },
+    "qmp_events": [
+      {
+        "timestamp": {
+          "seconds": 1796129007,
+          "microseconds": 502832
+        },
+        "event": "SHUTDOWN",
+        "data": {
+          "guest": false,
+          "reason": "host-qmp-quit"
+        }
+      }
+    ]
+  },
+  "startup_signature": {
+    "category": "COMPLETED",
+    "markers": {
+      "chromium_launched": true,
+      "window_poll_returned": true,
+      "cdp_started": true,
+      "cdp_facts": true,
+      "driver_finished": true
+    },
+    "window_polls": [],
+    "cdp_blocks": [],
+    "chrome_log_last": "[160:160:1201/124123.085851:ERROR:dbus/object_proxy.cc:573] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:",
+    "network_service_observed": null,
+    "ensure_connected_last": false,
+    "chromium_segfault_pids": []
+  },
+  "observed_launch_mode": "fast-2d",
+  "asset_sha256": {
+    "kernel": "7fd6cd1d0525626721d08ea50384cde3636b4e2d69ecb865d46c99a2eb568146",
+    "disk": "ef542a4fbadc5ef24b6e4d9868b5995e5a9e11a88901e10a9b6eb3b0c0934101",
+    "page": "831cf28f3748940b450d1da325aa39a2dcaea2fee15b0532bf4111144d176b38"
+  }
+}
