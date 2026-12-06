@@ -1,5 +1,7 @@
 # x-kernel Chromium Runtime
 
+This project builds and runs Chromium on the ARM64 x-kernel operating system with Xorg and JWM. It provides reproducible startup, page load, and memory benchmarks under QEMU. Use KVM or TCG on ARM64 Linux, or TCG on x86-64 Windows and Linux. The full runtime includes a graphical launcher, a Niri desktop demo, and an ARM64 app store.
+
 面向 AArch64 平台运行 x-kernel、Xorg、JWM 与 Chromium 的系统构建、跨层优化与自动化评测仓库，支持 ARM64 Linux（KVM / TCG）与 Windows / Linux x86_64（QEMU TCG）。
 
 当前正式跑分使用 **T26 Watchdog Off v2**，保留 Crashpad 与 ext4 日志缓冲分配回退。麒麟 ARM64 KVM 上完整验收 7/7，每轮 11/11。[当前交付说明](submission/README.md) · [验收数据](submission/local-finals-t23/evidence/t26-watchdog-off-v2/comparison.json)。
