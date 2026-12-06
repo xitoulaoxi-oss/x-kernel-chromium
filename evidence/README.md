@@ -17,7 +17,7 @@
 
 ## Historical records
 
-旧会话与重复逐帧 JSON 已从当前目录移除。旧版已跟踪证据仍可在 [精简前提交](https://github.com/xitoulaoxi-oss/x-kernel-chromium/tree/9612b12aa5935dafa0c6898ffe8735859e1034e9/evidence) 查阅；所有本地完整记录另行归档。未改写 Git 历史。
+旧会话与重复逐帧 JSON 已从当前目录移除。旧版已跟踪证据仍可在 [精简前提交](https://github.com/youyi-x/x-kernel-chromium/tree/9612b12aa5935dafa0c6898ffe8735859e1034e9/evidence) 查阅；所有本地完整记录另行归档。未改写 Git 历史。
 
 [manifest.json](manifest.json) 保存每个公开文件对应的原始路径及处理前后 SHA-256。公开副本仅规范编码、移除终端控制码和主机路径，不改测量值。
 

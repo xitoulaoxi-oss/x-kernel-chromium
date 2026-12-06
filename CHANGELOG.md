@@ -3,6 +3,27 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构；
 版本号从公开整理版开始，不追溯此前的内部轮次编号。
 
+## t26-watchdog-off-v2 - 2026-12-05
+
+T26 Watchdog Off v2 正式发布与运行包外置化整理。
+
+### Added
+
+- T26 Watchdog Off v2 补丁与配置差分：`patches/x-kernel-t26-crashpad-ptrace.patch`、`patches/x-kernel-t26-watchdog-off-v2-ext4.patch`、`patches/x-kernel-t26-watchdog-off-v2.config.diff`、`patches/drmdevice-64mb-hidpi.patch`、`patches/qemu-virgl-fence-poll-1ms.patch` 与 `patches/qemu-virgl-fence-poll-250us.patch`。
+- ARM64 KVM 7/7 完整验收记录：`submission/local-finals-t23/evidence/t26-watchdog-off-v2/`。
+- 麒麟图形启动器：`host/kylin-launcher/`。
+- ARM64 应用商店：`demo/xk-store/`。
+- GitHub Releases 分卷下载与 SHA-256 校验脚本：`host/download-t26-release.sh`。
+
+### Changed
+
+- `kernel/` 合入 `kext4` JBD2 连续页分配回退、`aarch64` 用户堆基址上移（`0x6000_0000`）及 `epoll`/`kpoll` 恢复注册修复。
+- `README.md` 与 `submission/README.md` 补充英文简介、GitHub Releases 下载方式与自动 CPU 绑核 / 宿主 GPU 性能档说明，并将仓库与 Release 链接统一更新为 `youyi-x/x-kernel-chromium`。
+
+### Removed
+
+- 移除已被取代的 `submission/local-finals-t22/` 交付目录。
+
 ## 2.0.0 - 2026-10-28
 
 决赛版 monorepo 结构。

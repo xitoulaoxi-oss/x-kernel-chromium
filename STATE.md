@@ -333,3 +333,9 @@ Final materials: score.json (local 55-58/65, not official), benchmark-data.json,
 ## 2026-11-28 T25 交付包切换至 T26 Crashpad
 
 T25 的 Fast2D 和 standard 均从发布包加载 T26 内核。原补丁以 x-kernel `8aafd1b` 为构建基线，并与二进制、诊断校验一并纳入交付清单。T25 原内核的正式跑分、F2 和 F4 保留原版本归属。 [发布清单](submission/local-finals-t23/manifest.json) · [证据](submission/local-finals-t23/evidence/README.md#t26-crashpad)
+
+## 2026-12-05 T26 Watchdog Off v2 正式发布与 7/7 ARM64 KVM 验收
+
+- 正式交付内核更新为 **T26 Watchdog Off v2**（`kernel/xk-t26-crashpad.bin`，SHA-256 `7fd6cd1d0525626721d08ea50384cde3636b4e2d69ecb865d46c99a2eb568146`）：保留 T26 Crashpad `ptrace` 补丁，关闭 `KFEAT_WATCHDOG` 与 `KFEAT_WATCHDOG_HARDLOCKUP`，合入 ext4/JBD2 日志写缓冲连续页分配失败回退与 ARM64 `user_heap_base` 上移（`0x6000_0000`）。
+- 麒麟 ARM64 KVM 完整验收 **7/7**（每轮 **11/11 PASS**，启用绑核 `0,1,3,7`）：Fast2D 5 轮（`f1`–`f5`）首帧 **6.240–7.512 s**、页面加载 **449.8–485.2 ms**、峰值 PSS **400,239–401,803 kB**；Standard 2 轮（`s1`–`s2`）首帧 **7.108–7.687 s**、页面加载 **910.0–931.4 ms**、峰值 PSS **400,415–401,207 kB**。
+- GitHub Releases（`t26-watchdog-off-v2`）已发布 ARM64 KVM 跑分包（`t26-watchdog-off-v2-kvm.tar.gz`，约 446 MiB）与完整运行版两卷压缩包及校验下载脚本（`host/download-t26-release.sh`）。[交付说明](submission/README.md) · [七轮验收数据](submission/local-finals-t23/evidence/t26-watchdog-off-v2/comparison.json) · [补丁说明](patches/README.md)

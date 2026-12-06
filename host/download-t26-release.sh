@@ -7,7 +7,7 @@ if [ "$#" -gt 1 ]; then
     exit 2
 fi
 
-base='https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2'
+base='https://github.com/youyi-x/x-kernel-chromium/releases/download/t26-watchdog-off-v2'
 archive='XKernel-T26-Finals-20261201-Watchdog-Off-v2.zip'
 sha256='dd747af4e3477f35020f509f6623937686997b1e1e77a38f34e1f4c1c816e85b'
 dest="${1:-.}"

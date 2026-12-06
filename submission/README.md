@@ -9,7 +9,7 @@
 
 ## 运行包
 
-[GitHub Releases 正式下载](https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/tag/t26-watchdog-off-v2) · [跑分包](https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2/t26-watchdog-off-v2-kvm.tar.gz) · [完整运行版下载脚本](https://github.com/xitoulaoxi-oss/x-kernel-chromium/releases/download/t26-watchdog-off-v2/download-t26-release.sh)。
+[GitHub Releases 正式下载](https://github.com/youyi-x/x-kernel-chromium/releases/tag/t26-watchdog-off-v2) · [跑分包](https://github.com/youyi-x/x-kernel-chromium/releases/download/t26-watchdog-off-v2/t26-watchdog-off-v2-kvm.tar.gz) · [完整运行版下载脚本](https://github.com/youyi-x/x-kernel-chromium/releases/download/t26-watchdog-off-v2/download-t26-release.sh)。
 
 解压 `XKernel-T26-Finals-20261201-Watchdog-Off-v2.zip`，在解压目录校验并启动。该包自带客机镜像、内核和 QEMU，ARM64 KVM 宿主须能访问 `/dev/kvm`。
 
